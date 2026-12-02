@@ -1,4 +1,8 @@
 import { describe, expect, it } from 'vitest';
+import { mkdtempSync, rmSync, writeFileSync } from 'node:fs';
+import { tmpdir } from 'node:os';
+import { join } from 'node:path';
+import { spawnSync } from 'node:child_process';
 import { generatePs1 } from '../ps1Generator';
 import { getOfficialProjectFiles } from '../officialProjectGenerator';
 import { schemaConfig } from './fixtures';
@@ -53,6 +57,39 @@ describe('source boundaries, defaults and escaping', () => {
     expect(source).toContain("'O''Brien'");
     expect(source).toContain("'$env:PATH'");
     expect(source).toContain("'first\nsecond'");
+  });
+  it('escapes every PowerShell single-quote character, including curly quotes pasted from documents', () => {
+    const config = schemaConfig('Registry');
+    config.resources[0].properties.ValueData = ['Don\u2019t', '\u2018quoted\u2019', 'low\u201Aand\u201Bhigh'];
+    const source = generatePs1(config);
+    expect(source).toContain("'Don\u2019\u2019t'");
+    expect(source).toContain("'\u2018\u2018quoted\u2019\u2019'");
+    expect(source).toContain("'low\u201A\u201Aand\u201B\u201Bhigh'");
+  });
+  it('generates string literals that the PowerShell parser reads back to the original text without injected commands', () => {
+    const values = ["O'Brien", 'Don\u2019t panic', '\u2018x\u2019; Remove-Item C:\\ -Recurse; \u2018'];
+    const config = schemaConfig('Registry');
+    config.resources[0].properties.ValueData = values;
+    // Parse only the escaped array expression: parsing a whole Configuration block needs the DSC compiler loaded.
+    const expression = /^\s*ValueData = (.+)$/m.exec(generatePs1(config))?.[1]?.trim();
+    expect(expression).toBeTruthy();
+    const dir = mkdtempSync(join(tmpdir(), 'mc-quote-'));
+    try {
+      const file = join(dir, 'expression.ps1');
+      writeFileSync(file, expression!);
+      const script = `$e=$null;$t=$null;$ast=[System.Management.Automation.Language.Parser]::ParseFile('${file.replaceAll("'", "''")}',[ref]$t,[ref]$e);` +
+        `if($e.Count){ $e|ForEach-Object{$_.Message}; exit 2 };` +
+        `if($ast.FindAll({param($n) $n -is [System.Management.Automation.Language.CommandAst]},$true).Count){ 'injected command'; exit 3 };` +
+        `$strings=$ast.FindAll({param($n) $n -is [System.Management.Automation.Language.StringConstantExpressionAst]},$true)|ForEach-Object{$_.Value};` +
+        `$json=ConvertTo-Json -Compress -InputObject @($strings);[Convert]::ToBase64String([Text.Encoding]::UTF8.GetBytes($json))`;
+      const result = spawnSync('pwsh', ['-NoProfile', '-NonInteractive', '-Command', script], { encoding: 'utf8', timeout: 60_000, windowsHide: true });
+      expect(result.error).toBeUndefined();
+      expect(result.status, `${result.stdout}\n${result.stderr}`).toBe(0);
+      const parsed = JSON.parse(Buffer.from(result.stdout.trim(), 'base64').toString('utf8')) as string[];
+      expect(parsed).toEqual(values);
+    } finally {
+      rmSync(dir, { recursive: true, force: true });
+    }
   });
   it('strips null bytes from source strings and rejects malformed enum combinations', () => {
     const config = schemaConfig('Service');

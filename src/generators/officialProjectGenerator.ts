@@ -112,6 +112,8 @@ pwsh ./package.ps1 -RestoreTools
 
 This explicitly restores exact modules from PSGallery into .modules (or MC_MODULE_CACHE), compiles Configuration.ps1,
 and runs New-GuestConfigurationPackage. No handwritten MOF or ZIP-layout repair is used.
+If PSGallery is not registered or your organization uses an internal feed or mirror, add -Repository <name> (or set MC_REPOSITORY);
+the same option applies to test.ps1 and deploy.ps1.
 Never run package operations concurrently using the same module cache; the shared runtime locks it.
 Do not edit generated metaconfig or policy formats. Change the source and rebuild.
 
@@ -119,7 +121,8 @@ Do not edit generated metaconfig or policy formats. Change the source and rebuil
 
 Review source and resource modules first: Get/Test can execute arbitrary code.
 Run on a trusted **${config.platform}** test host. Copy the complete project and output directory if testing elsewhere.
-Linux evaluation needs an explicitly elevated/root shell. Windows localization errors are failures, not valid drift;
+Evaluation needs an explicitly elevated shell: **Run as administrator** on Windows (the guest agent writes to C:\\ProgramData\\GuestConfig) or root on Linux.
+Windows localization errors are failures, not valid drift;
 use a qualified disposable host if resource localization fails on your workstation.
 The module cache is not part of the project input hash and can be restored on that host.
 
