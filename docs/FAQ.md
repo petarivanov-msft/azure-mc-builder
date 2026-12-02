@@ -145,6 +145,17 @@ This is much more useful than a simple pass/fail — it tells you exactly what's
 
 ## Troubleshooting
 
+### `-RestoreTools` fails with "Unable to find repository 'PSGallery'"
+
+PSGallery is not registered on this machine (common when an organization replaces it with an internal feed or mirror). Run
+`Get-PSRepository` to see what is registered, then pass it explicitly: `pwsh ./package.ps1 -RestoreTools -Repository <name>`
+(or set `MC_REPOSITORY`). The same option is available on `test.ps1` and `deploy.ps1`. Feeds that normalize four-part
+versions such as `2.12.0.0` to `2.12.0` are supported.
+
+### `test.ps1` fails with "requires an elevated ... PowerShell session" or "Access is denied" under `C:\ProgramData\GuestConfig`
+
+The Machine Configuration agent writes to `C:\ProgramData\GuestConfig` on Windows (and needs root on Linux). Reopen PowerShell with
+**Run as administrator** (or use `sudo pwsh` on Linux) on a trusted test host and rerun `test.ps1 -AcknowledgeExecution`.
 ### Package creation fails with "Found a dependency on PSDesiredStateConfiguration"
 
 The `GuestConfiguration` module doesn't allow resources from `PSDesiredStateConfiguration`. Use `PSDscResources` instead — it's a drop-in replacement. This builder already uses `PSDscResources` for all Windows resources.

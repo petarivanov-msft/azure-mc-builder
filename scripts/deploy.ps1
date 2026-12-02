@@ -10,7 +10,8 @@ param(
     [switch]$SkipLogin,
     [switch]$UseAzureCli,
     [switch]$RestoreTools,
-    [switch]$AllowReleaseUpgrade
+    [switch]$AllowReleaseUpgrade,
+    [string]$Repository
 )
 $ErrorActionPreference = 'Stop'
 Import-Module (Join-Path $PSScriptRoot 'McBuilder.psm1') -Force

@@ -34,8 +34,48 @@ function Read-McProject {
     [pscustomobject]@{ Root = $root; Config = $config; Lock = $lock; Release = $release; Output = Join-Path $root 'output' }
 }
 
+function ConvertTo-McVersion {
+    param([string]$Text)
+    $parsed = $null
+    if (-not [version]::TryParse(($Text -replace '-.*$', ''), [ref]$parsed)) { return $null }
+    [version]::new($parsed.Major, $parsed.Minor, [Math]::Max($parsed.Build, 0), [Math]::Max($parsed.Revision, 0))
+}
+
+function Get-McModuleManifest {
+    param([string]$Cache, [string]$Name, [string]$Version)
+    $wanted = ConvertTo-McVersion $Version
+    $moduleRoot = Join-Path $Cache $Name
+    if ($null -eq $wanted -or -not (Test-Path -LiteralPath $moduleRoot)) { return $null }
+    # Mirrors and proxy feeds can normalize 2.12.0.0 to 2.12.0, so compare parsed versions, not folder text.
+    foreach ($directory in Get-ChildItem -LiteralPath $moduleRoot -Directory) {
+        $manifest = Join-Path $directory.FullName "$Name.psd1"
+        if ((ConvertTo-McVersion $directory.Name) -eq $wanted -and (Test-Path -LiteralPath $manifest)) { return $manifest }
+    }
+}
+
+function Resolve-McRepository {
+    param([string]$Repository)
+    $name = if ($Repository) { $Repository } elseif ($env:MC_REPOSITORY) { $env:MC_REPOSITORY } else { 'PSGallery' }
+    if ($name -notmatch '^[A-Za-z0-9][A-Za-z0-9 ._-]{0,63}$') { throw "Invalid PowerShell repository name '$name'." }
+    if (Get-Command Get-PSRepository -ErrorAction SilentlyContinue) {
+        $registered = @(Get-PSRepository -ErrorAction SilentlyContinue | ForEach-Object Name)
+        if ($registered -notcontains $name) {
+            $known = if ($registered.Count) { $registered -join ', ' } else { 'none' }
+            throw "PowerShell repository '$name' is not registered on this machine (registered: $known). Pass -Repository <name> (or set MC_REPOSITORY) to use your approved feed or mirror, or register PSGallery with Register-PSRepository -Default."
+        }
+    }
+    $name
+}
+
+function Test-McElevated {
+    if ($IsWindows) {
+        return ([Security.Principal.WindowsPrincipal][Security.Principal.WindowsIdentity]::GetCurrent()).IsInRole([Security.Principal.WindowsBuiltInRole]::Administrator)
+    }
+    (& id -u) -eq '0'
+}
+
 function Initialize-McTools {
-    param($Project, [switch]$RestoreTools, [switch]$Azure)
+    param($Project, [switch]$RestoreTools, [switch]$Azure, [string]$Repository)
     if (-not $IsWindows -and -not $IsLinux) { throw 'Official authoring supports Windows and Ubuntu, not macOS.' }
     $hostPlatform = if ($IsWindows) { 'Windows' } else { 'Linux' }
     $cache = if ($env:MC_MODULE_CACHE) { $env:MC_MODULE_CACHE } else { Join-Path $Project.Root '.modules' }
@@ -51,23 +91,27 @@ function Initialize-McTools {
         $required[$dependency.name] = $dependency.version
     }
     if ($Azure) { foreach ($name in $Project.Lock.azure.Keys) { $required[$name] = $Project.Lock.azure[$name] } }
+    $manifests = @{}
     foreach ($name in $required.Keys) {
         $version = $required[$name]
         if ($name -notmatch '^[A-Za-z][A-Za-z0-9_.-]*$' -or $version -notmatch '^\d+(\.\d+){1,3}(-beta1)?$') {
             throw "Invalid toolchain entry: $name"
         }
-        $manifest = Join-Path $cache "$name/$($version -replace '-.*$', '')/$name.psd1"
-        if (-not (Test-Path -LiteralPath $manifest)) {
+        $manifest = Get-McModuleManifest $cache $name $version
+        if (-not $manifest) {
             if (-not $RestoreTools) { throw "Missing $name $version in '$cache'. Run package.ps1 -RestoreTools (or deploy.ps1 -RestoreTools for Azure dependencies)." }
-            Write-Host "Restoring $name $version from PSGallery into project tool cache..."
-            $save = @{ Name = $name; RequiredVersion = $version; Path = $cache; Repository = 'PSGallery'; ErrorAction = 'Stop' }
+            $repositoryName = Resolve-McRepository $Repository
+            Write-Host "Restoring $name $version from $repositoryName into project tool cache..."
+            $save = @{ Name = $name; RequiredVersion = $version; Path = $cache; Repository = $repositoryName; ErrorAction = 'Stop' }
             if ($version -like '*-*') { $save.AllowPrerelease = $true }
             Save-Module @save
+            $manifest = Get-McModuleManifest $cache $name $version
         }
-        if (-not (Test-Path -LiteralPath $manifest)) { throw "Restore did not produce the required manifest: $manifest" }
+        if (-not $manifest) { throw "Restore did not produce the required manifest for $name $version in '$cache'." }
+        $manifests[$name] = $manifest
     }
     $env:PSModulePath = "$cache$([IO.Path]::PathSeparator)$env:PSModulePath"
-    $guestSource = Join-Path $cache "GuestConfiguration/$($Project.Lock.guestConfiguration)/GuestConfiguration.psm1"
+    $guestSource = Join-Path (Split-Path -Parent $manifests['GuestConfiguration']) 'GuestConfiguration.psm1'
     Invoke-McWorker @{ Cache = $cache } {
         $patch = $Project.Lock.guestConfigurationPatch
         if ($Project.Lock.guestConfiguration -ne '4.12.0' -or $patch.id -ne 'non-vmss-set-index-guard-1') {
@@ -86,7 +130,7 @@ function Initialize-McTools {
             [IO.File]::WriteAllBytes($guestSource, $bytes)
         } elseif ($hash -cne $patch.patchedSha256) { throw 'GuestConfiguration source does not match the pinned original or patched digest.' }
     }
-    Import-Module (Join-Path $cache "GuestConfiguration/$($Project.Lock.guestConfiguration)/GuestConfiguration.psd1") -Force
+    Import-Module $manifests['GuestConfiguration'] -Force
     if ($Azure) {
         $loadedAccounts = Get-Module Az.Accounts
         if ($loadedAccounts -and $loadedAccounts.Version.ToString() -ne $Project.Lock.azure['Az.Accounts']) {
@@ -94,7 +138,7 @@ function Initialize-McTools {
         }
         foreach ($name in @('Az.Accounts','Az.Storage','Az.Resources')) {
             # Autorest submodules search the global session, not this module's private scope.
-            Import-Module (Join-Path $cache "$name/$($Project.Lock.azure[$name])/$name.psd1") -Global -ErrorAction Stop
+            Import-Module $manifests[$name] -Global -ErrorAction Stop
         }
     }
     [pscustomobject]@{ Cache = $cache; CompilerVersion = ($required.PSDesiredStateConfiguration -replace '-.*$', '') }
@@ -102,12 +146,12 @@ function Initialize-McTools {
 
 function Restore-McToolchain {
     [CmdletBinding()]
-    param([Parameter(Mandatory)][string]$CachePath)
+    param([Parameter(Mandatory)][string]$CachePath, [string]$Repository)
     $lock = Get-Content -LiteralPath (Join-Path $PSScriptRoot 'toolchain.lock.json') -Raw | ConvertFrom-Json -AsHashtable
     $platform = if ($IsWindows) { 'Windows' } else { 'Linux' }
     $dependencies = @($lock.resources[$platform].Keys | ForEach-Object { @{ name = $_; version = $lock.resources[$platform][$_] } })
     $env:MC_MODULE_CACHE = $CachePath
-    $null = Initialize-McTools ([pscustomobject]@{ Root = $PSScriptRoot; Lock = $lock; Config = @{ dependencies = $dependencies } }) -RestoreTools
+    $null = Initialize-McTools ([pscustomobject]@{ Root = $PSScriptRoot; Lock = $lock; Config = @{ dependencies = $dependencies } }) -RestoreTools -Repository $Repository
 }
 
 function Invoke-McWorker {
@@ -150,9 +194,9 @@ function Assert-McArchive {
 
 function Build-McPackage {
     [CmdletBinding()]
-    param([Parameter(Mandatory)][string]$ProjectPath, [switch]$RestoreTools)
+    param([Parameter(Mandatory)][string]$ProjectPath, [switch]$RestoreTools, [string]$Repository)
     $project = Read-McProject $ProjectPath
-    $tools = Initialize-McTools $project -RestoreTools:$RestoreTools
+    $tools = Initialize-McTools $project -RestoreTools:$RestoreTools -Repository $Repository
     $null = New-Item -ItemType Directory -Path $project.Output -Force
     foreach ($file in @('build.json','validation.json')) {
         $path = Join-Path $project.Output $file
@@ -240,17 +284,20 @@ function Assert-McEvaluation {
 function Test-McPackage {
     [CmdletBinding()]
     param([Parameter(Mandatory)][string]$ProjectPath, [switch]$AcknowledgeExecution,
-        [switch]$Remediate, [switch]$DisposableEnvironment, [switch]$RestoreTools)
+        [switch]$Remediate, [switch]$DisposableEnvironment, [switch]$RestoreTools, [string]$Repository)
     if (-not $AcknowledgeExecution) { throw 'Get/Test executes package code. Review it and pass -AcknowledgeExecution on a trusted test host.' }
     if ($Remediate -and -not $DisposableEnvironment) { throw 'Remediation modifies this machine. Use -DisposableEnvironment only on an explicitly approved disposable host.' }
-    if ($IsLinux -and (& id -u) -ne '0') { throw 'Linux package evaluation requires root on a trusted disposable host. Rerun explicitly with sudo; no automatic elevation is performed.' }
+    if (($IsWindows -or $IsLinux) -and -not (Test-McElevated)) {
+        if ($IsWindows) { throw 'Windows package evaluation writes to C:\ProgramData\GuestConfig and requires an elevated (Run as administrator) PowerShell session on a trusted test host. No automatic elevation is performed.' }
+        throw 'Linux package evaluation requires root on a trusted disposable host. Rerun explicitly with sudo; no automatic elevation is performed.'
+    }
     $project = Read-McProject $ProjectPath
     $hostPlatform = if ($IsWindows) { 'Windows' } elseif ($IsLinux) { 'Linux' } else { 'Unsupported' }
     if ($hostPlatform -cne $project.Config.platform) { throw "Test this $($project.Config.platform) package on a matching-OS test host." }
     if ($Remediate -and $project.Config.mode -cne 'AuditAndSet') { throw 'Audit packages must not be remediated.' }
     $build = Assert-McBuild $project
     $expectedIds = @($project.Config.resources | ForEach-Object { "[$($_.schemaName)]$($_.instanceName)" })
-    $tools = Initialize-McTools $project -RestoreTools:$RestoreTools
+    $tools = Initialize-McTools $project -RestoreTools:$RestoreTools -Repository $Repository
     $receipt = Join-Path $project.Output 'validation.json'
     if (Test-Path -LiteralPath $receipt) { Remove-Item -LiteralPath $receipt }
     Invoke-McWorker $tools {
@@ -291,11 +338,11 @@ function Assert-McApplyReport {
 function New-McPolicy {
     [CmdletBinding()]
     param([Parameter(Mandatory)][string]$ProjectPath, [Parameter(Mandatory)][uri]$ContentUri,
-        [switch]$UseSystemAssignedIdentity, [switch]$RestoreTools)
+        [switch]$UseSystemAssignedIdentity, [switch]$RestoreTools, [string]$Repository)
     if ($ContentUri.Scheme -cne 'https' -and -not ($ContentUri.IsLoopback -and $ContentUri.Scheme -eq 'http')) { throw 'Package URI must use HTTPS (HTTP is allowed only for loopback tests).' }
     $project = Read-McProject $ProjectPath
     $build = Assert-McBuild $project -RequireValidation
-    $tools = Initialize-McTools $project -RestoreTools:$RestoreTools
+    $tools = Initialize-McTools $project -RestoreTools:$RestoreTools -Repository $Repository
     Invoke-McWorker $tools {
         $parameters = @{
             PolicyId = $project.Config.project.policyId; PolicyVersion = $project.Config.version
@@ -328,10 +375,10 @@ function Publish-McPackage {
     param([Parameter(Mandatory)][string]$ProjectPath, [Parameter(Mandatory)][guid]$TenantId,
         [Parameter(Mandatory)][guid]$SubscriptionId, [Parameter(Mandatory)][string]$StorageAccountName,
         [string]$ContainerName = 'guestconfiguration', [ValidateRange(1,6)][int]$SasExpiryDays = 6,
-        [switch]$SkipLogin, [switch]$RestoreTools, [switch]$AllowReleaseUpgrade, [switch]$UseAzureCli)
+        [switch]$SkipLogin, [switch]$RestoreTools, [switch]$AllowReleaseUpgrade, [switch]$UseAzureCli, [string]$Repository)
     $project = Read-McProject $ProjectPath
     $build = Assert-McBuild $project -RequireValidation
-    $null = Initialize-McTools $project -RestoreTools:$RestoreTools -Azure
+    $null = Initialize-McTools $project -RestoreTools:$RestoreTools -Azure -Repository $Repository
     Disable-AzContextAutosave -Scope Process | Out-Null
     if ($UseAzureCli) {
         $account = Invoke-McAzureCli @('account','show','--subscription',$SubscriptionId.ToString())

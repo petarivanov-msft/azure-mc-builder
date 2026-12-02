@@ -5,7 +5,8 @@ param(
     [switch]$AcknowledgeExecution,
     [switch]$Remediate,
     [switch]$DisposableEnvironment,
-    [switch]$RestoreTools
+    [switch]$RestoreTools,
+    [string]$Repository
 )
 $ErrorActionPreference = 'Stop'
 Import-Module (Join-Path $PSScriptRoot 'McBuilder.psm1') -Force

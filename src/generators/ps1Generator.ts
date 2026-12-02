@@ -12,7 +12,7 @@ function sanitisePs1String(value: string): string {
   return value
     .replace(/\0/g, '')           // strip null bytes
     .replace(/\r(?!\n)/g, '')     // strip lone CR (keep CRLF)
-    .replace(/'/g, "''");         // escape single quotes for PS
+    .replace(/['\u2018\u2019\u201A\u201B]/g, quote => quote + quote); // PowerShell also treats curly single quotes as delimiters
 }
 
 /** Format a value for PowerShell DSC syntax */

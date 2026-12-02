@@ -60,7 +60,34 @@ $module = Import-Module (Join-Path $ProjectPath 'McBuilder.psm1') -PassThru -For
     Throws { Test-McPackage -ProjectPath $root } 'AcknowledgeExecution'
     Throws { Test-McPackage -ProjectPath $root -AcknowledgeExecution -Remediate } 'DisposableEnvironment'
 
-    function script:Initialize-McTools { param($Project, [switch]$RestoreTools, [switch]$Azure) @{ Cache = $Project.Root } }
+    function script:Test-McElevated { $false }
+    Throws { Test-McPackage -ProjectPath $root -AcknowledgeExecution } $(if ($IsWindows) { 'administrator' } else { 'requires root' })
+    Assert ((Get-Content -LiteralPath (Join-Path $project.Output 'validation.json') -Raw | ConvertFrom-Json).status -eq 'Validated') 'An elevation failure must not touch the validation receipt'
+
+    $cache = Join-Path $project.Output 'manifest-cache'
+    foreach ($entry in @(@('PSDscResources', '2.12.0'), @('Az.Accounts', '5.3.3'))) {
+        $null = New-Item -ItemType Directory -Path (Join-Path $cache "$($entry[0])/$($entry[1])") -Force
+        Set-Content -LiteralPath (Join-Path $cache "$($entry[0])/$($entry[1])/$($entry[0]).psd1") '@{}'
+    }
+    Assert ((Get-McModuleManifest $cache 'PSDscResources' '2.12.0.0') -like '*PSDscResources?2.12.0?PSDscResources.psd1') 'A mirror-normalized 3-part folder must satisfy a 4-part lock'
+    Assert ((Get-McModuleManifest $cache 'PSDscResources' '2.12.0') -like '*PSDscResources.psd1') 'Exact 3-part lock must resolve'
+    Assert ((Get-McModuleManifest $cache 'Az.Accounts' '5.3.3') -like '*Az.Accounts.psd1') '3-part lock must resolve'
+    Assert ($null -eq (Get-McModuleManifest $cache 'PSDscResources' '2.12.1.0')) 'A different version must not resolve'
+    Assert ($null -eq (Get-McModuleManifest $cache 'Missing' '1.0.0')) 'A missing module must not resolve'
+    Remove-Item -LiteralPath $cache -Recurse -Force
+
+    function script:Get-PSRepository { [CmdletBinding()] param() @(@{ Name = 'internal-feed' }) }
+    $previousRepository = $env:MC_REPOSITORY
+    try {
+        $env:MC_REPOSITORY = $null
+        Throws { Resolve-McRepository } "'PSGallery' is not registered.*internal-feed.*-Repository"
+        Assert ((Resolve-McRepository 'internal-feed') -eq 'internal-feed') 'An explicit registered repository must be used'
+        $env:MC_REPOSITORY = 'internal-feed'
+        Assert ((Resolve-McRepository) -eq 'internal-feed') 'MC_REPOSITORY must select the repository'
+        Throws { Resolve-McRepository 'bad;name' } 'Invalid PowerShell repository name'
+    } finally { $env:MC_REPOSITORY = $previousRepository }
+
+    function script:Initialize-McTools { param($Project, [switch]$RestoreTools, [switch]$Azure, [string]$Repository) @{ Cache = $Project.Root } }
     function script:New-GuestConfigurationPolicy {
         param($PolicyId,$PolicyVersion,$ContentVersion,$ContentUri,$DisplayName,$Description,$Platform,$Mode,$Path,
             [bool]$IncludeVMSS,[switch]$ExcludeArcMachines,[switch]$UseSystemAssignedIdentity,$LocalContentPath)

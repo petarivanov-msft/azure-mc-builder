@@ -43,7 +43,8 @@ GuestConfiguration **4.12.0** create those artifacts after download.
 # Run from the extracted source project on a qualified Windows or Ubuntu host:
 pwsh ./package.ps1 -RestoreTools
 
-# Explicit Audit evaluation on a trusted, matching-OS test host:
+# Explicit Audit evaluation on a trusted, matching-OS test host, in an elevated shell
+# (Run as administrator on Windows, sudo on Linux):
 pwsh ./test.ps1 -AcknowledgeExecution
 
 # For AuditAndSet, use a disposable host: this changes that machine.
@@ -53,9 +54,10 @@ pwsh ./test.ps1 -AcknowledgeExecution
 pwsh ./deploy.ps1 -RestoreTools -TenantId 'Your-Tenant-ID' -SubscriptionId 'Your-Subscription-ID' -StorageAccountName 'YourStorageAccount'
 ```
 
-The local module cache is `.modules` (or `MC_MODULE_CACHE`). Exact versions are locked, and a validation
+The local module cache is `.modules` (or `MC_MODULE_CACHE`). `-RestoreTools` downloads from PSGallery; if it is not registered\nor your organization uses an internal feed or mirror, pass `-Repository <name>` (or set `MC_REPOSITORY`) to `package.ps1`,\n`test.ps1` and `deploy.ps1`. Exact versions are locked, and a validation
 receipt is tied to the package and build inputs. **A failed Set cannot be hidden by a later compliant Get.**
-Linux evaluation requires root; Windows localization errors are failures, not valid drift.
+Evaluation requires an elevated shell: Administrator on Windows (the guest agent writes to `C:\ProgramData\GuestConfig`) and root on Linux.
+Windows localization errors are failures, not valid drift.
 
 Provision storage and permissions first. Publishing uses Microsoft Entra ID and a read-only HTTPS SAS
 valid for at most six days, without Shared Key access. Renew before expiry by redeploying the same validated
@@ -175,7 +177,8 @@ See [docs/PERMISSIONS.md](docs/PERMISSIONS.md) for the full guide.
 
 - **Azure subscription** with the permissions above
 - **PowerShell 7.2+** — run `pwsh`, not `powershell` — [install guide](https://learn.microsoft.com/powershell/scripting/install/installing-powershell)
-- Restore the locked DSC/Az modules explicitly with `-RestoreTools`; global installations are not upgraded
+- Restore the locked DSC/Az modules explicitly with `-RestoreTools` (PSGallery by default, or `-Repository` / `MC_REPOSITORY` for an approved feed or mirror); global installations are not upgraded
+- An elevated shell for `test.ps1` (Administrator on Windows, root on Linux)
 
 > Compile and test on a qualified matching-OS Windows or Ubuntu host. Cross-OS compilation and macOS authoring
 > are not promised. Remediation testing belongs on a disposable machine, not a production workstation.

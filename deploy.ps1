@@ -10,7 +10,8 @@ param(
     [switch]$SkipLogin,
     [switch]$UseAzureCli,
     [switch]$RestoreTools,
-    [switch]$AllowReleaseUpgrade
+    [switch]$AllowReleaseUpgrade,
+    [string]$Repository
 )
 $ErrorActionPreference = 'Stop'
 & (Join-Path $PSScriptRoot 'scripts/deploy.ps1') @PSBoundParameters

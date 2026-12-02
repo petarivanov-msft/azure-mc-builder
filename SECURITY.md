@@ -37,7 +37,7 @@ The downloaded bundle includes PowerShell scripts that, when you run them:
 
 | Script | What it does | Requires |
 |--------|-------------|----------|
-| `package.ps1` | Explicitly restores locked modules, compiles DSC source and creates the package | PowerShell 7.2+, qualified host, module cache/PSGallery |
+| `package.ps1` | Explicitly restores locked modules, compiles DSC source and creates the package | PowerShell 7.2+, qualified host, module cache/PSGallery or an approved repository |
 | `test.ps1` | Executes Get/Test and, only with explicit flags, remediation | Trusted matching-OS test host; disposable host for Set |
 | `deploy.ps1` | Authenticates, uploads verified bytes, generates and upserts the policy definition | Existing storage, locked Az tools, Azure permissions |
 

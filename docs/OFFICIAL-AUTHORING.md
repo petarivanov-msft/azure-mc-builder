@@ -31,6 +31,10 @@ Az modules are imported at process-global scope so their nested Autorest modules
 not a newer transitive copy. An incompatible already-loaded Accounts module is rejected; use a fresh process.
 Run `package.ps1 -RestoreTools` to explicitly restore from PSGallery into `.modules`. `MC_MODULE_CACHE` can
 select a reusable cache. Module installations outside that cache are not upgraded.
+
+The restore source is selectable: `-Repository <name>` (or `MC_REPOSITORY`) on `package.ps1`, `test.ps1`, `deploy.ps1` and `restore.ps1` names a
+registered PowerShell repository, for example an internal feed or mirror. An unregistered repository fails before any download with the list of
+registered ones. Module folders are matched by parsed version, so a feed that normalizes `2.12.0.0` to `2.12.0` still satisfies the lock.
 GuestConfiguration has a shared worker directory: a file lock serializes operations using the same cache.
 
 Only matching-OS compilation/evaluation is promised: Windows and Ubuntu, not macOS. The native CI jobs
@@ -42,8 +46,9 @@ qualify every catalog resource and template, rather than testing a hand-authored
 runs package Get/Test code. Even an audit package can contain arbitrary Script resource code; review it first.
 Use a trusted matching-OS test host. Test results distinguish expected noncompliance from malformed or failed
 resource evaluation, and require a result for every expected resource.
-Linux evaluation requires root; the runtime does not silently elevate. The disposable Linux CI job explicitly
-uses sudo. Windows resource localization can fail on some non-en-US authoring hosts; treat this as an
+Evaluation requires an elevated shell and the runtime does not silently elevate: Administrator on Windows (the guest agent writes to
+`C:\ProgramData\GuestConfig`) and root on Linux. A non-elevated run fails before evaluation with an explicit message and does not write a
+validation receipt. The disposable Linux CI job explicitly uses sudo. Windows resource localization can fail on some non-en-US authoring hosts; treat this as an
 evaluation failure and use a qualified disposable host rather than accepting a noncompliant-shaped error.
 
 AuditAndSet publication additionally requires `test.ps1 -AcknowledgeExecution -Remediate -DisposableEnvironment`.
