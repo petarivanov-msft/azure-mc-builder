@@ -35,6 +35,9 @@ select a reusable cache. Module installations outside that cache are not upgrade
 The restore source is selectable: `-Repository <name>` (or `MC_REPOSITORY`) on `package.ps1`, `test.ps1`, `deploy.ps1` and `restore.ps1` names a
 registered PowerShell repository, for example an internal feed or mirror. An unregistered repository fails before any download with the list of
 registered ones. Module folders are matched by parsed version, so a feed that normalizes `2.12.0.0` to `2.12.0` still satisfies the lock.
+After a restore, a version folder whose name differs from the manifest `ModuleVersion` (for example `1.4.0` holding `1.4.0.0`) is renamed to the manifest
+version, because PowerShell only discovers a module whose folder name matches exactly. A restore that fails with a truncated or corrupt package is
+retried up to three times, after removing the incomplete folder.
 GuestConfiguration has a shared worker directory: a file lock serializes operations using the same cache.
 
 Only matching-OS compilation/evaluation is promised: Windows and Ubuntu, not macOS. The native CI jobs
