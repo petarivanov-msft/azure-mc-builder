@@ -272,16 +272,25 @@ function Build-McPackage {
 
 function Assert-McBuild {
     param($Project, [switch]$RequireValidation)
-    $build = Get-Content -LiteralPath (Join-Path $Project.Output 'build.json') -Raw | ConvertFrom-Json -AsHashtable
+    $buildFile = Join-Path $Project.Output 'build.json'
+    if (-not (Test-Path -LiteralPath $buildFile -PathType Leaf)) {
+        throw 'No build found in the output folder. Run package.ps1 first, then test.ps1 -AcknowledgeExecution, before continuing.'
+    }
+    $build = Get-Content -LiteralPath $buildFile -Raw | ConvertFrom-Json -AsHashtable
     if ($build.schemaVersion -ne 1 -or $build.packageFile -cne "$($Project.Release).zip") { throw 'Invalid build record. Rebuild the project.' }
     $fingerprints = Get-McFingerprints $Project
     foreach ($key in $fingerprints.Keys) {
         if ($build.fingerprints[$key] -cne $fingerprints[$key]) { throw "Stale build: '$key' changed. Rebuild and revalidate." }
     }
     $packagePath = Join-Path $Project.Output $build.packageFile
+    if (-not (Test-Path -LiteralPath $packagePath -PathType Leaf)) { throw "Package file '$($build.packageFile)' is missing from the output folder. Rebuild with package.ps1." }
     if ((Get-FileHash -LiteralPath $packagePath -Algorithm SHA256).Hash -cne $build.packageHash) { throw 'Package bytes changed. Rebuild and revalidate.' }
     if ($RequireValidation) {
-        $report = Get-Content -LiteralPath (Join-Path $Project.Output 'validation.json') -Raw | ConvertFrom-Json -AsHashtable
+        $receiptFile = Join-Path $Project.Output 'validation.json'
+        if (-not (Test-Path -LiteralPath $receiptFile -PathType Leaf)) {
+            throw 'No validation receipt found. Run test.ps1 -AcknowledgeExecution (add -Remediate -DisposableEnvironment for AuditAndSet) on a trusted test host before publishing.'
+        }
+        $report = Get-Content -LiteralPath $receiptFile -Raw | ConvertFrom-Json -AsHashtable
         if ($report.schemaVersion -ne 1 -or $report.status -cne 'Validated' -or $report.packageHash -cne $build.packageHash -or
             $report.platform -cne $Project.Config.platform -or $report.guestConfiguration -cne $Project.Lock.guestConfiguration) {
             throw 'Missing, failed or stale package validation.'
@@ -293,6 +302,19 @@ function Assert-McBuild {
     [pscustomobject]@{ Build = $build; Path = $packagePath }
 }
 
+function Get-McReasonText {
+    param($Resources, [int]$Limit = 400)
+    $phrases = foreach ($resource in @($Resources)) {
+        $propertyReasons = if ($resource['properties']) { $resource['properties']['Reasons'] } else { @() }
+        foreach ($reason in @($resource['reasons']) + @($propertyReasons)) {
+            if ($null -ne $reason -and $reason['phrase']) { ([string]$reason['phrase'] -replace '\s+', ' ').Trim() }
+        }
+    }
+    $text = (@($phrases | Select-Object -Unique) | Select-Object -First 2) -join ' | '
+    if ($text.Length -gt $Limit) { $text = $text.Substring(0, $Limit) + '...' }
+    $text
+}
+
 function Assert-McEvaluation {
     param($Result, [int]$ExpectedResources, [string[]]$ExpectedIds = @())
     if ($null -eq $Result) { throw 'Evaluation returned no result.' }
@@ -301,7 +323,12 @@ function Assert-McEvaluation {
     if ([string]$data.complianceStatus -notin $allowed) { throw 'Evaluation returned an invalid compliance status.' }
     if ($data['errors'] -or $data['error'] -or $data['status'] -in @('Failed','Error')) { throw 'Package evaluation reported an execution error.' }
     $resources = @($data.resources)
-    if ($resources.Count -lt $ExpectedResources) { throw "Evaluation returned $($resources.Count) resources; expected at least $ExpectedResources." }
+    if ($resources.Count -lt $ExpectedResources) {
+        # A failing agent returns one placeholder resource; its reason holds the real cause.
+        $detail = Get-McReasonText $resources
+        $suffix = if ($detail) { " The Machine Configuration agent reported: $detail" } else { '' }
+        throw "Evaluation returned $($resources.Count) resources; expected at least $ExpectedResources.$suffix"
+    }
     foreach ($resource in $resources) {
         if ([string]$resource['complianceStatus'] -notin $allowed -or $resource['errors'] -or $resource['error'] -or $resource['status'] -in @('Failed','Error')) {
             throw 'A resource failed evaluation or returned an invalid compliance status.'
@@ -309,7 +336,8 @@ function Assert-McEvaluation {
         $propertyReasons = if ($resource['properties']) { $resource['properties']['Reasons'] } else { @() }
         foreach ($reason in @($resource['reasons']) + @($propertyReasons)) {
             if ($null -ne $reason -and [string]$reason['code'] -match '(DscConfigurationExecutionFailed|Exception|ExecutionError|ResourceNotFound|GetConfigurationError)') {
-                throw "Resource evaluation failed: $($reason['code'])"
+                $detail = Get-McReasonText @($resource)
+                throw "Resource evaluation failed: $($reason['code'])$(if ($detail) { " - $detail" })"
             }
             $returnedIds = @($resources | ForEach-Object {
                 if ($_['properties']) { $_['properties']['ResourceId'] } else { $_['ResourceId'] }

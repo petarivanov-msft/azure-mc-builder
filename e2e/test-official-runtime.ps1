@@ -21,6 +21,22 @@ $module = Import-Module (Join-Path $ProjectPath 'McBuilder.psm1') -PassThru -For
         guestConfiguration = $project.Lock.guestConfiguration; remediationVerified = $false }
     Write-McJson (Join-Path $project.Output 'validation.json') $receipt
     $null = Assert-McBuild $project -RequireValidation
+    $buildFile = Join-Path $project.Output 'build.json'
+    $receiptFile = Join-Path $project.Output 'validation.json'
+    $savedBuild = Get-Content -LiteralPath $buildFile -Raw
+    $savedReceipt = Get-Content -LiteralPath $receiptFile -Raw
+    Remove-Item -LiteralPath $receiptFile
+    Throws { Assert-McBuild $project -RequireValidation } 'No validation receipt found\. Run test\.ps1'
+    $null = Assert-McBuild $project
+    Set-Content -LiteralPath $receiptFile $savedReceipt
+    Move-Item -LiteralPath $package "$package.bak"
+    Throws { Assert-McBuild $project } "Package file '.+' is missing.*package\.ps1"
+    Move-Item -LiteralPath "$package.bak" $package
+    Remove-Item -LiteralPath $buildFile
+    Throws { Assert-McBuild $project } 'No build found.*Run package\.ps1 first'
+    Throws { Assert-McBuild $project -RequireValidation } 'No build found'
+    Set-Content -LiteralPath $buildFile $savedBuild
+    $null = Assert-McBuild $project -RequireValidation
     $receipt.packageHash = 'wrong'
     Write-McJson (Join-Path $project.Output 'validation.json') $receipt
     Throws { Assert-McBuild $project -RequireValidation } 'validation'
@@ -41,6 +57,17 @@ $module = Import-Module (Join-Path $ProjectPath 'McBuilder.psm1') -PassThru -For
     Throws { Assert-McEvaluation $null 1 } 'no result'
     Throws { Assert-McEvaluation @{ complianceStatus = 'Unknown'; resources = @() } 1 } 'invalid'
     Throws { Assert-McEvaluation @{ complianceStatus = $false; resources = @() } 1 } 'resources'
+    $agentPhrase = "sysctl: setting key `"fs.suid_dumpable`", ignoring: Read-only file system`r`nThe SendConfigurationApply function did not succeed."
+    $agentFailure = @{ complianceStatus = $false; resources = @(@{ complianceStatus = $false
+        properties = @{ ResourceId = 'GuestConfig agent failed to compute compliance status.'; Reasons = @(@{ Code = 'DscConfigurationExecutionFailed'; Phrase = $agentPhrase }) }
+        reasons = @(@{ code = 'DscConfigurationExecutionFailed'; phrase = $agentPhrase }) }) }
+    Throws { Assert-McEvaluation $agentFailure 5 } 'expected at least 5\. The Machine Configuration agent reported: sysctl: setting key.*Read-only file system The SendConfigurationApply'
+    Throws { Assert-McEvaluation $agentFailure 1 } 'Resource evaluation failed: DscConfigurationExecutionFailed - sysctl: setting key.*Read-only file system'
+    $message = $null; try { $null = Assert-McEvaluation $agentFailure 5 } catch { $message = $_.Exception.Message }
+    Assert (([regex]::Matches($message, 'Read-only file system')).Count -eq 1) 'A reason repeated in reasons and properties must be reported once'
+    $longFailure = @{ complianceStatus = $false; resources = @(@{ complianceStatus = $false; reasons = @(@{ code = 'DscConfigurationExecutionFailed'; phrase = ('x' * 2000) }) }) }
+    $message = $null; try { $null = Assert-McEvaluation $longFailure 3 } catch { $message = $_.Exception.Message }
+    Assert ($message.Length -lt 600 -and $message.EndsWith('...')) 'A very long agent message must be truncated'
     Throws { Assert-McEvaluation @{ complianceStatus = $false; resources = @(@{ complianceStatus = $null }) } 1 } 'invalid'
     Throws { Assert-McEvaluation @{ complianceStatus = $false; error = 'Execution failed'; resources = @() } 1 } 'execution error'
     $evaluation.resources[0].reasons[0].code = 'GetConfigurationException'

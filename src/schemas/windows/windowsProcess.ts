@@ -12,7 +12,7 @@ export const windowsProcessSchema: ResourceSchema = {
   category: 'System',
   properties: [
     { name: 'Path', description: 'Full path to the process executable', type: 'string', required: true, isKey: true, placeholder: 'C:\\Program Files\\MyApp\\app.exe' },
-    { name: 'Arguments', description: 'Command-line arguments', type: 'string', required: true, isKey: true },
+    { name: 'Arguments', description: 'Command-line arguments (leave empty for a process started without arguments)', type: 'string', required: true, isKey: true, allowEmptyString: true, defaultValue: '' },
     { name: 'Ensure', description: 'Present (running) or Absent (stopped)', type: 'string', required: false, isKey: false, enumValues: ['Present', 'Absent'], defaultValue: 'Present' },
     { name: 'Credential', description: 'Credential to run the process', type: 'string', required: false, isKey: false },
     { name: 'StandardOutputPath', description: 'Path to redirect stdout', type: 'string', required: false, isKey: false },
