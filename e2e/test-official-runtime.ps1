@@ -76,6 +76,20 @@ $module = Import-Module (Join-Path $ProjectPath 'McBuilder.psm1') -PassThru -For
     Assert ($null -eq (Get-McModuleManifest $cache 'Missing' '1.0.0')) 'A missing module must not resolve'
     Remove-Item -LiteralPath $cache -Recurse -Force
 
+    $feedCache = Join-Path $project.Output 'feed-cache'
+    $null = New-Item -ItemType Directory -Path (Join-Path $feedCache 'AuditPolicyDsc/1.4.0') -Force
+    Set-Content -LiteralPath (Join-Path $feedCache 'AuditPolicyDsc/1.4.0/AuditPolicyDsc.psd1') "@{ ModuleVersion = '1.4.0.0' }"
+    $resolved = Get-McModuleManifest $feedCache 'AuditPolicyDsc' '1.4.0.0'
+    Assert ($resolved -like '*AuditPolicyDsc?1.4.0.0?AuditPolicyDsc.psd1') 'A feed-normalized folder must be renamed to the manifest ModuleVersion'
+    Assert (Test-Path -LiteralPath $resolved) 'The returned manifest must exist after the rename'
+    Assert (-not (Test-Path -LiteralPath (Join-Path $feedCache 'AuditPolicyDsc/1.4.0'))) 'The mismatched folder must not remain'
+    Assert ((Get-Item -LiteralPath (Get-McModuleManifest $feedCache 'AuditPolicyDsc' '1.4.0.0')).FullName -eq (Get-Item -LiteralPath $resolved).FullName) 'A second lookup must resolve to the same manifest'
+    $null = New-Item -ItemType Directory -Path (Join-Path $feedCache 'Other/2.12.0') -Force
+    Set-Content -LiteralPath (Join-Path $feedCache 'Other/2.12.0/Other.psd1') "@{ ModuleVersion = '2.12.1.0' }"
+    Assert ($null -eq (Get-McModuleManifest $feedCache 'Other' '2.12.0.0')) 'A manifest with a different version must not satisfy the lock'
+    Assert (Test-Path -LiteralPath (Join-Path $feedCache 'Other/2.12.0')) 'A rejected folder must be left untouched'
+    Remove-Item -LiteralPath $feedCache -Recurse -Force
+
     function script:Get-PSRepository { [CmdletBinding()] param() @(@{ Name = 'internal-feed' }) }
     $previousRepository = $env:MC_REPOSITORY
     try {
@@ -86,6 +100,27 @@ $module = Import-Module (Join-Path $ProjectPath 'McBuilder.psm1') -PassThru -For
         Assert ((Resolve-McRepository) -eq 'internal-feed') 'MC_REPOSITORY must select the repository'
         Throws { Resolve-McRepository 'bad;name' } 'Invalid PowerShell repository name'
     } finally { $env:MC_REPOSITORY = $previousRepository }
+
+    $script:saveCalls = 0
+    $restoreCache = Join-Path $project.Output 'restore-cache'
+    function script:Start-Sleep { param($Seconds) }
+    function script:Save-Module {
+        param($Name, $RequiredVersion, $Path, $Repository, $AllowPrerelease, $ErrorAction)
+        $script:saveCalls++
+        Assert ($Repository -eq 'internal-feed') 'Restore must use the selected repository'
+        $folder = Join-Path $Path "$Name/1.4.0"
+        $null = New-Item -ItemType Directory -Path $folder -Force
+        if ($script:saveCalls -eq 1) { throw 'Unable to save the module (End of Central Directory record could not be found).' }
+        Set-Content -LiteralPath (Join-Path $folder "$Name.psd1") "@{ ModuleVersion = '$RequiredVersion' }"
+    }
+    $restored = Restore-McModule $restoreCache 'AuditPolicyDsc' '1.4.0.0' 'internal-feed' 3>$null
+    Assert ($script:saveCalls -eq 2) 'A truncated download must be retried once and then succeed'
+    Assert ($restored -like '*AuditPolicyDsc?1.4.0.0?AuditPolicyDsc.psd1' -and (Test-Path -LiteralPath $restored)) 'The retried restore must return the renamed manifest'
+    $script:saveCalls = -10
+    function script:Save-Module { param($Name, $RequiredVersion, $Path, $Repository, $AllowPrerelease, $ErrorAction) $script:saveCalls++; throw 'always failing feed' }
+    Throws { Restore-McModule (Join-Path $project.Output 'restore-cache-2') 'AuditPolicyDsc' '1.4.0.0' 'internal-feed' 3>$null } 'always failing feed'
+    Assert ($script:saveCalls -eq -7) 'A persistent failure must stop after three attempts'
+    Remove-Item -LiteralPath $restoreCache, (Join-Path $project.Output 'restore-cache-2') -Recurse -Force -ErrorAction SilentlyContinue
 
     function script:Initialize-McTools { param($Project, [switch]$RestoreTools, [switch]$Azure, [string]$Repository) @{ Cache = $Project.Root } }
     function script:New-GuestConfigurationPolicy {

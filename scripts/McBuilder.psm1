@@ -41,16 +41,62 @@ function ConvertTo-McVersion {
     [version]::new($parsed.Major, $parsed.Minor, [Math]::Max($parsed.Build, 0), [Math]::Max($parsed.Revision, 0))
 }
 
+function Get-McManifestVersion {
+    param([string]$Manifest)
+    try { [string](Import-PowerShellDataFile -LiteralPath $Manifest -ErrorAction Stop).ModuleVersion } catch { $null }
+}
+
 function Get-McModuleManifest {
     param([string]$Cache, [string]$Name, [string]$Version)
     $wanted = ConvertTo-McVersion $Version
     $moduleRoot = Join-Path $Cache $Name
     if ($null -eq $wanted -or -not (Test-Path -LiteralPath $moduleRoot)) { return $null }
     # Mirrors and proxy feeds can normalize 2.12.0.0 to 2.12.0, so compare parsed versions, not folder text.
-    foreach ($directory in Get-ChildItem -LiteralPath $moduleRoot -Directory) {
+    $candidates = @(foreach ($directory in Get-ChildItem -LiteralPath $moduleRoot -Directory) {
         $manifest = Join-Path $directory.FullName "$Name.psd1"
-        if ((ConvertTo-McVersion $directory.Name) -eq $wanted -and (Test-Path -LiteralPath $manifest)) { return $manifest }
+        if ((ConvertTo-McVersion $directory.Name) -ne $wanted -or -not (Test-Path -LiteralPath $manifest)) { continue }
+        $actual = Get-McManifestVersion $manifest
+        if ($actual -and (ConvertTo-McVersion $actual) -ne $wanted) { continue }
+        [pscustomobject]@{ Directory = $directory; Manifest = $manifest; ModuleVersion = $actual }
+    })
+    $exact = $candidates | Where-Object { -not $_.ModuleVersion -or $_.Directory.Name -ceq $_.ModuleVersion } | Select-Object -First 1
+    if ($exact) { return $exact.Manifest }
+    $candidate = $candidates | Select-Object -First 1
+    if (-not $candidate) { return $null }
+    # PowerShell only discovers a versioned module when its folder name equals the manifest ModuleVersion
+    # (a feed that saved 1.4.0.0 as folder 1.4.0 is invisible to Get-Module and Import-DscResource).
+    $target = Join-Path $moduleRoot $candidate.ModuleVersion
+    if (Test-Path -LiteralPath $target) { return $null }
+    Rename-Item -LiteralPath $candidate.Directory.FullName -NewName $candidate.ModuleVersion -ErrorAction Stop
+    Join-Path $target "$Name.psd1"
+}
+
+function Restore-McModule {
+    param([string]$Cache, [string]$Name, [string]$Version, [string]$Repository)
+    $repositoryName = Resolve-McRepository $Repository
+    Write-Host "Restoring $Name $Version from $repositoryName into project tool cache..."
+    $save = @{ Name = $Name; RequiredVersion = $Version; Path = $Cache; Repository = $repositoryName; ErrorAction = 'Stop' }
+    if ($Version -like '*-*') { $save.AllowPrerelease = $true }
+    $wanted = ConvertTo-McVersion $Version
+    $attempts = 3
+    foreach ($attempt in 1..$attempts) {
+        try { Save-Module @save; break }
+        catch {
+            # Feeds and proxies occasionally return a truncated package; drop any incomplete folder and try again.
+            $moduleRoot = Join-Path $Cache $Name
+            if (Test-Path -LiteralPath $moduleRoot) {
+                foreach ($directory in Get-ChildItem -LiteralPath $moduleRoot -Directory) {
+                    if ((ConvertTo-McVersion $directory.Name) -eq $wanted -and -not (Test-Path -LiteralPath (Join-Path $directory.FullName "$Name.psd1"))) {
+                        Remove-Item -LiteralPath $directory.FullName -Recurse -Force
+                    }
+                }
+            }
+            if ($attempt -eq $attempts) { throw }
+            Write-Warning "Restoring $Name $Version failed (attempt $attempt of $attempts): $($_.Exception.Message) Retrying..."
+            Start-Sleep -Seconds (2 * $attempt)
+        }
     }
+    Get-McModuleManifest $Cache $Name $Version
 }
 
 function Resolve-McRepository {
@@ -100,12 +146,7 @@ function Initialize-McTools {
         $manifest = Get-McModuleManifest $cache $name $version
         if (-not $manifest) {
             if (-not $RestoreTools) { throw "Missing $name $version in '$cache'. Run package.ps1 -RestoreTools (or deploy.ps1 -RestoreTools for Azure dependencies)." }
-            $repositoryName = Resolve-McRepository $Repository
-            Write-Host "Restoring $name $version from $repositoryName into project tool cache..."
-            $save = @{ Name = $name; RequiredVersion = $version; Path = $cache; Repository = $repositoryName; ErrorAction = 'Stop' }
-            if ($version -like '*-*') { $save.AllowPrerelease = $true }
-            Save-Module @save
-            $manifest = Get-McModuleManifest $cache $name $version
+            $manifest = Restore-McModule $cache $name $version $Repository
         }
         if (-not $manifest) { throw "Restore did not produce the required manifest for $name $version in '$cache'." }
         $manifests[$name] = $manifest

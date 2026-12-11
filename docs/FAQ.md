@@ -152,6 +152,13 @@ PSGallery is not registered on this machine (common when an organization replace
 (or set `MC_REPOSITORY`). The same option is available on `test.ps1` and `deploy.ps1`. Feeds that normalize four-part
 versions such as `2.12.0.0` to `2.12.0` are supported.
 
+### Compilation fails with "Could not find the module '<AuditPolicyDsc, 1.4.0.0>'"
+
+Some feeds and mirrors save a module in a folder such as `1.4.0` while its manifest says `1.4.0.0`, and PowerShell cannot find a module whose
+folder name differs from its manifest version. The runtime now renames the folder after restoring, so rerun `package.ps1 -RestoreTools`.
+If a restore fails with "End of Central Directory record could not be found", the feed returned a truncated package; the runtime retries up to
+three times, so rerun the command if it still fails.
+
 ### `test.ps1` fails with "requires an elevated ... PowerShell session" or "Access is denied" under `C:\ProgramData\GuestConfig`
 
 The Machine Configuration agent writes to `C:\ProgramData\GuestConfig` on Windows (and needs root on Linux). Reopen PowerShell with
