@@ -108,6 +108,8 @@ it does not rewrite generated policy JSON or change global modules.
 
 \`\`\`powershell
 pwsh ./package.ps1 -RestoreTools
+# PSGallery not registered, or you use an internal feed or mirror? Run Get-PSRepository and name a registered one:
+# pwsh ./package.ps1 -RestoreTools -Repository '<registered-repository-name>'
 \`\`\`
 
 This explicitly restores exact modules from PSGallery into .modules (or MC_MODULE_CACHE), compiles Configuration.ps1,
@@ -127,7 +129,9 @@ use a qualified disposable host if resource localization fails on your workstati
 The module cache is not part of the project input hash and can be restored on that host.
 
 \`\`\`powershell
+# Run from an elevated shell (Run as administrator on Windows, sudo on Linux)
 pwsh ./test.ps1 -RestoreTools -AcknowledgeExecution${config.mode === 'AuditAndSet' ? ' -Remediate -DisposableEnvironment' : ''}
+# Internal feed or mirror: add -Repository '<registered-repository-name>'
 \`\`\`
 
 ${config.mode === 'AuditAndSet' ? '**This modifies the test host. Use only a disposable machine.** Both remediation iterations must become compliant before publication.' : 'Noncompliance from expected drift is valid. Execution errors and missing resource results are not.'}
@@ -141,6 +145,7 @@ Resource Policy Contributor at subscription scope. No account keys are listed, r
 
 \`\`\`powershell
 pwsh ./deploy.ps1 -RestoreTools -TenantId 'Your-Tenant-ID' -SubscriptionId 'Your-Subscription-ID' -StorageAccountName 'YourStorageAccount'
+# Internal feed or mirror: add -Repository '<registered-repository-name>'
 \`\`\`
 
 Publishing uploads the tested bytes, creates an HTTPS-only read SAS (6 days), runs New-GuestConfigurationPolicy,

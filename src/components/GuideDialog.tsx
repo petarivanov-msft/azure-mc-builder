@@ -40,12 +40,14 @@ export const GuideDialog: React.FC<Props> = ({ open, onClose }) => (
           </table>
           <h2 style={heading}>2. Compile and package</h2>
           <p>Extract the project and use <strong>PowerShell 7.2+</strong> on a qualified Windows or Ubuntu authoring host. Use <code>pwsh</code>, not Windows PowerShell 5.1. Cross-OS compilation and macOS authoring are not promised.</p>
-          <pre style={code}>pwsh ./package.ps1 -RestoreTools</pre>
+          <pre style={code}>{`pwsh ./package.ps1 -RestoreTools
+# PSGallery not registered, or you use an internal feed or mirror? Run Get-PSRepository and name a registered one:
+# pwsh ./package.ps1 -RestoreTools -Repository '<registered-repository-name>'`}</pre>
           <p>If PSGallery is not registered or you use an internal feed or mirror, add <code>-Repository &lt;name&gt;</code> (or set <code>MC_REPOSITORY</code>).</p>
           <p>This explicitly restores locked dependencies into a local cache, compiles the DSC source and calls <code>New-GuestConfigurationPackage</code>. The real MOF, package metadata and ZIP are created here, not in the browser.</p>
           <h2 style={heading}>3. Validate on a trusted test host</h2>
           <p>Review source and modules first. Even Get/Test can execute code. Test on a matching-OS host in an explicitly elevated shell: Run as administrator on Windows, root on Linux.</p>
-          <pre style={code}>{`# Audit evaluation
+          <pre style={code}>{`# Audit evaluation, from an elevated shell (Run as administrator on Windows, root on Linux)
 pwsh ./test.ps1 -AcknowledgeExecution
 
 # AuditAndSet: only on a disposable test host
