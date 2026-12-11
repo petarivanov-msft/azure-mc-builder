@@ -1,6 +1,9 @@
 import { ConfigurationState } from '../types';
 import { v4 as uuidv4 } from 'uuid';
 
+const SYSCTL_KEY = /^[a-z0-9_]+(\.[a-z0-9_]+)+$/;
+const SYSCTL_VALUE = /^[0-9]+$/;
+
 /**
  * Builds the SetScript for one sysctl key: apply it now, then persist it in /etc/sysctl.conf.
  * Distributions such as Ubuntu ship the stock entries commented out (#net.ipv4.ip_forward=1), so only an
@@ -8,11 +11,13 @@ import { v4 as uuidv4 } from 'uuid';
  * line would keep the leading '#' and silently persist nothing.
  */
 function persistSysctl(key: string, value: string): string {
-  const pattern = key.replace(/\./g, '\\.');
+  if (!SYSCTL_KEY.test(key) || !SYSCTL_VALUE.test(value)) throw new Error(`Invalid sysctl setting: ${key}=${value}`);
+  const pattern = key.replace(/[.*+?^${}()|[\]\\]/g, '\\$&');
   return `sysctl -w ${key}=${value}; $file = '/etc/sysctl.conf'; $lines = @(Get-Content $file -ErrorAction SilentlyContinue); ` +
     `if ($lines -match '^\\s*${pattern}\\s*=') { $lines -replace '^\\s*${pattern}\\s*=.*', '${key} = ${value}' | Set-Content $file } ` +
     `else { Add-Content $file '${key} = ${value}' }`;
 }
+
 /**
  * Linux Script-Based Remediation — demonstrates nxScript in AuditAndSet mode.
  *

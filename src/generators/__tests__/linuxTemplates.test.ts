@@ -130,7 +130,8 @@ Emit $out
     expect(result.error).toBeUndefined();
     expect(json, `${result.stdout}\n${result.stderr}`).toBeDefined();
     const out = json as Record<string, string[]>;
-    const active = (lines: string[], key: string) => lines.filter(l => new RegExp(`^\\s*${key.replace(/\./g, '\\.')}\\s*=`).test(l));
+    const escapeRegex = (text: string) => text.replace(/[.*+?^${}()|[\]\\]/g, '\\$&');
+    const active = (lines: string[], key: string) => lines.filter(l => new RegExp(`^\\s*${escapeRegex(key)}\\s*=`).test(l));
 
     for (const s of settings) {
       expect(active(out.stockTwice, s.key), `${s.key} must have exactly one active line after two runs`).toEqual([`${s.key} = ${s.value}`]);
