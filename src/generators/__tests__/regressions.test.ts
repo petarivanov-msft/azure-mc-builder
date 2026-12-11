@@ -91,6 +91,23 @@ describe('source boundaries, defaults and escaping', () => {
       rmSync(dir, { recursive: true, force: true });
     }
   }, 70_000);
+  it('accepts an empty WindowsProcess Arguments value, matching the resource, while still requiring the key', () => {
+    const config = schemaConfig('WindowsProcess');
+    config.resources[0].properties.Path = 'C:\\Windows\\System32\\notepad.exe';
+    delete config.resources[0].properties.Arguments;
+    for (const generate of generators) {
+      expect(() => generate(config)).not.toThrow();
+    }
+    expect(generatePs1(config)).toContain("Arguments = ''");
+    config.resources[0].properties.Arguments = '';
+    expect(getOfficialProjectFiles(config)['Configuration.ps1']).toContain("Arguments = ''");
+    config.resources[0].properties.Arguments = null;
+    for (const generate of generators) expect(() => generate(config)).toThrow('Required property');
+    config.resources[0].properties.Arguments = '--flag';
+    expect(generatePs1(config)).toContain("Arguments = '--flag'");
+    config.resources[0].properties.Path = '';
+    for (const generate of generators) expect(() => generate(config)).toThrow('Required property');
+  });
   it('strips null bytes from source strings and rejects malformed enum combinations', () => {
     const config = schemaConfig('Service');
     config.resources[0].properties.Name = 'test\0service';

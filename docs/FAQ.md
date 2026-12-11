@@ -159,6 +159,10 @@ folder name differs from its manifest version. The runtime now renames the folde
 If a restore fails with "End of Central Directory record could not be found", the feed returned a truncated package; the runtime retries up to
 three times, so rerun the command if it still fails.
 
+### `test.ps1` fails with "Evaluation returned 1 resources; expected at least N"
+
+The Machine Configuration agent could not evaluate the package and returned a single placeholder result. The text after the message ("The Machine Configuration agent reported: ...") is the agent's own reason, for example a missing command, a read-only file system or a service manager that is not supported on that host. Fix that condition on the test host, or choose a host that matches the target (for example a full VM with systemd rather than a minimal container), and run `test.ps1` again.
+
 ### `test.ps1` fails with "requires an elevated ... PowerShell session" or "Access is denied" under `C:\ProgramData\GuestConfig`
 
 The Machine Configuration agent writes to `C:\ProgramData\GuestConfig` on Windows (and needs root on Linux). Reopen PowerShell with

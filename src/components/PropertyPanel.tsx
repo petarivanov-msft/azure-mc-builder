@@ -32,7 +32,7 @@ export const PropertyPanel: React.FC = () => {
     const isEmpty = isMissingProperty(value, prop);
     const isRequired = prop.required || conditional.includes(prop.name);
     const showRequired = isRequired &&
-      (isEmpty || (typeof value === 'string' && value.trim() === ''));
+      (isEmpty || (typeof value === 'string' && value.trim() === '' && !prop.allowEmptyString));
 
     // Regex validation
     let patternError = '';
