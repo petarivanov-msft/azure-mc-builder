@@ -39,6 +39,16 @@ describe('official authoring project', () => {
     expect(() => getOfficialProjectFiles(config)).not.toThrow();
   });
 
+  it('puts the repository and elevation hints inside the copy-paste command blocks of the generated README', () => {
+    const readme = getOfficialProjectFiles(fixture())['README.md'];
+    const blocks = [...readme.matchAll(/```powershell\n([\s\S]*?)```/g)].map(m => m[1]);
+    const block = (script: string) => blocks.find(b => b.includes(`./${script}`)) ?? '';
+    expect(block('package.ps1')).toContain("-Repository '<registered-repository-name>'");
+    expect(block('test.ps1')).toContain("-Repository '<registered-repository-name>'");
+    expect(block('test.ps1')).toMatch(/elevated shell/i);
+    expect(block('deploy.ps1')).toContain("-Repository '<registered-repository-name>'");
+  });
+
   it('does not replace empty ownership with a silent root default', () => {
     const config = fixture();
     config.platform = 'Linux'; config.mode = 'AuditAndSet';

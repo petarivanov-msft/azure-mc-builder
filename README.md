@@ -42,6 +42,8 @@ GuestConfiguration **4.12.0** create those artifacts after download.
 ```powershell
 # Run from the extracted source project on a qualified Windows or Ubuntu host:
 pwsh ./package.ps1 -RestoreTools
+# PSGallery not registered, or you use an internal feed or mirror? Run Get-PSRepository and name a registered one:
+# pwsh ./package.ps1 -RestoreTools -Repository '<registered-repository-name>'
 
 # Explicit Audit evaluation on a trusted, matching-OS test host, in an elevated shell
 # (Run as administrator on Windows, sudo on Linux):
@@ -52,6 +54,7 @@ pwsh ./test.ps1 -AcknowledgeExecution
 
 # Publish the verified bytes to storage and create/update a policy definition:
 pwsh ./deploy.ps1 -RestoreTools -TenantId 'Your-Tenant-ID' -SubscriptionId 'Your-Subscription-ID' -StorageAccountName 'YourStorageAccount'
+# Internal feed or mirror: add -Repository '<registered-repository-name>' (also valid on package.ps1 and test.ps1)
 ```
 
 The local module cache is `.modules` (or `MC_MODULE_CACHE`). `-RestoreTools` downloads from PSGallery; if it is not registered\nor your organization uses an internal feed or mirror, pass `-Repository <name>` (or set `MC_REPOSITORY`) to `package.ps1`,\n`test.ps1` and `deploy.ps1`. Exact versions are locked, and a validation

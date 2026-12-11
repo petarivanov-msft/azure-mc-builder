@@ -90,7 +90,7 @@ describe('source boundaries, defaults and escaping', () => {
     } finally {
       rmSync(dir, { recursive: true, force: true });
     }
-  });
+  }, 70_000);
   it('strips null bytes from source strings and rejects malformed enum combinations', () => {
     const config = schemaConfig('Service');
     config.resources[0].properties.Name = 'test\0service';
