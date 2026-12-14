@@ -47,7 +47,7 @@ npx vitest run src/generators/__tests__/exportMatrix.test.ts
 ```
 
 Linux needs systemd for services, sshd and kernel parameters, so run it in a container (Podman or Docker). Pick the
-distribution with `-Base`; `-Behavior` additionally checks that the SSH, file-permission and user-security
+distribution with `-Base` (Ubuntu, Debian or `mcr.microsoft.com/powershell:azurelinux-3.0`); `-Behavior` additionally checks that the SSH, file-permission and user-security
 templates report compliant on a stock host and flip when it drifts:
 
 ```powershell
@@ -139,8 +139,8 @@ Windows/Ubuntu CI runners. They validate actual Set reports as well as subsequen
 - [ ] New templates are documented in `docs/TEMPLATES.md`
 - [ ] PR description explains what changed and why
 
-CI runs lint, unit tests and build, then the full project matrix on Windows and on Ubuntu 22.04, Ubuntu 24.04 and
-Debian 12 (with systemd), plus a browser download test of the built site. A summary comment is posted on your PR.
+CI runs lint, unit tests and build, then the full project matrix on Windows and on Ubuntu 22.04, Ubuntu 24.04,
+Debian 12 and Azure Linux 3 (with systemd), plus a browser download test of the built site. A summary comment is posted on your PR.
 The **CI Result** check is green only when all of it passes; require it in branch protection. A merge to `main` is
 deployed to GitHub Pages only after CI Result passes, then the live site is verified.
 

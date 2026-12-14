@@ -4,7 +4,7 @@
     Runs the authoring matrix on a disposable Ubuntu host with systemd, in a container.
 
 .DESCRIPTION
-    Builds e2e/linux/Containerfile (Ubuntu 22.04 with systemd, sshd, ufw and PowerShell), starts it privileged with
+    Builds e2e/linux/Containerfile (Ubuntu or Debian) or Containerfile.rpm (Azure Linux) with systemd, sshd and PowerShell, starts it privileged with
     systemd as PID 1, and runs e2e/matrix/run-matrix.ps1 inside it as root against a matrix exported by
     src/generators/__tests__/exportMatrix.test.ts. Works with Podman (locally) and Docker (CI).
 
@@ -19,6 +19,7 @@ param(
     [string]$Base = 'mcr.microsoft.com/powershell:ubuntu-22.04',
     [string]$Image = ('mc-linux-' + (($Base -split ':')[-1] -replace '[^a-z0-9.-]', '-')),
     [string]$ContainerName = 'mc-linux-matrix',
+    [string]$Containerfile = $(if ($Base -match 'azurelinux|mariner|centos|fedora|alma|rocky|rhel') { 'Containerfile.rpm' } else { 'Containerfile' }),
     [string[]]$Name = @('*'),
     [ValidateSet('template', 'resource', 'variant')][string[]]$Kind = @('template', 'resource', 'variant'),
     [switch]$IncludeRemediation,
@@ -40,7 +41,7 @@ function Invoke-Engine { & $Engine @args; if ($LASTEXITCODE -ne 0) { throw "$Eng
 
 if (-not $SkipBuild) {
     Write-Host "Building $Image with $Engine..."
-    Invoke-Engine build --build-arg "BASE=$Base" -t $Image -f (Join-Path $repo 'e2e/linux/Containerfile') (Join-Path $repo 'e2e/linux')
+    Invoke-Engine build --build-arg "BASE=$Base" -t $Image -f (Join-Path $repo "e2e/linux/$Containerfile") (Join-Path $repo 'e2e/linux')
 }
 
 & $Engine rm -f $ContainerName 2>&1 | Out-Null

@@ -207,8 +207,8 @@ npm test          # Source-project, migration and runtime-contract tests
 CI runs the commands you run after downloading, on real hosts, for every template, every resource type and a few
 variants: `package.ps1 -RestoreTools`, `test.ps1 -AcknowledgeExecution` (with remediation for AuditAndSet projects
 on disposable runners) and offline policy generation, plus the safety refusals (missing acknowledgement, stale
-source, modified package, bad tenant). Windows runs on a Windows runner; Linux runs on Ubuntu 22.04, Ubuntu 24.04
-and Debian 12 containers with systemd, where compliant and drifted states of the SSH, file-permission and
+source, modified package, bad tenant). Windows runs on a Windows runner; Linux runs on Ubuntu 22.04, Ubuntu 24.04,
+Debian 12 and Azure Linux 3 containers with systemd, where compliant and drifted states of the SSH, file-permission and
 user-security templates are also checked. A separate job opens the built site in a browser, downloads a template and
 runs `package.ps1` and `test.ps1` on that ZIP. A merge to `main` is deployed only after all of it passes, and the
 live site is checked once it is deployed. See [CONTRIBUTING.md](CONTRIBUTING.md) for how to run the same checks locally.

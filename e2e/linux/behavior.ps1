@@ -73,14 +73,18 @@ $scenarios = @(
         Expect = @{ EtcShadow = $true; EtcGshadow = $true } }
     [pscustomobject]@{ Project = 'LinuxFilePermissions'; Name = 'shadow readable by everyone'; Needs = ''; Setup = 'chmod 0644 /etc/shadow'
         Expect = @{ EtcShadow = $false; EtcGshadow = $true } }
-    [pscustomobject]@{ Project = 'LinuxFilePermissions'; Name = 'gshadow writable by its group'; Needs = ''; Setup = 'chown root:shadow /etc/gshadow; chmod 0660 /etc/gshadow'
+    [pscustomobject]@{ Project = 'LinuxFilePermissions'; Name = 'gshadow writable by its group'; Needs = ''; Setup = 'chmod 0660 /etc/gshadow'
         Expect = @{ EtcGshadow = $false; EtcShadow = $true } }
-    [pscustomobject]@{ Project = 'LinuxFilePermissions'; Name = 'shadow owned by a non-root user'; Needs = ''; Setup = 'chown nobody:shadow /etc/shadow'
+    [pscustomobject]@{ Project = 'LinuxFilePermissions'; Name = 'shadow owned by a non-root user'; Needs = ''; Setup = 'chown nobody /etc/shadow'
         Expect = @{ EtcShadow = $false } }
     [pscustomobject]@{ Project = 'LinuxScriptBasedAudit'; Name = 'no empty passwords on a clean host'; Needs = ''; Setup = ':'
         Expect = @{ CheckNoEmptyPasswords = $true } }
     [pscustomobject]@{ Project = 'LinuxScriptBasedAudit'; Name = 'an account with an empty password is detected'; Needs = ''; Setup = 'useradd -M -s /usr/sbin/nologin mcnopw && passwd -d mcnopw >/dev/null'
         Expect = @{ CheckNoEmptyPasswords = $false } }
+    [pscustomobject]@{ Project = 'LinuxUserSecurity'; Name = 'stock accounts and permissions'; Needs = ''; Setup = ':'
+        Expect = @{ NoUidZeroBesideRoot = $true; RootGroup = $true; EtcPasswdPerms = $true; EtcShadowPerms = $true } }
+    [pscustomobject]@{ Project = 'LinuxUserSecurity'; Name = 'shadow readable by everyone'; Needs = ''; Setup = 'chmod 0644 /etc/shadow'
+        Expect = @{ EtcShadowPerms = $false } }
     [pscustomobject]@{ Project = 'LinuxUserSecurity'; Name = 'a second UID 0 account is detected'; Needs = ''; Setup = 'useradd -o -u 0 -g 0 -M -s /usr/sbin/nologin mcsecond'
         Expect = @{ NoUidZeroBesideRoot = $false; RootGroup = $true } }
 )

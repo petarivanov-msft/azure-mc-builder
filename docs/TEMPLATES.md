@@ -115,7 +115,7 @@ Custom compliance checks using `nxScript` with the `[Reason]` class pattern for 
 | nxScript | CheckFirewallActive | UFW/iptables has active rules |
 | nxScript | CheckNoWorldWritableFiles | No world-writable files in system paths |
 | nxScript | CheckTimeSyncConfigured | NTP/chrony/systemd-timesyncd active |
-| nxScript | CheckNoEmptyPasswords | No users with empty password fields |
+| nxScript | CheckNoEmptyPasswords | No users with empty password fields (reads `/etc/shadow` directly, no extra tools) |
 | nxScript | CheckSwapDisabled | Swap is disabled (for container/K8s hosts) |
 
 ---
@@ -129,10 +129,10 @@ User and group security checks based on CIS benchmarks.
 |----------|----------|----------------|
 | nxGroup | RootGroup | Root group exists with correct GID |
 | nxFile | EtcPasswdPerms | `/etc/passwd` permissions |
-| nxFile | EtcShadowPerms | `/etc/shadow` permissions |
+| nxScript | EtcShadowPerms | `/etc/shadow` — owner root, group root or shadow, mode 0640 or stricter |
 | nxFileLine | PasswordMinDays | Minimum password age in `/etc/login.defs` |
 | nxFileLine | PasswordMaxDays | Maximum password age in `/etc/login.defs` |
-| nxScript | NoUID0Duplicates | Only root has UID 0 |
+| nxScript | NoUidZeroBesideRoot | Only root has UID 0 (reads `/etc/passwd` directly, no extra tools) |
 
 ---
 

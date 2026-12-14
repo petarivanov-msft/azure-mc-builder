@@ -3,7 +3,7 @@ import { mkdtempSync, rmSync, writeFileSync } from 'node:fs';
 import { tmpdir } from 'node:os';
 import { join } from 'node:path';
 import { spawnSync } from 'node:child_process';
-import { linuxFilePermissions, linuxSshHardening } from '../../templates';
+import { linuxFilePermissions, linuxSshHardening, linuxUserSecurity } from '../../templates';
 
 function runPwsh(script: string, payload: unknown): { stdout: string; stderr: string; json: unknown } {
   const dir = mkdtempSync(join(tmpdir(), 'mc-linux-tpl-'));
@@ -89,7 +89,7 @@ Emit ([ordered]@{ test = (Run $p.test); phrase = [string](Run $p.get).Reasons[0]
 });
 
 describe.skipIf(process.platform === 'win32')('Linux file permissions: shadow files', () => {
-  const find = (name: string) => linuxFilePermissions.resources.find(r => r.instanceName === name)!.properties;
+  const find = (name: string) => [...linuxFilePermissions.resources, ...linuxUserSecurity.resources].find(r => r.instanceName === name)!.properties;
   const cases: { stat: string; compliant: boolean }[] = [
     { stat: '640 root shadow', compliant: true },
     { stat: '0 root root', compliant: true },
@@ -103,7 +103,7 @@ describe.skipIf(process.platform === 'win32')('Linux file permissions: shadow fi
     { stat: '', compliant: false },
   ];
 
-  it.each(['EtcShadow', 'EtcGshadow'])('%s accepts Debian and RHEL layouts and rejects loose or foreign ownership', name => {
+  it.each(['EtcShadow', 'EtcGshadow', 'EtcShadowPerms'])('%s accepts Debian and RHEL layouts and rejects loose or foreign ownership', name => {
     const properties = find(name);
     const { stdout, stderr, json } = runPwsh(`${harness}
 function stat { if ($env:MC_STAT) { $env:MC_STAT } }
@@ -134,6 +134,6 @@ Emit ([ordered]@{ test = (Run $p.test); phrase = [string](Run $p.get).Reasons[0]
   it('keeps /etc/passwd and /etc/group as exact nxFile checks and never remediates the shadow files', () => {
     expect(find('EtcPasswd')).toMatchObject({ DestinationPath: '/etc/passwd', Mode: '0644', Owner: 'root', Group: 'root' });
     expect(find('EtcGroup')).toMatchObject({ DestinationPath: '/etc/group', Mode: '0644', Owner: 'root', Group: 'root' });
-    for (const name of ['EtcShadow', 'EtcGshadow']) expect(String(find(name).SetScript)).toMatch(/^throw /);
+    for (const name of ['EtcShadow', 'EtcGshadow', 'EtcShadowPerms']) expect(String(find(name).SetScript)).toMatch(/^throw /);
   });
 });
