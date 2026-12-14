@@ -87,7 +87,7 @@ Hardens SSH configuration based on CIS and NIST guidelines.
 | nxFileLine | DisableRootLogin | `PermitRootLogin no` present in sshd_config |
 | nxFileLine | DisablePasswordAuth | `PasswordAuthentication no` present |
 | nxFileLine | LimitAuthTries | `MaxAuthTries 4` present |
-| nxService | SSHD | sshd service running and enabled |
+| nxScript | SSHService | SSH daemon running and enabled at boot (`ssh` on Debian/Ubuntu, `sshd` on RHEL-family and Azure Linux, or `ssh.socket` on Ubuntu 24.04) |
 
 ---
 
@@ -99,9 +99,9 @@ Audits permissions on critical system files.
 | Resource | Instance | What It Checks |
 |----------|----------|----------------|
 | nxFile | EtcPasswd | `/etc/passwd` — mode 0644, root:root |
-| nxFile | EtcShadow | `/etc/shadow` — mode 0640, root:shadow |
+| nxScript | EtcShadow | `/etc/shadow` — owner root, group root or shadow, mode 0640 or stricter (Debian/Ubuntu ship root:shadow 0640, RHEL-family ships root:root 0000) |
 | nxFile | EtcGroup | `/etc/group` — mode 0644, root:root |
-| nxFile | EtcGshadow | `/etc/gshadow` — mode 0640, root:shadow |
+| nxScript | EtcGshadow | `/etc/gshadow` — owner root, group root or shadow, mode 0640 or stricter |
 
 ---
 

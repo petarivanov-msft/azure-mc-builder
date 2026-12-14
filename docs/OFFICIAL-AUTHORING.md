@@ -60,7 +60,9 @@ iterations, each followed by a compliance check. The actual Set report must succ
 a resource can partially change a machine and then throw, so checking only the resulting state is insufficient.
 CI also deletes its harmless marker and verifies drift correction, and reproduces an nxFile partial-creation
 failure to prove it cannot receive a successful validation receipt.
-Do not remediate broad hardening templates in CI or on a developer workstation.
+Do not remediate broad hardening templates on a developer workstation. CI remediates only the AuditAndSet
+projects (the sysctl template and a Windows variant) on disposable runners and containers, and puts the host's
+kernel parameters back afterwards.
 
 For `nxFile` in AuditAndSet with Ensure=Present, explicitly choose **Mode, Owner and Group**.
 nxtools 1.6.0 invokes all three setters when an item is missing, even though the module schema calls those

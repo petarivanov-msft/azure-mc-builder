@@ -21,8 +21,8 @@ export const linuxUserSecurity: ConfigurationState = {
       properties: { FilePath: '/etc/login.defs', ContainsLine: 'PASS_MAX_DAYS 365', DoesNotContainPattern: '^PASS_MAX_DAYS\\s+99999' }, dependsOn: [] },
     { id: uuidv4(), schemaName: 'nxScript', instanceName: 'NoUidZeroBesideRoot',
       properties: {
-        TestScript: "$users = @(awk -F: '($3 == 0 && $1 != \"root\") {print $1}' /etc/passwd 2>/dev/null); return ($users.Count -eq 0)",
-        GetScript: "$users = @(awk -F: '($3 == 0) {print $1}' /etc/passwd 2>/dev/null); if ($users.Count -le 1) { $msg = 'Only root has UID 0' } else { $msg = \"Non-root UID 0 accounts found: $($users -join ', ')\" }; return @{ Reasons = @([Reason]@{ Code = 'LinuxUserSecurity:NoUidZeroBesideRoot:UIDCheck'; Phrase = $msg }) }",
+        TestScript: "if (-not (Get-Command awk -ErrorAction SilentlyContinue)) { return $false }; $users = @(awk -F: '($3 == 0 && $1 != \"root\") {print $1}' /etc/passwd 2>/dev/null); return ($users.Count -eq 0)",
+        GetScript: "if (-not (Get-Command awk -ErrorAction SilentlyContinue)) { $msg = 'awk is not available, so UID 0 accounts cannot be checked' } else { $users = @(awk -F: '($3 == 0) {print $1}' /etc/passwd 2>/dev/null); if ($users.Count -le 1) { $msg = 'Only root has UID 0' } else { $msg = \"Non-root UID 0 accounts found: $($users -join ', ')\" } }; return @{ Reasons = @([Reason]@{ Code = 'LinuxUserSecurity:NoUidZeroBesideRoot:UIDCheck'; Phrase = $msg }) }",
         SetScript: "throw 'Audit only — remove non-root UID 0 accounts manually'",
       },
       dependsOn: [],

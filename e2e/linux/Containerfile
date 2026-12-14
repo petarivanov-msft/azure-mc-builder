@@ -1,0 +1,20 @@
+# Disposable Ubuntu host with systemd for exercising the Linux templates the way a real VM runs them.
+# Build:  podman build -t mc-linux-test -f e2e/linux/Containerfile e2e/linux
+# Run:    see e2e/linux/run.ps1 (starts it privileged with systemd and executes the matrix inside).
+ARG BASE=mcr.microsoft.com/powershell:ubuntu-22.04
+FROM ${BASE}
+
+ENV DEBIAN_FRONTEND=noninteractive
+RUN apt-get update \
+ && apt-get install -y --no-install-recommends \
+      systemd systemd-sysv dbus openssh-server ufw sudo procps util-linux iproute2 \
+      ca-certificates curl tzdata cron less \
+ && mkdir -p /run/sshd \
+ && systemctl enable ssh cron \
+ && systemctl mask systemd-logind.service getty.target console-getty.service \
+      systemd-remount-fs.service sys-kernel-config.mount sys-kernel-debug.mount \
+      sys-kernel-tracing.mount proc-sys-fs-binfmt_misc.automount proc-sys-fs-binfmt_misc.mount \
+ && rm -rf /var/lib/apt/lists/*
+
+STOPSIGNAL SIGRTMIN+3
+CMD ["/sbin/init"]

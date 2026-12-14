@@ -32,6 +32,32 @@ npx vitest run src/generators/__tests__/nativeCompiler.test.ts src/generators/__
 These tests compile every matching-OS catalog resource/template and use the same runtime shipped in the browser
 download. Mock contracts run in the normal suite. See [official authoring](docs/OFFICIAL-AUTHORING.md).
 
+### Run every template the way a user does
+
+The project matrix exports all templates, resource types and variants with the real generator, then runs
+`package.ps1`, `test.ps1` and offline policy generation on each one on the host you run it on. Use a disposable,
+elevated host (Administrator on Windows, root on Linux): evaluation executes the package code.
+
+```powershell
+$env:MC_MATRIX_OUT = './matrix-out'
+npx vitest run src/generators/__tests__/exportMatrix.test.ts
+
+# Windows, elevated shell. Add -IncludeRemediation only on a disposable machine.
+./e2e/matrix/run-matrix.ps1 -MatrixPath ./matrix-out -Kind template,variant
+```
+
+Linux needs systemd for services, sshd and kernel parameters, so run it in a container (Podman or Docker). Pick the
+distribution with `-Base`; `-Behavior` additionally checks that the SSH, file-permission and user-security
+templates report compliant on a stock host and flip when it drifts:
+
+```powershell
+./e2e/linux/run.ps1 -MatrixPath ./matrix-out -Base mcr.microsoft.com/powershell:ubuntu-24.04 -Behavior
+```
+
+Rootless Podman cannot write host-global kernel parameters, so `-IncludeRemediation` for the sysctl template needs
+rootful Podman or Docker (CI uses Docker). The browser download path is covered by `e2e/smoke/run-site-smoke.ps1`
+(needs `npm install --no-save playwright` and a browser).
+
 See [docs/ARCHITECTURE.md](docs/ARCHITECTURE.md) for a deep dive. The short version:
 
 The editor exports a source-project ZIP. The shared PowerShell runtime compiles, packages, tests and publishes it.
@@ -113,7 +139,10 @@ Windows/Ubuntu CI runners. They validate actual Set reports as well as subsequen
 - [ ] New templates are documented in `docs/TEMPLATES.md`
 - [ ] PR description explains what changed and why
 
-CI will automatically run unit tests, lint, build, and E2E validation on both Linux and Windows. A summary comment will be posted on your PR.
+CI runs lint, unit tests and build, then the full project matrix on Windows and on Ubuntu 22.04, Ubuntu 24.04 and
+Debian 12 (with systemd), plus a browser download test of the built site. A summary comment is posted on your PR.
+The **CI Result** check is green only when all of it passes; require it in branch protection. A merge to `main` is
+deployed to GitHub Pages only after CI Result passes, then the live site is verified.
 
 ## Code Style
 
