@@ -1,12 +1,25 @@
-name: CI - Build, Test and Native Validate
+name: CI
 
 on:
   push:
     branches: [main]
   pull_request:
     branches: [main]
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+# A newer push to a pull request replaces its older run; runs on main always finish so a deployment is never cut short.
+concurrency:
+  group: ci-${{ github.ref }}
+  cancel-in-progress: ${{ github.event_name == 'pull_request' }}
+
+env:
+  DEPLOY: ${{ (github.event_name == 'push' || github.event_name == 'workflow_dispatch') && github.ref == 'refs/heads/main' }}
 
 jobs:
+  # Stage 1: fast checks. Everything below waits for these.
   build-and-test:
     name: Build and Unit Tests
     runs-on: ubuntu-latest
@@ -20,13 +33,18 @@ jobs:
       - run: npm run lint
       - name: Run unit tests
         shell: bash
-        run: npx vitest run --reporter=verbose 2>&1 | tee test-output.txt
+        run: set -o pipefail; npx vitest run --reporter=verbose 2>&1 | tee test-output.txt
       - run: npm run build
       - uses: actions/upload-artifact@v4
         with:
           name: dist
           path: dist/
           retention-days: 5
+      # The exact files that pass the checks below are the ones that get deployed.
+      - uses: actions/upload-pages-artifact@v5
+        if: env.DEPLOY == 'true'
+        with:
+          path: dist
       - uses: actions/upload-artifact@v4
         if: always()
         with:
@@ -34,10 +52,36 @@ jobs:
           path: test-output.txt
           retention-days: 5
 
+  # Exports every template, resource type and variant once, with the real generator, so every host below tests
+  # the same projects.
+  export-matrix:
+    name: Export Projects
+    runs-on: ubuntu-latest
+    needs: build-and-test
+    steps:
+      - uses: actions/checkout@v6
+      - uses: actions/setup-node@v6
+        with:
+          node-version: 22
+          cache: npm
+      - run: npm ci
+      - name: Export every authoring project
+        env:
+          MC_MATRIX_OUT: ${{ runner.temp }}/matrix
+        run: npx vitest run src/generators/__tests__/exportMatrix.test.ts
+      - uses: actions/upload-artifact@v4
+        with:
+          name: matrix
+          path: ${{ runner.temp }}/matrix
+          include-hidden-files: true
+          retention-days: 5
+
+  # Stage 2: real hosts. Each runs the commands a user runs (package.ps1, test.ps1, policy generation) on every project.
   official-authoring:
     name: Official Authoring (${{ matrix.os }})
     runs-on: ${{ matrix.os }}
     needs: build-and-test
+    timeout-minutes: 40
     strategy:
       fail-fast: false
       matrix:
@@ -66,47 +110,222 @@ jobs:
           path: ${{ runner.temp }}/mc-official-artifacts
           retention-days: 5
 
+  matrix-windows:
+    name: Windows Projects (${{ matrix.shard.name }})
+    runs-on: windows-latest
+    needs: export-matrix
+    timeout-minutes: 60
+    strategy:
+      fail-fast: false
+      matrix:
+        shard:
+          - { name: templates, kind: 'template,variant' }
+          - { name: resources, kind: 'resource' }
+    steps:
+      - uses: actions/checkout@v6
+      - uses: actions/download-artifact@v4
+        with:
+          name: matrix
+          path: ${{ runner.temp }}/matrix
+      - name: Package, evaluate, remediate and generate policy for each Windows project
+        shell: pwsh
+        run: |
+          Set-PSRepository -Name PSGallery -InstallationPolicy Trusted
+          $results = Join-Path $env:RUNNER_TEMP 'results'
+          New-Item -ItemType Directory -Force $results | Out-Null
+          ./e2e/matrix/run-matrix.ps1 -MatrixPath (Join-Path $env:RUNNER_TEMP 'matrix') -Kind '${{ matrix.shard.kind }}' `
+            -IncludeRemediation -ResultPath (Join-Path $results 'results-Windows-${{ matrix.shard.name }}.json')
+          exit $LASTEXITCODE
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: results-windows-${{ matrix.shard.name }}
+          path: ${{ runner.temp }}/results
+          retention-days: 5
+
+  # Ubuntu and Debian hosts with systemd as PID 1, so services, sshd and kernel parameters are real.
+  matrix-linux:
+    name: Linux Projects (${{ matrix.distro.name }})
+    runs-on: ubuntu-22.04
+    needs: export-matrix
+    timeout-minutes: 45
+    strategy:
+      fail-fast: false
+      matrix:
+        distro:
+          - { name: ubuntu-22.04, image: 'mcr.microsoft.com/powershell:ubuntu-22.04' }
+          - { name: ubuntu-24.04, image: 'mcr.microsoft.com/powershell:ubuntu-24.04' }
+          - { name: debian-12, image: 'mcr.microsoft.com/powershell:debian-12' }
+          - { name: azurelinux-3.0, image: 'mcr.microsoft.com/powershell:azurelinux-3.0' }
+    steps:
+      - uses: actions/checkout@v6
+      - uses: actions/download-artifact@v4
+        with:
+          name: matrix
+          path: ${{ runner.temp }}/matrix
+      - name: Package, evaluate, remediate and check compliant and drifted states
+        shell: pwsh
+        run: |
+          ./e2e/linux/run.ps1 -MatrixPath (Join-Path $env:RUNNER_TEMP 'matrix') -Engine docker `
+            -Base '${{ matrix.distro.image }}' -Image 'mc-linux-${{ matrix.distro.name }}' `
+            -IncludeRemediation -FailOnSkip -Behavior
+          exit $LASTEXITCODE
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: results-linux-${{ matrix.distro.name }}
+          path: |
+            ${{ runner.temp }}/matrix/results-Linux.json
+            ${{ runner.temp }}/matrix/behavior-Linux.json
+          retention-days: 5
+
+  # Opens the built site in a browser, downloads a template and runs package.ps1 and test.ps1 on the ZIP it produced.
+  site-download:
+    name: Site Download (${{ matrix.os }})
+    runs-on: ${{ matrix.os }}
+    needs: build-and-test
+    timeout-minutes: 30
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+          - { os: windows-latest, template: 'Windows Security Baseline (CIS)' }
+          - { os: ubuntu-22.04, template: 'Linux SSH Hardening' }
+    steps:
+      - uses: actions/checkout@v6
+      - uses: actions/setup-node@v6
+        with:
+          node-version: 22
+          cache: npm
+      - run: npm ci
+      - uses: actions/download-artifact@v4
+        with:
+          name: dist
+          path: dist
+      - name: Install the test browser
+        shell: pwsh
+        run: |
+          npm install --no-save --no-audit --no-fund playwright
+          if ($IsLinux) { npx playwright install --with-deps chromium } else { npx playwright install chromium }
+      - name: Download from the built site, package and test
+        shell: pwsh
+        run: |
+          Set-PSRepository -Name PSGallery -InstallationPolicy Trusted
+          $server = Start-Process -FilePath node -ArgumentList 'node_modules/vite/bin/vite.js', 'preview', '--port', '4173', '--strictPort' -PassThru -NoNewWindow
+          try {
+            $up = $false
+            foreach ($i in 1..30) { try { Invoke-WebRequest 'http://localhost:4173/azure-mc-builder/' -UseBasicParsing | Out-Null; $up = $true; break } catch { Start-Sleep 1 } }
+            if (-not $up) { throw 'The built site did not start.' }
+            ./e2e/smoke/run-site-smoke.ps1 -Url 'http://localhost:4173/azure-mc-builder/' -Template '${{ matrix.template }}'
+            if ($LASTEXITCODE) { exit $LASTEXITCODE }
+          } finally { Stop-Process -Id $server.Id -Force -ErrorAction SilentlyContinue }
+
+  # The single required check: green only when every job above passed. Deployment waits for it.
   summary:
-    name: Test Summary
+    name: CI Result
     runs-on: ubuntu-latest
-    needs: [build-and-test, official-authoring]
+    needs: [build-and-test, export-matrix, official-authoring, matrix-windows, matrix-linux, site-download]
     if: always()
     permissions:
       pull-requests: write
     steps:
-      - name: Post summary
-        if: github.event_name == 'pull_request'
+      - name: Report
         uses: actions/github-script@v9
+        env:
+          NEEDS: ${{ toJSON(needs) }}
         with:
           script: |
-            const jobs = [
-              { name: 'Build & Unit Tests', result: '${{ needs.build-and-test.result }}' },
-              { name: 'Native Windows + Linux Authoring', result: '${{ needs.official-authoring.result }}' },
-            ];
-            const allPassed = jobs.every(j => j.result === 'success');
-            const rows = jobs.map(j => `| ${j.name} | ${j.result} |`).join('\n');
+            const labels = {
+              'build-and-test': 'Lint, unit tests and build',
+              'export-matrix': 'Export every template, resource and variant',
+              'official-authoring': 'Native compile, package, remediation (Windows, Ubuntu)',
+              'matrix-windows': 'Every Windows project: package, evaluate, remediate, policy',
+              'matrix-linux': 'Every Linux project on Ubuntu 22.04, 24.04, Debian 12 and Azure Linux 3 (systemd)',
+              'site-download': 'Download from the built site, package and test (Windows, Linux)',
+            };
+            const needs = JSON.parse(process.env.NEEDS);
+            const rows = Object.entries(labels).map(([id, label]) => ({ label, result: needs[id]?.result ?? 'missing' }));
+            const allPassed = rows.every(r => r.result === 'success');
+            const icon = r => (r === 'success' ? '✅' : r === 'skipped' ? '⏭️' : '❌');
+            const table = rows.map(r => `| ${r.label} | ${icon(r.result)} ${r.result} |`).join('\n');
+            const link = `${context.payload.repository.html_url}/actions/runs/${context.runId}`;
             const body = [
               `## ${allPassed ? '✅' : '❌'} CI Results`,
               '',
-              '| Job | Status |',
-              '|-----|--------|',
-              rows,
+              '| Check | Result |',
+              '|-------|--------|',
+              table,
               '',
-              'Native jobs compile the catalog and templates, package and evaluate controlled fixtures, verify Set/Get, idempotence and drift correction, reject partial Set failures, and generate official policies.',
-              '',
-              `<sub>Run: [${context.runId}](${context.payload.repository.html_url}/actions/runs/${context.runId})</sub>`,
+              `<sub>Run: [${context.runId}](${link})</sub>`,
             ].join('\n');
-            const { data: comments } = await github.rest.issues.listComments({ ...context.repo, issue_number: context.issue.number });
-            const existing = comments.find(c => c.body?.includes('## ✅ CI Results') || c.body?.includes('## ❌ CI Results'));
-            if (existing) {
-              await github.rest.issues.updateComment({ ...context.repo, comment_id: existing.id, body });
-            } else {
-              await github.rest.issues.createComment({ ...context.repo, issue_number: context.issue.number, body });
+            await core.summary.addRaw(body, true).write();
+            if (context.eventName === 'pull_request' && context.payload.pull_request.head.repo.full_name === context.payload.repository.full_name) {
+              const { data: comments } = await github.rest.issues.listComments({ ...context.repo, issue_number: context.issue.number });
+              const existing = comments.find(c => c.body?.startsWith('## ✅ CI Results') || c.body?.startsWith('## ❌ CI Results'));
+              if (existing) await github.rest.issues.updateComment({ ...context.repo, comment_id: existing.id, body });
+              else await github.rest.issues.createComment({ ...context.repo, issue_number: context.issue.number, body });
             }
-      - name: Write job summary
+            if (!allPassed) core.setFailed('One or more required checks did not pass.');
+
+  deploy:
+    name: Deploy to GitHub Pages
+    runs-on: ubuntu-latest
+    needs: summary
+    if: ${{ (github.event_name == 'push' || github.event_name == 'workflow_dispatch') && github.ref == 'refs/heads/main' }}
+    permissions:
+      contents: read
+      pages: write
+      id-token: write
+    concurrency:
+      group: pages
+      cancel-in-progress: false
+    environment:
+      name: github-pages
+      url: ${{ steps.deployment.outputs.page_url }}
+    outputs:
+      page_url: ${{ steps.deployment.outputs.page_url }}
+    steps:
+      - id: deployment
+        uses: actions/deploy-pages@v5
+
+  # After deployment: the live site must serve this build, and the ZIP it produces must still package and validate.
+  live-check:
+    name: Live Site Check
+    runs-on: ubuntu-22.04
+    needs: deploy
+    timeout-minutes: 30
+    steps:
+      - uses: actions/checkout@v6
+      - uses: actions/setup-node@v6
+        with:
+          node-version: 22
+          cache: npm
+      - run: npm ci
+      - uses: actions/download-artifact@v4
+        with:
+          name: dist
+          path: dist
+      - name: Wait for the deployed build
+        shell: pwsh
         run: |
-          echo "## CI Results" >> $GITHUB_STEP_SUMMARY
-          echo "| Job | Status |" >> $GITHUB_STEP_SUMMARY
-          echo "|-----|--------|" >> $GITHUB_STEP_SUMMARY
-          echo "| Build & Unit Tests | ${{ needs.build-and-test.result }} |" >> $GITHUB_STEP_SUMMARY
-          echo "| Native Windows + Linux Authoring | ${{ needs.official-authoring.result }} |" >> $GITHUB_STEP_SUMMARY
+          $url = '${{ needs.deploy.outputs.page_url }}'
+          $expected = [regex]::Matches((Get-Content dist/index.html -Raw), 'assets/index-[\w-]+\.js').Value | Select-Object -First 1
+          if (-not $expected) { throw 'Could not find the entry bundle in dist/index.html.' }
+          foreach ($i in 1..30) {
+            try {
+              $html = (Invoke-WebRequest $url -UseBasicParsing).Content
+              if ($html -match [regex]::Escape($expected)) { Write-Host "Live site serves $expected"; exit 0 }
+            } catch { Write-Host $_.Exception.Message }
+            Start-Sleep 10
+          }
+          throw "The live site at $url did not serve $expected within 5 minutes."
+      - name: Install the test browser
+        shell: pwsh
+        run: |
+          npm install --no-save --no-audit --no-fund playwright
+          npx playwright install --with-deps chromium
+      - name: Download from the live site, package and test
+        shell: pwsh
+        run: |
+          Set-PSRepository -Name PSGallery -InstallationPolicy Trusted
+          ./e2e/smoke/run-site-smoke.ps1 -Url '${{ needs.deploy.outputs.page_url }}' -Template 'Linux SSH Hardening'

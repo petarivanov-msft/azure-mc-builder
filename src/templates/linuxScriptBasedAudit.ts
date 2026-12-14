@@ -49,8 +49,8 @@ export const linuxScriptBasedAudit: ConfigurationState = {
     {
       id: uuidv4(), schemaName: 'nxScript', instanceName: 'CheckNoEmptyPasswords',
       properties: {
-        TestScript: "if (-not (Get-Command awk -ErrorAction SilentlyContinue)) { return $false }; $empty = @(awk -F: '($2 == \"\") {print $1}' /etc/shadow 2>/dev/null); return ($empty.Count -eq 0)",
-        GetScript: "if (-not (Get-Command awk -ErrorAction SilentlyContinue)) { $msg = 'awk is not available, so empty passwords cannot be checked' } else { $empty = @(awk -F: '($2 == \"\") {print $1}' /etc/shadow 2>/dev/null); if ($empty.Count -eq 0) { $msg = 'No accounts with empty passwords found' } else { $msg = \"Accounts with empty passwords: $($empty -join ', ')\" } }; return @{ Reasons = @([Reason]@{ Code = 'LinuxScriptBasedAudit:CheckNoEmptyPasswords:EmptyPasswords'; Phrase = $msg }) }",
+        TestScript: "try { $lines = @(Get-Content -LiteralPath '/etc/shadow' -ErrorAction Stop) } catch { return $false }; $empty = @($lines | Where-Object { $_ -and ($_ -split ':')[1] -eq '' }); return ($empty.Count -eq 0)",
+        GetScript: "try { $lines = @(Get-Content -LiteralPath '/etc/shadow' -ErrorAction Stop); $empty = @($lines | ForEach-Object { $f = $_ -split ':'; if ($f.Count -gt 1 -and $f[1] -eq '') { $f[0] } }); $msg = if ($empty.Count -eq 0) { 'No accounts with empty passwords found' } else { \"Accounts with empty passwords: $($empty -join ', ')\" } } catch { $msg = \"/etc/shadow cannot be read, so empty passwords cannot be checked: $($_.Exception.Message)\" }; return @{ Reasons = @([Reason]@{ Code = 'LinuxScriptBasedAudit:CheckNoEmptyPasswords:EmptyPasswords'; Phrase = $msg }) }",
         SetScript: "throw 'Audit only — lock accounts with empty passwords'",
       },
       dependsOn: [],

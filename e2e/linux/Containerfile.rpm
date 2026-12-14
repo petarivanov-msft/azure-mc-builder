@@ -1,0 +1,18 @@
+# Disposable RPM-based host (Azure Linux) with systemd, for the layouts Debian-style images do not have:
+# sshd.service instead of ssh.service, root:root 0000 for /etc/shadow, tdnf instead of apt.
+# Build:  podman build -t mc-linux-azurelinux -f e2e/linux/Containerfile.rpm e2e/linux
+# Run:    see e2e/linux/run.ps1 (picks this file automatically for azurelinux, mariner, centos and fedora bases).
+ARG BASE=mcr.microsoft.com/powershell:azurelinux-3.0
+FROM ${BASE}
+
+RUN tdnf install -y --refresh \
+      systemd openssh-server openssh-clients cronie sudo procps-ng util-linux iproute shadow-utils tzdata \
+ && ssh-keygen -A \
+ && systemctl enable sshd crond \
+ && systemctl mask systemd-logind.service getty.target console-getty.service \
+      systemd-remount-fs.service sys-kernel-config.mount sys-kernel-debug.mount \
+      sys-kernel-tracing.mount proc-sys-fs-binfmt_misc.automount proc-sys-fs-binfmt_misc.mount \
+ && tdnf clean all
+
+STOPSIGNAL SIGRTMIN+3
+CMD ["/sbin/init"]

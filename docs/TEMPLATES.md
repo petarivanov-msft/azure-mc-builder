@@ -87,7 +87,7 @@ Hardens SSH configuration based on CIS and NIST guidelines.
 | nxFileLine | DisableRootLogin | `PermitRootLogin no` present in sshd_config |
 | nxFileLine | DisablePasswordAuth | `PasswordAuthentication no` present |
 | nxFileLine | LimitAuthTries | `MaxAuthTries 4` present |
-| nxService | SSHD | sshd service running and enabled |
+| nxScript | SSHService | SSH daemon running and enabled at boot (`ssh` on Debian/Ubuntu, `sshd` on RHEL-family and Azure Linux, or `ssh.socket` on Ubuntu 24.04) |
 
 ---
 
@@ -99,9 +99,9 @@ Audits permissions on critical system files.
 | Resource | Instance | What It Checks |
 |----------|----------|----------------|
 | nxFile | EtcPasswd | `/etc/passwd` — mode 0644, root:root |
-| nxFile | EtcShadow | `/etc/shadow` — mode 0640, root:shadow |
+| nxScript | EtcShadow | `/etc/shadow` — owner root, group root or shadow, mode 0640 or stricter (Debian/Ubuntu ship root:shadow 0640, RHEL-family ships root:root 0000) |
 | nxFile | EtcGroup | `/etc/group` — mode 0644, root:root |
-| nxFile | EtcGshadow | `/etc/gshadow` — mode 0640, root:shadow |
+| nxScript | EtcGshadow | `/etc/gshadow` — owner root, group root or shadow, mode 0640 or stricter |
 
 ---
 
@@ -115,7 +115,7 @@ Custom compliance checks using `nxScript` with the `[Reason]` class pattern for 
 | nxScript | CheckFirewallActive | UFW/iptables has active rules |
 | nxScript | CheckNoWorldWritableFiles | No world-writable files in system paths |
 | nxScript | CheckTimeSyncConfigured | NTP/chrony/systemd-timesyncd active |
-| nxScript | CheckNoEmptyPasswords | No users with empty password fields |
+| nxScript | CheckNoEmptyPasswords | No users with empty password fields (reads `/etc/shadow` directly, no extra tools) |
 | nxScript | CheckSwapDisabled | Swap is disabled (for container/K8s hosts) |
 
 ---
@@ -129,10 +129,10 @@ User and group security checks based on CIS benchmarks.
 |----------|----------|----------------|
 | nxGroup | RootGroup | Root group exists with correct GID |
 | nxFile | EtcPasswdPerms | `/etc/passwd` permissions |
-| nxFile | EtcShadowPerms | `/etc/shadow` permissions |
+| nxScript | EtcShadowPerms | `/etc/shadow` — owner root, group root or shadow, mode 0640 or stricter |
 | nxFileLine | PasswordMinDays | Minimum password age in `/etc/login.defs` |
 | nxFileLine | PasswordMaxDays | Maximum password age in `/etc/login.defs` |
-| nxScript | NoUID0Duplicates | Only root has UID 0 |
+| nxScript | NoUidZeroBesideRoot | Only root has UID 0 (reads `/etc/passwd` directly, no extra tools) |
 
 ---
 

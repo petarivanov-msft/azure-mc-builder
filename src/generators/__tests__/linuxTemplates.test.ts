@@ -3,7 +3,7 @@ import { mkdtempSync, rmSync, writeFileSync } from 'node:fs';
 import { tmpdir } from 'node:os';
 import { join } from 'node:path';
 import { spawnSync } from 'node:child_process';
-import { linuxScriptBasedAudit, linuxScriptRemediation } from '../../templates';
+import { linuxScriptBasedAudit, linuxScriptRemediation, linuxUserSecurity } from '../../templates';
 
 interface PwshResult { status: number | null; stdout: string; stderr: string; error?: Error }
 
@@ -27,7 +27,8 @@ function Emit($value) { '@@JSON@@' + [Convert]::ToBase64String([Text.Encoding]::
 `;
 
 describe('Linux Script-Based Audit template tolerates missing commands', () => {
-  const resources = linuxScriptBasedAudit.resources;
+  // CheckNoEmptyPasswords reads /etc/shadow itself and needs no external tool; it has its own tests below.
+  const resources = linuxScriptBasedAudit.resources.filter(r => r.instanceName !== 'CheckNoEmptyPasswords');
 
   it('reports non-compliant with a clear reason instead of throwing when no external command exists', () => {
     const payload = resources.map(r => ({ name: r.instanceName, test: r.properties.TestScript, get: r.properties.GetScript }));
@@ -61,7 +62,7 @@ Emit @($out)
   }, 130_000);
 
   it.skipIf(process.platform === 'win32')('keeps the original behaviour when the tool is present', () => {
-    const pick = (n: string) => resources.find(r => r.instanceName === n)!.properties;
+    const pick = (n: string) => linuxScriptBasedAudit.resources.find(r => r.instanceName === n)!.properties;
     const payload = {
       fw: pick('CheckFirewallActive'), ntp: pick('CheckTimeSyncConfigured'), swap: pick('CheckSwapDisabled'),
     };
@@ -142,5 +143,56 @@ Emit $out
     expect(out.active).toEqual(['net.ipv4.ip_forward = 0', 'vm.swappiness = 10']);
     expect(out.collision).toEqual(['net.ipv4.ip_forward_use_pmtu = 1', 'net.ipv4.ip_forward = 0']);
     expect(out.noFile).toEqual(['net.ipv4.tcp_syncookies = 1']);
+  }, 130_000);
+});
+
+describe('Linux account checks read the account files directly', () => {
+  const emptyPasswords = linuxScriptBasedAudit.resources.find(r => r.instanceName === 'CheckNoEmptyPasswords')!.properties;
+  const uidZero = linuxUserSecurity.resources.find(r => r.instanceName === 'NoUidZeroBesideRoot')!.properties;
+  const harness = `
+param($Dir)
+$ErrorActionPreference = 'Stop'
+${emit}
+class Reason { [string]$Code; [string]$Phrase }
+$p = Get-Content -Raw (Join-Path $Dir 'payload.json') | ConvertFrom-Json
+function Run($script) { & ([scriptblock]::Create($script)) }
+$env:PATH = ''
+function Get-Content { param($LiteralPath, $ErrorAction) if ($env:MC_FILE -eq '@@unreadable') { throw 'Access to the path is denied.' }; $env:MC_FILE -split "\`n" }
+$rows = foreach ($c in $p.cases) {
+    $env:MC_FILE = $c.file
+    [ordered]@{ name = $c.name; test = (Run $p.test); phrase = [string](Run $p.get).Reasons[0].Phrase }
+}
+Emit @($rows)
+`;
+  const lines = (...rows: string[]) => rows.join('\n');
+  const evaluate = (script: Record<string, unknown>, items: { name: string; file: string }[]) => {
+    const { result, json } = runPwsh(harness, { test: script.TestScript, get: script.GetScript, cases: items });
+    expect(json, `${result.stdout}\n${result.stderr}`).toBeDefined();
+    return json as { name: string; test: boolean; phrase: string }[];
+  };
+
+  it('finds accounts with an empty password and works without awk or any other tool', () => {
+    const rows = evaluate(emptyPasswords, [
+      { name: 'clean', file: lines('root:$6$salt$hash:19000:0:99999:7:::', 'daemon:*:19000:0:99999:7:::', 'svc:!:19000:0:99999:7:::', '') },
+      { name: 'empty', file: lines('root:$6$salt$hash:19000:0:99999:7:::', 'guest::19000:0:99999:7:::', 'ops::19000:0:99999:7:::') },
+      { name: 'unreadable', file: '@@unreadable' },
+    ]);
+    expect(rows.map(r => r.test)).toEqual([true, false, false]);
+    expect(rows[0].phrase).toBe('No accounts with empty passwords found');
+    expect(rows[1].phrase).toBe('Accounts with empty passwords: guest, ops');
+    expect(rows[2].phrase).toMatch(/cannot be read/);
+  }, 130_000);
+
+  it('finds a second UID 0 account and treats an unreadable passwd as non-compliant', () => {
+    const rows = evaluate(uidZero, [
+      { name: 'only root', file: lines('root:x:0:0:root:/root:/bin/bash', 'daemon:x:1:1::/usr/sbin:/usr/sbin/nologin', '') },
+      { name: 'second', file: lines('root:x:0:0:root:/root:/bin/bash', 'toor:x:0:0::/root:/bin/sh', 'nobody:x:65534:65534::/:/usr/sbin/nologin') },
+      { name: 'uid 10 is not 0', file: lines('root:x:0:0:root:/root:/bin/bash', 'svc:x:10:10::/:/bin/false') },
+      { name: 'unreadable', file: '@@unreadable' },
+    ]);
+    expect(rows.map(r => r.test)).toEqual([true, false, true, false]);
+    expect(rows[0].phrase).toBe('Only root has UID 0');
+    expect(rows[1].phrase).toBe('Non-root UID 0 accounts found: toor');
+    expect(rows[3].phrase).toMatch(/cannot be read/);
   }, 130_000);
 });

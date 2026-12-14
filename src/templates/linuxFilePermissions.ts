@@ -1,5 +1,6 @@
 import { ConfigurationState } from '../types';
 import { v4 as uuidv4 } from 'uuid';
+import { sensitiveFile } from './linuxSensitiveFile';
 
 /** Linux File Permissions Audit */
 export const linuxFilePermissions: ConfigurationState = {
@@ -15,8 +16,8 @@ export const linuxFilePermissions: ConfigurationState = {
       dependsOn: [],
     },
     {
-      id: uuidv4(), schemaName: 'nxFile', instanceName: 'EtcShadow',
-      properties: { DestinationPath: '/etc/shadow', Ensure: 'Present', Type: 'File', Mode: '0640', Owner: 'root', Group: 'root' },
+      id: uuidv4(), schemaName: 'nxScript', instanceName: 'EtcShadow',
+      properties: sensitiveFile('/etc/shadow', 'LinuxFilePermissions:EtcShadow:Permissions'),
       dependsOn: [],
     },
     {
@@ -25,8 +26,8 @@ export const linuxFilePermissions: ConfigurationState = {
       dependsOn: [],
     },
     {
-      id: uuidv4(), schemaName: 'nxFile', instanceName: 'EtcGshadow',
-      properties: { DestinationPath: '/etc/gshadow', Ensure: 'Present', Type: 'File', Mode: '0640', Owner: 'root', Group: 'root' },
+      id: uuidv4(), schemaName: 'nxScript', instanceName: 'EtcGshadow',
+      properties: sensitiveFile('/etc/gshadow', 'LinuxFilePermissions:EtcGshadow:Permissions'),
       dependsOn: [],
     },
   ],
