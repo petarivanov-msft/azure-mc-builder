@@ -25,6 +25,7 @@ param(
     [switch]$FailOnSkip,
     [switch]$Behavior,
     [switch]$BehaviorOnly,
+    [switch]$ForceNeutralKernel,
     [switch]$KeepContainer,
     [switch]$SkipBuild
 )
@@ -61,6 +62,19 @@ try {
     Write-Host "systemd is $state; sshd: $((& $Engine exec $ContainerName systemctl is-active ssh).Trim())"
     $failedUnits = (& $Engine exec $ContainerName systemctl --failed --no-legend 2>&1 | Out-String).Trim()
     if ($failedUnits) { Write-Host "Failed units (informational):`n$failedUnits" }
+
+    # The Machine Configuration agent decides "Ubuntu or Debian" from /proc/version, which is the HOST kernel's string,
+    # then compares it with the container's own release. A Debian container on an Ubuntu host (or the reverse) is
+    # therefore judged as, say, "Ubuntu 12" and refused. Present a neutral kernel string so the agent judges the
+    # release it is actually running on; nothing else about the host changes.
+    $kernel = (& $Engine exec $ContainerName cat /proc/version | Out-String).Trim()
+    $release = (& $Engine exec $ContainerName sh -c '. /etc/os-release; echo $ID' | Out-String).Trim()
+    $named = if ($kernel -match 'Ubuntu') { 'ubuntu' } elseif ($kernel -match 'Debian') { 'debian' } else { '' }
+    if ($ForceNeutralKernel -or ($named -and $named -ne $release)) {
+        Write-Host "Host kernel names '$named' but the container is '$release'; presenting a neutral /proc/version for the agent's OS preflight."
+        & $Engine exec $ContainerName sh -c 'printf "Linux version 6.1.0-mc-e2e (build@mc-e2e) #1 SMP\n" > /run/mc-proc-version && mount --bind /run/mc-proc-version /proc/version'
+        if ($LASTEXITCODE -ne 0) { throw 'Could not present a neutral /proc/version in the container.' }
+    }
 
     & $Engine exec $ContainerName sh -c 'rm -rf /matrix && mkdir -p /matrix && cp -r /host/projects /host/manifest.json /matrix/'
     if ($LASTEXITCODE -ne 0) { throw 'Could not copy the matrix into the container.' }

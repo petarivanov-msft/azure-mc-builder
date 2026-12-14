@@ -55,7 +55,7 @@ templates report compliant on a stock host and flip when it drifts:
 ```
 
 Rootless Podman cannot write host-global kernel parameters, so `-IncludeRemediation` for the sysctl template needs
-rootful Podman or Docker (CI uses Docker). The browser download path is covered by `e2e/smoke/run-site-smoke.ps1`
+rootful Podman or Docker (CI uses Docker). The Machine Configuration agent reads the host kernel's /proc/version, so the launcher presents a neutral one when a Debian container runs on an Ubuntu kernel (or the reverse); otherwise the agent refuses it as an old Ubuntu. The browser download path is covered by `e2e/smoke/run-site-smoke.ps1`
 (needs `npm install --no-save playwright` and a browser).
 
 See [docs/ARCHITECTURE.md](docs/ARCHITECTURE.md) for a deep dive. The short version:
