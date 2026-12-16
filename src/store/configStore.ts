@@ -270,7 +270,7 @@ export const useConfigStore = create<AppState>((set, get) => {
 
   loadTemplate: (state: ConfigurationState) => {
     pushHistory();
-    const config = { ...state, project: createProjectSettings(),
+    const config = { ...state, project: { ...createProjectSettings(), includeArc: state.project?.includeArc ?? true },
       resources: state.resources.map(withResourceDefaults) };
     set({
       ...config,

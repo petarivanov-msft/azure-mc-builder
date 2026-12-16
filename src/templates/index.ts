@@ -9,6 +9,8 @@ import { linuxFilePermissions } from './linuxFilePermissions';
 import { linuxScriptBasedAudit } from './linuxScriptBasedAudit';
 import { linuxScriptRemediation } from './linuxScriptRemediation';
 import { linuxUserSecurity } from './linuxUserSecurity';
+import { windowsAumReadinessAzureVm } from './windowsAumReadinessAzureVm';
+import { windowsAumReadinessArc } from './windowsAumReadinessArc';
 
 export interface TemplateInfo {
   name: string;
@@ -46,6 +48,20 @@ export const templates: TemplateInfo[] = [
     platform: 'Windows',
     resourceCount: windowsServiceMonitoring.resources.length,
     config: windowsServiceMonitoring,
+  },
+  {
+    name: 'Azure Update Manager Readiness - Windows (Azure VM)',
+    description: 'Is this Azure Windows VM ready for Update Manager? Azure VM agent, WireServer, patch mode setting, WSUS, TLS 1.2, restart policies',
+    platform: 'Windows',
+    resourceCount: windowsAumReadinessAzureVm.resources.length,
+    config: windowsAumReadinessAzureVm,
+  },
+  {
+    name: 'Azure Update Manager Readiness - Windows (Azure Arc)',
+    description: 'Is this Azure Arc-enabled Windows server ready for Update Manager? Connected Machine agent and services, WSUS, TLS 1.2, execution policy, restart policies',
+    platform: 'Windows',
+    resourceCount: windowsAumReadinessArc.resources.length,
+    config: windowsAumReadinessArc,
   },
   {
     name: 'Linux SSH Hardening',
@@ -86,5 +102,6 @@ export const templates: TemplateInfo[] = [
 
 export {
   windowsSecurityBaseline, windowsServiceMonitoring, windowsAuditPolicy, windowsNetworkSecurity,
+  windowsAumReadinessAzureVm, windowsAumReadinessArc,
   linuxSshHardening, linuxFilePermissions, linuxScriptBasedAudit, linuxScriptRemediation, linuxUserSecurity,
 };

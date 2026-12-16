@@ -74,6 +74,63 @@ Ensures critical Windows services are running.
 
 ---
 
+### Azure Update Manager Readiness - Windows (Azure VM)
+**Mode:** Audit · **Resources:** 12 · **Module:** PSDscResources
+
+Answers one question for an Azure Windows VM: is it set up so Azure Update Manager can assess and patch it?
+Every check comes from the public Update Manager documentation. Assign it to **Azure VMs only**; the builder turns
+off *Include Arc servers* when you load it.
+
+| Resource | Instance | What It Checks | Source |
+|----------|----------|----------------|--------|
+| Registry | WindowsAutoUpdateOffForPlatformPatching | `HKLM\SOFTWARE\Policies\Microsoft\Windows\WindowsUpdate\AU` `NoAutoUpdate` = 1. The platform sets this for patch mode *Customer Managed Schedules* (`AutomaticByPlatform`) and *Manual*; `AutomaticByOS` sets 0 and leaves Windows installing updates on its own | [Automatic VM guest patching](https://learn.microsoft.com/azure/virtual-machines/automatic-vm-guest-patching), [Update options](https://learn.microsoft.com/azure/update-manager/updates-maintenance-schedules) |
+| Service | RdAgent | Azure VM agent service running, startup Automatic | [Troubleshoot the Windows VM agent](https://learn.microsoft.com/troubleshoot/azure/virtual-machines/windows/windows-azure-guest-agent) |
+| Service | WindowsAzureGuestAgent | Windows Azure Guest Agent service running, startup Automatic | same |
+| Script | WireServerReachable | Outbound TCP 80 and 32526 to `168.63.129.16` | [168.63.129.16](https://learn.microsoft.com/azure/virtual-network/what-is-ip-address-168-63-129-16) |
+| Script | DotNetEnable64BitNotDisabled | `HKLM\SOFTWARE\Microsoft\.NETFramework` `Enable64Bit` is not 0 | [Troubleshoot the Windows VM agent](https://learn.microsoft.com/troubleshoot/azure/virtual-machines/windows/windows-azure-guest-agent) |
+| Script | WindowsVersionSupportedByVmAgent | 64-bit Windows Server 2016 (build 14393) or later | [Azure Windows VM agent](https://learn.microsoft.com/azure/virtual-machines/extensions/agent-windows) |
+| Script | WindowsUpdateServiceNotDisabled | `wuauserv` is not Disabled (errors `0x8024002E`, `0x80070422`) | [Troubleshoot Update Manager](https://learn.microsoft.com/azure/update-manager/troubleshoot) |
+| Script | WsusSettingsComplete | If `UseWUServer` = 1, `WUServer` and `WUStatusServer` are set to http(s) URLs (error `0x8024402C`) | [Troubleshoot Update Manager](https://learn.microsoft.com/azure/update-manager/troubleshoot), [Windows Update settings](https://learn.microsoft.com/windows/deployment/update/waas-wu-settings) |
+| Script | WsusServerReachable | If WSUS is used, the server answers on its port within 5 seconds (error `0x80072EE2`) | [Prerequisites](https://learn.microsoft.com/azure/update-manager/prerequisites) |
+| Registry | NoAutoRebootWithLoggedOnUsersNotSet | Value absent from the `AU` key | [Configure Windows Update settings](https://learn.microsoft.com/azure/update-manager/configure-wu-agent) |
+| Registry | AlwaysAutoRebootAtScheduledTimeNotSet | Value absent from the `AU` key | same |
+| Script | Tls12ClientNotDisabled | `SCHANNEL\Protocols\TLS 1.2\Client` has no `Enabled` = 0 or `DisabledByDefault` = 1 | [Troubleshoot Update Manager](https://learn.microsoft.com/azure/update-manager/troubleshoot) |
+
+The two restart values are the ones Update Manager lists as able to force or block reboots against the reboot option
+you choose in a deployment. Not setting them is the safe state.
+
+---
+
+### Azure Update Manager Readiness - Windows (Azure Arc)
+**Mode:** Audit · **Resources:** 12 · **Module:** PSDscResources
+
+The same question for an Azure Arc-enabled Windows server. Update Manager does **not** modify the registry on Arc
+servers and Group Policy fully controls update behavior, so unlike the Azure VM template there is no registry value
+to force; the template checks the Connected Machine agent instead. Assign it only to Arc-enabled servers: the
+generated policy can also match Azure VMs, which have no Connected Machine agent and would report non-compliant.
+
+| Resource | Instance | What It Checks | Source |
+|----------|----------|----------------|--------|
+| Service | himds | Azure Hybrid Instance Metadata Service running | [Connected Machine agent](https://learn.microsoft.com/azure/azure-arc/servers/agent-overview) |
+| Service | GCArcService | Machine configuration Arc service running | same |
+| Service | ExtensionService | Extension service running (installs the Update Manager extensions) | same |
+| Script | ConnectedMachineAgentConnected | `azcmagent show --json` reports `status` = Connected | [Prerequisites](https://learn.microsoft.com/azure/update-manager/prerequisites), [azcmagent show](https://learn.microsoft.com/azure/azure-arc/servers/azcmagent-show) |
+| Script | PowerShellExecutionPolicySupported | Effective policy is Bypass, RemoteSigned or Unrestricted (AllSigned is not supported) | [Agent prerequisites](https://learn.microsoft.com/azure/azure-arc/servers/prerequisites) |
+| Script | WindowsVersionSupportedByArcAgent | 64-bit Windows Server 2012 R2 (build 9600) or later | [Agent prerequisites](https://learn.microsoft.com/azure/azure-arc/servers/prerequisites) |
+| Script | WindowsUpdateServiceNotDisabled, WsusSettingsComplete, WsusServerReachable, Tls12ClientNotDisabled | Same as the Azure VM template | see above |
+| Registry | NoAutoRebootWithLoggedOnUsersNotSet, AlwaysAutoRebootAtScheduledTimeNotSet | Same as the Azure VM template | see above |
+
+**What neither template can check from inside the machine:** the VM's patch orchestration property (set it to
+*Customer Managed Schedules* in Update settings, or enforce it with the Update Manager policies), the
+`Microsoft.Compute` resource provider registration for Arc servers, role assignments, and the network allow list for
+the Windows Update endpoints and any proxy. Those are listed in the
+[prerequisites](https://learn.microsoft.com/azure/update-manager/prerequisites).
+
+Both templates are **Audit** only. The right values depend on the patch mode and on the Group Policy you already
+run, so the template reports and explains; it does not change update settings.
+
+---
+
 ## Linux Templates
 
 ### Linux SSH Hardening
