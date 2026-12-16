@@ -129,6 +129,12 @@ the Windows Update endpoints and any proxy. Those are listed in the
 Both templates are **Audit** only. The right values depend on the patch mode and on the Group Policy you already
 run, so the template reports and explains; it does not change update settings.
 
+**Reading the results.** `Registry` and `Service` checks give a precise reason (`Property "ValueData" | Expected: ["1"] | Actual: ["0"]`).
+For `Script` checks the Machine Configuration agent reports a property comparison that quotes the script, so the
+policy compliance reason is verbose. The plain-language finding (for example *UseWUServer is 1 but WUServer or
+WUStatusServer is not set*) is returned by the script as `Result`; after `test.ps1` it is in
+`output/validation.json` under the resource's `properties.Result`.
+
 ---
 
 ## Linux Templates
