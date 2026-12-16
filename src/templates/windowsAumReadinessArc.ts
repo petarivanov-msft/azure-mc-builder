@@ -38,9 +38,9 @@ export const windowsAumReadinessArc: ConfigurationState = {
     serviceInstance('himds'),
     serviceInstance('GCArcService'),
     serviceInstance('ExtensionService'),
-    scriptInstance(NAME, 'ConnectedMachineAgentConnected', agentConnectedCheck),
-    scriptInstance(NAME, 'PowerShellExecutionPolicySupported', executionPolicyCheck),
-    scriptInstance(NAME, 'WindowsVersionSupportedByArcAgent', minimumBuildCheck(9600, 'the Azure Connected Machine agent (Windows Server 2012 R2 or later)')),
-    ...sharedWindowsUpdateChecks(NAME),
+    scriptInstance('ConnectedMachineAgentConnected', agentConnectedCheck),
+    scriptInstance('PowerShellExecutionPolicySupported', executionPolicyCheck),
+    scriptInstance('WindowsVersionSupportedByArcAgent', minimumBuildCheck(9600, 'the Azure Connected Machine agent (Windows Server 2012 R2 or later)')),
+    ...sharedWindowsUpdateChecks(),
   ],
 };

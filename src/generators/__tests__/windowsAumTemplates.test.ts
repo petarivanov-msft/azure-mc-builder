@@ -69,15 +69,16 @@ $rows = foreach ($s in $p.scenarios) {
     $row = [ordered]@{ name = $s.name; ok = $null; reason = $null; error = $null }
     try {
         $row.ok = & ([scriptblock]::Create($p.test))
-        $row.reason = [string]((& ([scriptblock]::Create($p.get))).Reasons[0].Phrase)
-        $row.code = [string]((& ([scriptblock]::Create($p.get))).Reasons[0].Code)
+        $got = & ([scriptblock]::Create($p.get))
+        $row.getKeys = @($got.Keys)
+        $row.reason = [string]$got.Result
     } catch { $row.error = $_.Exception.Message }
     $row
 }
 Emit @($rows)
 `;
 
-interface Row { name: string; ok: boolean | null; reason: string | null; code: string | null; error: string | null }
+interface Row { name: string; ok: boolean | null; reason: string | null; getKeys: string[] | null; error: string | null }
 
 function evaluate(engine: string, config: ConfigurationState, instance: string, scenarios: Scenario[]): Row[] {
   const properties = script(config, instance);
@@ -96,7 +97,8 @@ function expectScenarios(engine: string, config: ConfigurationState, instance: s
     expect(rows[i].error, `${instance}: ${s.name}`).toBeNull();
     expect(rows[i].ok, `${instance}: ${s.name} (${rows[i].reason})`).toBe(s.ok);
     expect(rows[i].reason, `${instance}: ${s.name}`).toMatch(s.reason);
-    expect(rows[i].code, instance).toBe(`${config.configName}:${instance}:Readiness`);
+    // The agent rejects a Script resource whose GetScript returns anything but a Result string.
+    expect(rows[i].getKeys, instance).toEqual(['Result']);
   });
 }
 
@@ -176,6 +178,7 @@ describe('Azure Update Manager readiness templates: structure', () => {
           expect(text, r.instanceName).not.toMatch(/`/);
         }
         expect(TestScript.trim(), r.instanceName).toMatch(/return \[bool\]\$ok$/);
+        expect(GetScript.trim(), r.instanceName).toMatch(/return @\{ Result = \[string\]\$why \}$/);
       }
     }
   });
@@ -242,14 +245,14 @@ $global:McRegistry = @{}
 function Get-ItemProperty { param($Path, $Name, $ErrorAction); $k = $Path + '|' + $Name; if (-not $global:McRegistry.ContainsKey($k)) { throw 'x' }; $o = New-Object psobject; $o | Add-Member -NotePropertyName $Name -NotePropertyValue $global:McRegistry[$k]; $o }
 function Run($url) {
     $global:McRegistry = @{}; $global:McRegistry[$p.use] = 1; $global:McRegistry[$p.server] = $url; $global:McRegistry[$p.status] = $url
-    [ordered]@{ ok = (& ([scriptblock]::Create($p.test))); reason = [string]((& ([scriptblock]::Create($p.get))).Reasons[0].Phrase) }
+    [ordered]@{ ok = (& ([scriptblock]::Create($p.test))); reason = [string]((& ([scriptblock]::Create($p.get))).Result) }
 }
 $listener = New-Object System.Net.Sockets.TcpListener([Net.IPAddress]::Loopback, 0); $listener.Start(); $port = $listener.LocalEndpoint.Port
 $open = Run ('http://127.0.0.1:' + $port)
 $listener.Stop()
 $closed = Run ('http://127.0.0.1:' + $port)
 $global:McRegistry = @{}; $global:McRegistry[$p.use] = 0
-$unused = [ordered]@{ ok = (& ([scriptblock]::Create($p.test))); reason = [string]((& ([scriptblock]::Create($p.get))).Reasons[0].Phrase) }
+$unused = [ordered]@{ ok = (& ([scriptblock]::Create($p.test))); reason = [string]((& ([scriptblock]::Create($p.get))).Result) }
 Emit ([ordered]@{ open = $open; closed = $closed; unused = $unused })
 `, { test: script(windowsAumReadinessArc, 'WsusServerReachable').TestScript, get: script(windowsAumReadinessArc, 'WsusServerReachable').GetScript, use, server, status });
     expect(json, output).toBeDefined();

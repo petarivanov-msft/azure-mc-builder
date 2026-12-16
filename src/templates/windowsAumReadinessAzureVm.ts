@@ -40,9 +40,9 @@ export const windowsAumReadinessAzureVm: ConfigurationState = {
     },
     serviceInstance('RdAgent', 'Automatic'),
     serviceInstance('WindowsAzureGuestAgent', 'Automatic'),
-    scriptInstance(NAME, 'WireServerReachable', wireServerCheck),
-    scriptInstance(NAME, 'DotNetEnable64BitNotDisabled', dotNetCheck),
-    scriptInstance(NAME, 'WindowsVersionSupportedByVmAgent', minimumBuildCheck(14393, 'the Azure VM agent (Windows Server 2016 or later)')),
-    ...sharedWindowsUpdateChecks(NAME),
+    scriptInstance('WireServerReachable', wireServerCheck),
+    scriptInstance('DotNetEnable64BitNotDisabled', dotNetCheck),
+    scriptInstance('WindowsVersionSupportedByVmAgent', minimumBuildCheck(14393, 'the Azure VM agent (Windows Server 2016 or later)')),
+    ...sharedWindowsUpdateChecks(),
   ],
 };

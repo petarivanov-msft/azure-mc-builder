@@ -26,12 +26,16 @@ export interface ScriptCheck {
   helpers?: string;
 }
 
-/** Builds the Get/Test/Set scripts of a Script resource from a check that sets $ok and $why. */
-export function scriptResource(templateName: string, instanceName: string, check: ScriptCheck): Record<string, unknown> {
+/**
+ * Builds the Get/Test/Set scripts of a Script resource from a check that sets $ok and $why. The Script resource
+ * contract (and the Machine Configuration agent, which enforces it) allows GetScript to return exactly one key,
+ * Result, holding a string.
+ */
+export function scriptResource(check: ScriptCheck): Record<string, unknown> {
   const prelude = `${check.helpers ?? ''}${check.body} `;
   return {
     TestScript: `${prelude}return [bool]$ok`,
-    GetScript: `${prelude}return @{ Reasons = @(@{ Code = '${templateName}:${instanceName}:Readiness'; Phrase = [string]$why }) }`,
+    GetScript: `${prelude}return @{ Result = [string]$why }`,
     SetScript: `throw 'Audit only. Fix the setting described in the compliance reason, then evaluate again.'`,
   };
 }
@@ -105,9 +109,9 @@ export const restartPolicyChecks = (): ResourceInstance[] => [
   registryAbsent('AlwaysAutoRebootAtScheduledTimeNotSet', 'AlwaysAutoRebootAtScheduledTime'),
 ];
 
-export const scriptInstance = (templateName: string, instanceName: string, check: ScriptCheck): ResourceInstance => ({
+export const scriptInstance = (instanceName: string, check: ScriptCheck): ResourceInstance => ({
   id: uuidv4(), schemaName: 'Script', instanceName,
-  properties: scriptResource(templateName, instanceName, check),
+  properties: scriptResource(check),
   dependsOn: [],
 });
 
@@ -118,10 +122,10 @@ export const serviceInstance = (name: string, startupType?: string): ResourceIns
 });
 
 /** Checks every template in this family shares: the Windows Update client has to be usable by Update Manager. */
-export const sharedWindowsUpdateChecks = (templateName: string): ResourceInstance[] => [
-  scriptInstance(templateName, 'WindowsUpdateServiceNotDisabled', windowsUpdateServiceCheck),
-  scriptInstance(templateName, 'WsusSettingsComplete', wsusConfiguredCheck),
-  scriptInstance(templateName, 'WsusServerReachable', wsusReachableCheck),
+export const sharedWindowsUpdateChecks = (): ResourceInstance[] => [
+  scriptInstance('WindowsUpdateServiceNotDisabled', windowsUpdateServiceCheck),
+  scriptInstance('WsusSettingsComplete', wsusConfiguredCheck),
+  scriptInstance('WsusServerReachable', wsusReachableCheck),
   ...restartPolicyChecks(),
-  scriptInstance(templateName, 'Tls12ClientNotDisabled', tls12Check),
+  scriptInstance('Tls12ClientNotDisabled', tls12Check),
 ];

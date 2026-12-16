@@ -112,7 +112,7 @@ if (-not $arcInstalled) {
         ConnectedMachineAgentConnected = $false; himds = $false; GCArcService = $false; ExtensionService = $false } }
 }
 
-$dumped = $false
+$dumped = @{}
 $results = @()
 try {
     foreach ($s in $scenarios) {
@@ -121,9 +121,11 @@ try {
             Reset-State
             & $s.Setup
             $v = Get-Verdicts $s.Project
-            if (-not $dumped -and $v.ContainsKey('WsusSettingsComplete')) {
-                $dumped = $true
-                Write-Host "Shape of a Script resource result: $(($v['WsusSettingsComplete'].Raw | ConvertTo-Json -Depth 6 -Compress))"
+            foreach ($shapeName in 'WsusSettingsComplete', 'NoAutoRebootWithLoggedOnUsersNotSet', 'himds', 'RdAgent') {
+                if (-not $dumped.ContainsKey($shapeName) -and $v.ContainsKey($shapeName)) {
+                    $dumped[$shapeName] = $true
+                    Write-Host "Shape of the $shapeName result: $(($v[$shapeName].Raw | ConvertTo-Json -Depth 6 -Compress))"
+                }
             }
             $bad = foreach ($name in $s.Expect.Keys) {
                 if (-not $v.ContainsKey($name)) { "$name missing from the result"; continue }
