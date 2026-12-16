@@ -143,8 +143,8 @@ jobs:
           path: ${{ runner.temp }}/results
           retention-days: 5
 
-  # Changes the Windows Update policy keys on this disposable runner and checks that the Azure Update Manager readiness
-  # templates flip between compliant and non-compliant with the real Machine Configuration agent.
+  # Changes the Windows Update policy keys and Microsoft Update registration on this disposable runner and checks that the Azure Update
+  # Manager settings templates flip between compliant and non-compliant, and correct, with the real Machine Configuration agent.
   behavior-windows:
     name: Windows Template Behavior
     runs-on: windows-latest
@@ -267,7 +267,7 @@ jobs:
               'export-matrix': 'Export every template, resource and variant',
               'official-authoring': 'Native compile, package, remediation (Windows, Ubuntu)',
               'matrix-windows': 'Every Windows project: package, evaluate, remediate, policy',
-              'behavior-windows': 'Update Manager readiness templates flip between compliant and non-compliant (Windows)',
+              'behavior-windows': 'Update Manager settings templates report and correct drift (Windows)',
               'matrix-linux': 'Every Linux project on Ubuntu 22.04, 24.04, Debian 12 and Azure Linux 3 (systemd)',
               'site-download': 'Download from the built site, package and test (Windows, Linux)',
             };
