@@ -16,11 +16,11 @@ const knownClasses: Record<string, string[]> = {
 };
 
 describe('resource catalog contracts', () => {
-  it('retains all 24 supported resources and nine templates', () => {
+  it('retains all 24 supported resources and eleven templates', () => {
     expect(allSchemas).toHaveLength(24);
     expect(allSchemas.filter(s => s.platform === 'Windows')).toHaveLength(16);
     expect(allSchemas.filter(s => s.platform === 'Linux')).toHaveLength(8);
-    expect(templates).toHaveLength(9);
+    expect(templates).toHaveLength(11);
   });
   it('has unique registered resource names and native class names', () => {
     expect(new Set(allSchemas.map(s => s.resourceName)).size).toBe(allSchemas.length);

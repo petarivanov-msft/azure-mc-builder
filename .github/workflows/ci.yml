@@ -143,6 +143,33 @@ jobs:
           path: ${{ runner.temp }}/results
           retention-days: 5
 
+  # Changes the Windows Update policy keys on this disposable runner and checks that the Azure Update Manager readiness
+  # templates flip between compliant and non-compliant with the real Machine Configuration agent.
+  behavior-windows:
+    name: Windows Template Behavior
+    runs-on: windows-latest
+    needs: export-matrix
+    timeout-minutes: 30
+    steps:
+      - uses: actions/checkout@v6
+      - uses: actions/download-artifact@v4
+        with:
+          name: matrix
+          path: ${{ runner.temp }}/matrix
+      - name: Evaluate compliant and drifted states
+        shell: pwsh
+        run: |
+          Set-PSRepository -Name PSGallery -InstallationPolicy Trusted
+          $results = Join-Path $env:RUNNER_TEMP 'results'
+          ./e2e/windows/behavior.ps1 -MatrixPath (Join-Path $env:RUNNER_TEMP 'matrix') -ResultPath (Join-Path $results 'behavior-Windows.json')
+          exit $LASTEXITCODE
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: results-windows-behavior
+          path: ${{ runner.temp }}/results
+          retention-days: 5
+
   # Ubuntu and Debian hosts with systemd as PID 1, so services, sshd and kernel parameters are real.
   matrix-linux:
     name: Linux Projects (${{ matrix.distro.name }})
@@ -224,7 +251,7 @@ jobs:
   summary:
     name: CI Result
     runs-on: ubuntu-latest
-    needs: [build-and-test, export-matrix, official-authoring, matrix-windows, matrix-linux, site-download]
+    needs: [build-and-test, export-matrix, official-authoring, matrix-windows, behavior-windows, matrix-linux, site-download]
     if: always()
     permissions:
       pull-requests: write
@@ -240,6 +267,7 @@ jobs:
               'export-matrix': 'Export every template, resource and variant',
               'official-authoring': 'Native compile, package, remediation (Windows, Ubuntu)',
               'matrix-windows': 'Every Windows project: package, evaluate, remediate, policy',
+              'behavior-windows': 'Update Manager readiness templates flip between compliant and non-compliant (Windows)',
               'matrix-linux': 'Every Linux project on Ubuntu 22.04, 24.04, Debian 12 and Azure Linux 3 (systemd)',
               'site-download': 'Download from the built site, package and test (Windows, Linux)',
             };

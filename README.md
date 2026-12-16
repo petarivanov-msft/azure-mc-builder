@@ -131,7 +131,7 @@ See [official authoring](docs/OFFICIAL-AUTHORING.md) for verification, updates, 
 
 ## Templates
 
-The builder includes 9 ready-to-use templates:
+The builder includes 11 ready-to-use templates:
 
 | Template | Platform | Mode | Resources |
 |----------|----------|------|-----------|
@@ -139,6 +139,8 @@ The builder includes 9 ready-to-use templates:
 | Windows Audit Policy | Windows | Audit | 8 |
 | Windows Network Security | Windows | Audit | 5 |
 | Windows Service Monitoring | Windows | Audit | 3 |
+| Azure Update Manager Readiness - Windows (Azure VM) | Windows | Audit | 12 |
+| Azure Update Manager Readiness - Windows (Azure Arc) | Windows | Audit | 12 |
 | Linux SSH Hardening | Linux | Audit | 5 |
 | Linux Script-Based Audit (nxScript) | Linux | Audit | 5 |
 | Linux User & Group Security | Linux | Audit | 6 |
