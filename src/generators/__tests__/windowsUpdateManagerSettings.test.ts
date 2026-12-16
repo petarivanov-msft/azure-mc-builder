@@ -35,7 +35,7 @@ describe('Azure Update Manager settings templates: structure', () => {
         'WindowsAutomaticUpdatesOff', 'NoAutoRebootWithLoggedOnUsersNotSet', 'AlwaysAutoRebootAtScheduledTimeNotSet', 'MicrosoftUpdateEnabled',
       ]);
       expect(find(config, 'WindowsAutomaticUpdatesOff').properties).toEqual({
-        Key: AU_KEY, ValueName: 'NoAutoUpdate', ValueType: 'Dword', ValueData: ['1'], Ensure: 'Present',
+        Key: AU_KEY, ValueName: 'NoAutoUpdate', ValueType: 'Dword', ValueData: ['1'], Ensure: 'Present', Force: true,
       });
       for (const name of ['NoAutoRebootWithLoggedOnUsersNotSet', 'AlwaysAutoRebootAtScheduledTimeNotSet']) {
         expect(find(config, name).properties).toMatchObject({ Key: AU_KEY, Ensure: 'Absent' });

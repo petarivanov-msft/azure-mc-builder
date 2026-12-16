@@ -57,7 +57,8 @@ function build(configName: string, mode: ConfigMode, description: string): Confi
     resources: [
       // AutomaticByPlatform (Customer Managed Schedules) sets this on Azure VMs; it turns off Windows automatic updates
       // so patches are installed by Update Manager schedules only.
-      registry('WindowsAutomaticUpdatesOff', { Key: AU_KEY, ValueName: 'NoAutoUpdate', ValueType: 'Dword', ValueData: ['1'], Ensure: 'Present' }),
+      // Force lets the correction overwrite a value that already exists (for example NoAutoUpdate = 0); without it the resource refuses.
+      registry('WindowsAutomaticUpdatesOff', { Key: AU_KEY, ValueName: 'NoAutoUpdate', ValueType: 'Dword', ValueData: ['1'], Ensure: 'Present', Force: true }),
       // These two restart policies conflict with the reboot option chosen in an Update Manager deployment.
       registry('NoAutoRebootWithLoggedOnUsersNotSet', { Key: AU_KEY, ValueName: 'NoAutoRebootWithLoggedOnUsers', Ensure: 'Absent' }),
       registry('AlwaysAutoRebootAtScheduledTimeNotSet', { Key: AU_KEY, ValueName: 'AlwaysAutoRebootAtScheduledTime', Ensure: 'Absent' }),
