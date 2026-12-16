@@ -9,8 +9,7 @@ import { linuxFilePermissions } from './linuxFilePermissions';
 import { linuxScriptBasedAudit } from './linuxScriptBasedAudit';
 import { linuxScriptRemediation } from './linuxScriptRemediation';
 import { linuxUserSecurity } from './linuxUserSecurity';
-import { windowsAumReadinessAzureVm } from './windowsAumReadinessAzureVm';
-import { windowsAumReadinessArc } from './windowsAumReadinessArc';
+import { windowsUpdateManagerSettingsAudit, windowsUpdateManagerSettingsAuditAndCorrect } from './windowsUpdateManagerSettings';
 
 export interface TemplateInfo {
   name: string;
@@ -50,18 +49,18 @@ export const templates: TemplateInfo[] = [
     config: windowsServiceMonitoring,
   },
   {
-    name: 'Azure Update Manager Readiness - Windows (Azure VM)',
-    description: 'Is this Azure Windows VM ready for Update Manager? Azure VM agent, WireServer, patch mode setting, WSUS, TLS 1.2, restart policies',
+    name: 'Azure Update Manager Settings - Windows (Audit)',
+    description: 'Azure VMs and Arc servers: Windows automatic updates off, no conflicting restart policies, optional Microsoft Update check',
     platform: 'Windows',
-    resourceCount: windowsAumReadinessAzureVm.resources.length,
-    config: windowsAumReadinessAzureVm,
+    resourceCount: windowsUpdateManagerSettingsAudit.resources.length,
+    config: windowsUpdateManagerSettingsAudit,
   },
   {
-    name: 'Azure Update Manager Readiness - Windows (Azure Arc)',
-    description: 'Is this Azure Arc-enabled Windows server ready for Update Manager? Connected Machine agent and services, WSUS, TLS 1.2, execution policy, restart policies',
+    name: 'Azure Update Manager Settings - Windows (Audit and Correct)',
+    description: 'Same checks as the audit template, and sets Windows automatic updates off, removes conflicting restart policies and enables Microsoft Update',
     platform: 'Windows',
-    resourceCount: windowsAumReadinessArc.resources.length,
-    config: windowsAumReadinessArc,
+    resourceCount: windowsUpdateManagerSettingsAuditAndCorrect.resources.length,
+    config: windowsUpdateManagerSettingsAuditAndCorrect,
   },
   {
     name: 'Linux SSH Hardening',
@@ -102,6 +101,6 @@ export const templates: TemplateInfo[] = [
 
 export {
   windowsSecurityBaseline, windowsServiceMonitoring, windowsAuditPolicy, windowsNetworkSecurity,
-  windowsAumReadinessAzureVm, windowsAumReadinessArc,
+  windowsUpdateManagerSettingsAudit, windowsUpdateManagerSettingsAuditAndCorrect,
   linuxSshHardening, linuxFilePermissions, linuxScriptBasedAudit, linuxScriptRemediation, linuxUserSecurity,
 };

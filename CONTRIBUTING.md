@@ -58,8 +58,8 @@ Rootless Podman cannot write host-global kernel parameters, so `-IncludeRemediat
 rootful Podman or Docker (CI uses Docker). The Machine Configuration agent reads the host kernel's /proc/version, so the launcher presents a neutral one when a Debian container runs on an Ubuntu kernel (or the reverse); otherwise the agent refuses it as an old Ubuntu. The browser download path is covered by `e2e/smoke/run-site-smoke.ps1`
 (needs `npm install --no-save playwright` and a browser).
 
-The Azure Update Manager readiness templates are also checked for compliant and drifted states on Windows with
-`e2e/windows/behavior.ps1`. It edits the Windows Update policy keys and the `wuauserv` startup type on the machine it
+The Azure Update Manager settings templates are also checked for compliant and drifted states, and corrected, on Windows with
+`e2e/windows/behavior.ps1`. It edits the Windows Update policy keys, the Microsoft Update service registration and a stand-in `himds` service on the machine it
 runs on (and puts them back), so run it only on a disposable, elevated host; CI uses a GitHub-hosted runner.
 
 See [docs/ARCHITECTURE.md](docs/ARCHITECTURE.md) for a deep dive. The short version:
