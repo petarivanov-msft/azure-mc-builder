@@ -14,9 +14,9 @@
     "deviceName": "18e27b63c72d",
     "epoch": 1,
     "claimedAt": "2026-12-18T13:54:18.719Z",
-    "lastHeartbeatAt": "2026-12-18T15:34:17.769Z"
+    "lastHeartbeatAt": "2026-12-18T15:34:45.770Z"
   },
-  "snapshotVersion": 214,
+  "snapshotVersion": 217,
   "updatedAt": "2026-12-18T15:22:02.049Z",
   "createdAt": "2026-12-18T13:54:18.719Z",
   "requester": {
@@ -246,7 +246,7 @@
         "Parameter targets follow resource removal and cloning without stale references"
       ],
       "dependsOn": [],
-      "state": "in_review",
+      "state": "ready",
       "blocker": null,
       "issueNumber": null,
       "issueId": null,
@@ -256,16 +256,16 @@
       "headSha": null,
       "headRef": null,
       "roundsUsed": 1,
-      "openFindings": null,
-      "checks": "pending",
-      "checksPassed": 17,
-      "checksTotal": 18,
+      "openFindings": 0,
+      "checks": "passed",
+      "checksPassed": 18,
+      "checksTotal": 20,
       "checksWaitStartedAt": "2026-12-18T15:22:02.047Z",
       "assignedAt": "2026-12-18T14:00:20.361Z",
       "attempts": 1,
       "retryGuidance": null,
       "closedPrs": [],
-      "updatedAt": "2026-12-18T15:34:14.096Z"
+      "updatedAt": "2026-12-18T15:34:44.661Z"
     },
     {
       "pieceId": "parameter-editor",
@@ -567,7 +567,7 @@
       "attempt": 2,
       "headSha": "c2a43c83ab0e6a09197c7c9f0adab6f9ac642fed",
       "reviewerSession": "66533a51-5291-438f-a5bc-699fda9f2ea8",
-      "state": "posted",
+      "state": "concluded",
       "counted": false,
       "verdict": {
         "schemaVersion": 2,
@@ -609,7 +609,7 @@
       "apiReviewReason": "TIMEOUT",
       "apiReviewFindingCount": null,
       "createdAt": "2026-12-18T14:31:28.983Z",
-      "updatedAt": "2026-12-18T15:08:20.730Z"
+      "updatedAt": "2026-12-18T15:34:44.661Z"
     }
   ],
   "costCheckpoints": [
