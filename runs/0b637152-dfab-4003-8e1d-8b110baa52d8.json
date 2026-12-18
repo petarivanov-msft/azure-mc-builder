@@ -14,10 +14,10 @@
     "deviceName": "18e27b63c72d",
     "epoch": 1,
     "claimedAt": "2026-12-18T14:37:43.596Z",
-    "lastHeartbeatAt": "2026-12-18T14:43:28.993Z"
+    "lastHeartbeatAt": "2026-12-18T14:44:00.995Z"
   },
-  "snapshotVersion": 23,
-  "updatedAt": "2026-12-18T14:38:50.950Z",
+  "snapshotVersion": 29,
+  "updatedAt": "2026-12-18T14:44:00.128Z",
   "createdAt": "2026-12-18T14:37:43.596Z",
   "requester": {
     "login": "petarivanov-msft",
@@ -55,7 +55,7 @@
     }
   },
   "status": {
-    "state": "planning",
+    "state": "awaiting_approval",
     "resumeState": null,
     "attentionCode": null,
     "attentionNote": null,
@@ -64,11 +64,171 @@
     "pull": {
       "number": 83,
       "url": "https://github.com/petarivanov-msft/azure-mc-builder/pull/83",
-      "headSha": "bf2cab5263ab803da6b3f929e9000b0c71407c19",
+      "headSha": "f691ea71d4f85f430ab2240b2b3edc39817aa609",
       "draft": true
     }
   },
-  "revisions": [],
+  "revisions": [
+    {
+      "revision": 1,
+      "plan": {
+        "schemaVersion": 2,
+        "issueNumber": 74,
+        "summary": "Add a clean PSScriptAnalyzer baseline and required SARIF gate, validate every repository-owned embedded PowerShell script in Vitest, and strengthen existing isolated runtime tests without replacing real-host behavior checks.",
+        "goal": "Make PowerShell syntax and selected unsafe patterns fail CI while preserving the existing behavioral matrix and Vitest-based testing model.",
+        "nonGoals": [
+          "Do not replace native compiler, package, remediation, or real-host behavior tests.",
+          "Do not add Pester solely to duplicate the existing Vitest-to-PowerShell contract harness.",
+          "Do not parse or execute arbitrary user-authored scripts in the browser.",
+          "Do not refactor unrelated runtime behavior or generated project formats."
+        ],
+        "constraints": [
+          "Cover scripts/, e2e/, and root deploy.ps1 with PSScriptAnalyzer settings checked into the repository.",
+          "Upload analyzer SARIF to code scanning and keep CI Result as the deployment gate.",
+          "Discover embedded scripts from the authoritative template and schema exports, not a maintained filename allowlist.",
+          "Reuse the existing offline Vitest and PowerShell runtime-contract path for pure helper tests.",
+          "Keep all analyzer suppressions narrow and justified in review."
+        ],
+        "risks": [
+          {
+            "risk": "Analyzer rules report intentional e2e or deployment patterns.",
+            "mitigation": "Correct genuine findings and use only narrowly scoped, documented suppressions for unavoidable boundary behavior."
+          },
+          {
+            "risk": "A static script inventory misses future templates or catalog defaults.",
+            "mitigation": "Import the template and schema catalog arrays and assert a nonzero discovered script count."
+          },
+          {
+            "risk": "PowerShell 7 parser acceptance diverges from a target host.",
+            "mitigation": "Retain the real-host matrix and host-specific behavioral tests; parser validation is only an early syntax gate."
+          },
+          {
+            "risk": "SARIF upload permissions differ across pull-request contexts.",
+            "mitigation": "Give the upload job only the required permission and keep analyzer failure separate from upload availability."
+          },
+          {
+            "risk": "Runtime coverage creates a second, redundant test framework.",
+            "mitigation": "Extend the existing e2e/test-official-runtime.ps1 contract invoked by Vitest rather than adding Pester."
+          }
+        ],
+        "pieces": [
+          {
+            "id": "analyzer-baseline",
+            "title": "Establish a clean PSScriptAnalyzer baseline",
+            "scope": "Add a root PSScriptAnalyzerSettings.psd1 with the issue's required documented rules, pin the analyzer version for reproducible local and CI use, fix in-scope findings, and add only narrowly justified suppressions for intentional behavior.",
+            "targetPaths": [
+              "PSScriptAnalyzerSettings.psd1",
+              "scripts",
+              "e2e",
+              "deploy.ps1"
+            ],
+            "acceptanceChecks": [
+              "The checked-in settings include every security, global-state, ShouldProcess, approved-verb, empty-catch, and unused-variable rule named by issue #74.",
+              "A local analyzer run over scripts/, e2e/, and deploy.ps1 has zero unaddressed errors.",
+              "Any suppression is scoped to the affected code and records why the pattern is intentional."
+            ],
+            "verification": [
+              "Run Invoke-ScriptAnalyzer against scripts/, e2e/, and deploy.ps1 with the checked-in settings and require no findings at the failing severity.",
+              "Inspect the settings and suppressions to confirm all required rules are represented and no broad path is exempted."
+            ],
+            "dependsOn": [],
+            "visualEvidenceRequired": false
+          },
+          {
+            "id": "analyzer-ci",
+            "title": "Run analyzer and upload SARIF in CI",
+            "scope": "Add a fast PowerShell analysis job to .github/workflows/ci.yml that installs the pinned PSScriptAnalyzer version, uses the checked-in settings, fails on analyzer errors, uploads SARIF to code scanning when produced, and becomes an input to the summary job.",
+            "targetPaths": [
+              ".github/workflows/ci.yml"
+            ],
+            "acceptanceChecks": [
+              "CI analyzes the same PowerShell paths and settings as the documented local command.",
+              "SARIF is uploaded to code scanning with only the permissions required by that step.",
+              "The CI Result summary includes PSScriptAnalyzer and fails when the analyzer job fails."
+            ],
+            "verification": [
+              "Validate .github/workflows/ci.yml syntax.",
+              "Run the analyzer command locally using the exact module version and arguments from the workflow.",
+              "Confirm the pull request workflow exposes the analyzer job and its SARIF artifact/upload step."
+            ],
+            "dependsOn": [
+              "analyzer-baseline"
+            ],
+            "visualEvidenceRequired": false
+          },
+          {
+            "id": "embedded-parser",
+            "title": "Parse every embedded PowerShell script",
+            "scope": "Add a generic Vitest test that imports the template and schema catalogs, gathers all Script/nxScript TestScript/GetScript/SetScript values plus PowerShell-bearing default values and examples, and parses every item with Parser.ParseInput in one labeled pwsh invocation. Remove the specialized template parser assertion only if generic coverage supersedes it.",
+            "targetPaths": [
+              "src/generators/__tests__/embeddedPowerShell.test.ts",
+              "src/generators/__tests__/windowsUpdateManagerSettings.test.ts"
+            ],
+            "acceptanceChecks": [
+              "Every Script and nxScript resource exported by the template catalog contributes all non-empty script properties.",
+              "PowerShell-bearing defaultValue and placeholder fields from the Script/nxScript schema catalog are included.",
+              "Failures identify the template or schema, resource, and property, and the test fails if no scripts are discovered."
+            ],
+            "verification": [
+              "npx vitest run src/generators/__tests__/embeddedPowerShell.test.ts",
+              "npx vitest run src/generators/__tests__/windowsUpdateManagerSettings.test.ts if that file is changed",
+              "Introduce a temporary invalid script during local verification and confirm the new test names the affected item."
+            ],
+            "dependsOn": [],
+            "visualEvidenceRequired": false
+          },
+          {
+            "id": "runtime-contracts",
+            "title": "Cover pure runtime helpers in existing tests",
+            "scope": "Extend e2e/test-official-runtime.ps1, which is already run through Vitest, with focused offline cases for pure runtime helpers including ConvertTo-McVersion and any uncovered edge cases of Get-McModuleManifest and Assert-McEvaluation. Do not add Pester or a parallel harness.",
+            "targetPaths": [
+              "e2e/test-official-runtime.ps1"
+            ],
+            "acceptanceChecks": [
+              "New runtime helper logic is exercised through the existing isolated module-scoped contract test.",
+              "Version normalization and invalid-version cases are covered for ConvertTo-McVersion.",
+              "Existing manifest and evaluation behavior remains covered and failures do not contact Azure or require native modules."
+            ],
+            "verification": [
+              "npx vitest run src/generators/__tests__/officialProject.test.ts"
+            ],
+            "dependsOn": [
+              "analyzer-baseline"
+            ],
+            "visualEvidenceRequired": false
+          },
+          {
+            "id": "contributor-policy",
+            "title": "Document PowerShell quality requirements",
+            "scope": "Update CONTRIBUTING.md with the PSScriptAnalyzer command, generic embedded-script test command, existing real-host role, and an explicit requirement that new or changed runtime logic include focused unit tests.",
+            "targetPaths": [
+              "CONTRIBUTING.md"
+            ],
+            "acceptanceChecks": [
+              "Contributors can run the same analyzer settings and parser test used by CI.",
+              "The pull request checklist states that PowerShell runtime changes require unit tests.",
+              "The documentation explains that static and isolated tests complement rather than replace the real-host matrix."
+            ],
+            "verification": [
+              "Review the rendered CONTRIBUTING.md commands against the final workflow and package test entry points."
+            ],
+            "dependsOn": [
+              "analyzer-ci",
+              "embedded-parser",
+              "runtime-contracts"
+            ],
+            "visualEvidenceRequired": false
+          }
+        ]
+      },
+      "headSha": "f691ea71d4f85f430ab2240b2b3edc39817aa609",
+      "outsideFiles": 0,
+      "decision": null,
+      "feedback": null,
+      "decidedAt": null,
+      "createdAt": "2026-12-18T14:44:00.126Z"
+    }
+  ],
   "pieces": [],
   "sessions": [
     {
@@ -81,19 +241,19 @@
       "sessionId": "e7ce2335-08ef-498e-a0c5-c0ba66094560",
       "sessionUrl": null,
       "headSha": null,
-      "pendingTurnId": "assign:plan:1",
-      "providerState": "in_progress",
-      "observedAt": "2026-12-18T14:43:28.776Z",
+      "pendingTurnId": null,
+      "providerState": "completed",
+      "observedAt": "2026-12-18T14:43:59.455Z",
       "readMarker": 1797604715102,
-      "turnEndedAt": null,
-      "active": true,
+      "turnEndedAt": "2026-12-18T14:43:59.455Z",
+      "active": false,
       "usageSource": "tasks_api",
       "usage": {
-        "aiCredits": 14.363547,
+        "aiCredits": 17.104917,
         "premiumRequests": null
       },
       "createdAt": "2026-12-18T14:37:48.091Z",
-      "updatedAt": "2026-12-18T14:43:28.776Z"
+      "updatedAt": "2026-12-18T14:44:00.128Z"
     }
   ],
   "reviewRounds": [],
@@ -104,16 +264,16 @@
       "source": "tasks_api",
       "sourceId": "e7ce2335-08ef-498e-a0c5-c0ba66094560",
       "usage": {
-        "aiCredits": 14.363547,
+        "aiCredits": 17.104917,
         "premiumRequests": null
       },
       "sourceCoverage": {
-        "aiCredits": 14.363547,
+        "aiCredits": 17.104917,
         "premiumRequests": null
       },
-      "observationMarker": 1797605006905,
+      "observationMarker": 1797605037401,
       "createdAt": "2026-12-18T14:39:25.904Z",
-      "updatedAt": "2026-12-18T14:43:28.777Z"
+      "updatedAt": "2026-12-18T14:43:59.456Z"
     }
   ],
   "conflictStage": null,
@@ -138,6 +298,12 @@
       "kind": "effect",
       "label": "Assigned Copilot",
       "occurredAt": "2026-12-18T14:37:49.557Z"
+    },
+    {
+      "pieceId": null,
+      "kind": "state",
+      "label": "Awaiting approval",
+      "occurredAt": "2026-12-18T14:44:00.128Z"
     }
   ]
 }
