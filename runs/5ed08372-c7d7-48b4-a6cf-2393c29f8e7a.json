@@ -1,0 +1,75 @@
+{
+  "schemaVersion": 1,
+  "kind": "software-factory-run",
+  "runId": "5ed08372-c7d7-48b4-a6cf-2393c29f8e7a",
+  "provider": "github",
+  "repository": {
+    "repositoryId": "1189778435",
+    "owner": "petarivanov-msft",
+    "name": "azure-mc-builder",
+    "defaultBranch": "main"
+  },
+  "ownership": {
+    "deviceId": "1c555d24-7d97-45de-8e07-384608bed970",
+    "deviceName": "18e27b63c72d",
+    "epoch": 1,
+    "claimedAt": "2026-12-18T15:53:26.011Z",
+    "lastHeartbeatAt": "2026-12-18T15:53:26.218Z"
+  },
+  "snapshotVersion": 1,
+  "updatedAt": "2026-12-18T15:53:26.011Z",
+  "createdAt": "2026-12-18T15:53:26.011Z",
+  "requester": {
+    "login": "petarivanov-msft",
+    "githubId": "35989401"
+  },
+  "workItem": {
+    "key": "64",
+    "parentIssueNumber": 64,
+    "title": "[UI] Polish batch: small defects and inconsistencies (good first issues)",
+    "issueUrl": "https://github.com/petarivanov-msft/azure-mc-builder/issues/64"
+  },
+  "config": {
+    "workMode": "factory_managed",
+    "customInstructions": null,
+    "planner": {
+      "model": "mai-code-2",
+      "reasoningEffort": "xhigh"
+    },
+    "implementer": {
+      "model": "mai-code-2",
+      "reasoningEffort": "xhigh"
+    },
+    "reviewer": {
+      "model": "mai-code-2",
+      "reasoningEffort": null,
+      "sameFamily": true
+    },
+    "merger": {
+      "model": "mai-code-2",
+      "reasoningEffort": null
+    },
+    "conflictLimits": {
+      "maxAttempts": 3,
+      "timeoutMs": 1800000
+    }
+  },
+  "status": {
+    "state": "planning",
+    "resumeState": null,
+    "attentionCode": null,
+    "attentionNote": null,
+    "pendingFeedback": null,
+    "planCorrectionUsed": false,
+    "pull": null
+  },
+  "revisions": [],
+  "pieces": [],
+  "sessions": [],
+  "reviewRounds": [],
+  "costCheckpoints": [],
+  "conflictStage": null,
+  "conflictAttempts": [],
+  "effects": [],
+  "activity": []
+}
