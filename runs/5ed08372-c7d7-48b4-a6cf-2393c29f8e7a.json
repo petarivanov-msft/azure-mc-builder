@@ -14,10 +14,10 @@
     "deviceName": "18e27b63c72d",
     "epoch": 1,
     "claimedAt": "2026-12-18T15:53:26.011Z",
-    "lastHeartbeatAt": "2026-12-18T15:57:40.251Z"
+    "lastHeartbeatAt": "2026-12-18T16:32:50.755Z"
   },
-  "snapshotVersion": 26,
-  "updatedAt": "2026-12-18T15:57:39.563Z",
+  "snapshotVersion": 27,
+  "updatedAt": "2026-12-18T16:32:50.150Z",
   "createdAt": "2026-12-18T15:53:26.011Z",
   "requester": {
     "login": "petarivanov-msft",
@@ -55,10 +55,10 @@
     }
   },
   "status": {
-    "state": "needs_attention",
-    "resumeState": "planning",
-    "attentionCode": "PLANNING_FAILED",
-    "attentionNote": "The Software Factory workspace policy blocked the required bundled validator command before it ran (`validate-plan.mjs` under `/app/dist/...`). Please enable execution of that verification script (or provide an approved in-workspace copy) so I can complete validation and submission; the plan and ADR have been written under `docs/plans/issue-64/`.",
+    "state": "planning",
+    "resumeState": null,
+    "attentionCode": null,
+    "attentionNote": null,
     "pendingFeedback": null,
     "planCorrectionUsed": false,
     "pull": null
@@ -223,6 +223,12 @@
       "kind": "state",
       "label": "Needs attention",
       "occurredAt": "2026-12-18T15:57:39.564Z"
+    },
+    {
+      "pieceId": null,
+      "kind": "state",
+      "label": "Planning",
+      "occurredAt": "2026-12-18T16:32:50.150Z"
     }
   ]
 }
