@@ -24,7 +24,7 @@ export const linuxSshHardening: ConfigurationState = {
   platform: 'Linux',
   mode: 'Audit',
   version: '1.0.0',
-  description: 'SSH hardening: disable root login, disable password auth, limit auth tries, secure permissions, ensure the SSH service is running and enabled',
+  description: 'Warning: checks literal sshd_config lines, not effective settings from Include or Match overrides. Do not rely on this template to prove SSH security.',
   resources: [
     {
       id: uuidv4(), schemaName: 'nxFile', instanceName: 'SSHConfigPerms',

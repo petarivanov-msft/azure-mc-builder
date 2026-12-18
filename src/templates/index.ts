@@ -21,22 +21,22 @@ export interface TemplateInfo {
 
 export const templates: TemplateInfo[] = [
   {
-    name: 'Windows Security Baseline (CIS)',
-    description: 'CIS-aligned registry checks: TLS hardening, Defender, Firewall, WDigest, audit logging',
+    name: 'Windows Security Baseline',
+    description: 'Selected explicit registry checks for TLS, Defender, Firewall, WDigest and audit logging; not a benchmark compliance assessment',
     platform: 'Windows',
     resourceCount: windowsSecurityBaseline.resources.length,
     config: windowsSecurityBaseline,
   },
   {
     name: 'Windows Audit Policy',
-    description: 'CIS-aligned audit policy: logon, account management, policy changes, system events',
+    description: 'Selected audit policy checks: logon, account management, policy changes, system events; not a benchmark compliance assessment',
     platform: 'Windows',
     resourceCount: windowsAuditPolicy.resources.length,
     config: windowsAuditPolicy,
   },
   {
     name: 'Windows Network Security',
-    description: 'Firewall rules: allow HTTPS, block RDP/SMB/WinRM on public, ensure firewall service',
+    description: 'Checks named firewall rules and the firewall service, not effective network exposure; named rules may be absent on stock hosts',
     platform: 'Windows',
     resourceCount: windowsNetworkSecurity.resources.length,
     config: windowsNetworkSecurity,
@@ -57,14 +57,14 @@ export const templates: TemplateInfo[] = [
   },
   {
     name: 'Azure Update Manager Settings - Windows (Audit and Correct)',
-    description: 'Same checks as the audit template, and sets Windows automatic updates off, removes conflicting restart policies and enables Microsoft Update',
+    description: 'WARNING: remediation disables Windows automatic updates, removes restart policies and enables Microsoft Update. Scope and test before assignment.',
     platform: 'Windows',
     resourceCount: windowsUpdateManagerSettingsAuditAndCorrect.resources.length,
     config: windowsUpdateManagerSettingsAuditAndCorrect,
   },
   {
     name: 'Linux SSH Hardening',
-    description: 'Disable root login, disable password auth, limit auth tries, secure sshd_config permissions',
+    description: 'WARNING: literal sshd_config line checks do not account for Include or Match overrides; they do not prove effective SSH security.',
     platform: 'Linux',
     resourceCount: linuxSshHardening.resources.length,
     config: linuxSshHardening,
@@ -85,7 +85,7 @@ export const templates: TemplateInfo[] = [
   },
   {
     name: 'Linux Sysctl Remediation (nxScript)',
-    description: 'Audit AND fix kernel sysctl parameters — IP forwarding, SYN cookies, ICMP redirects, reverse path filtering, core dumps',
+    description: 'WARNING: remediation persists kernel and network settings. Scope and test on disposable hosts; see rollback guidance. Does not change IP forwarding or reverse-path filtering.',
     platform: 'Linux',
     resourceCount: linuxScriptRemediation.resources.length,
     config: linuxScriptRemediation,

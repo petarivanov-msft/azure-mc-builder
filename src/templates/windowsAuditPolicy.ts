@@ -1,13 +1,13 @@
 import { ConfigurationState } from '../types';
 import { v4 as uuidv4 } from 'uuid';
 
-/** Windows Audit Policy Baseline — CIS-aligned audit settings */
+/** Windows Audit Policy Baseline — selected audit settings */
 export const windowsAuditPolicy: ConfigurationState = {
   configName: 'WindowsAuditPolicyBaseline',
   platform: 'Windows',
   mode: 'Audit',
   version: '1.0.0',
-  description: 'CIS-aligned audit policy settings for Windows Server — covers logon, account management, policy changes, and system events',
+  description: 'Selected audit policy settings for Windows Server — logon, account management, policy changes and system events; not a benchmark compliance assessment',
   resources: [
     { id: uuidv4(), schemaName: 'AuditPolicySubcategory', instanceName: 'AuditLogonSuccess',
       properties: { Name: 'Logon', AuditFlag: 'Success', Ensure: 'Present' }, dependsOn: [] },

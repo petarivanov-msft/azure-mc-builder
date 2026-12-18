@@ -93,17 +93,49 @@ describe('Linux sysctl remediation template persists settings', () => {
   const stock = ['# /etc/sysctl.conf - stock Ubuntu style', '#net.ipv4.conf.default.rp_filter=1', '#net.ipv4.conf.all.rp_filter=1',
     '#net.ipv4.tcp_syncookies=1', '#net.ipv4.ip_forward=1', '#net.ipv4.conf.all.accept_redirects = 0'];
 
-  it('covers all five parameters', () => {
-    expect(settings.map(s => s.key)).toEqual(['net.ipv4.ip_forward', 'net.ipv4.tcp_syncookies',
-      'net.ipv4.conf.all.accept_redirects', 'net.ipv4.conf.all.rp_filter', 'fs.suid_dumpable']);
+  it('does not remediate forwarding or strict reverse-path filtering by default', () => {
+    expect(settings.map(s => s.key)).toEqual(['net.ipv4.tcp_syncookies',
+      'net.ipv4.conf.all.accept_redirects', 'fs.suid_dumpable']);
+    expect(JSON.stringify(linuxScriptRemediation.resources)).not.toMatch(/net\.ipv4\.(ip_forward|conf\.all\.rp_filter)/);
   });
+
+  it('uses the same sysctl check for verdict and reason', () => {
+    const payload = linuxScriptRemediation.resources.map(r => ({
+      test: r.properties.TestScript, get: r.properties.GetScript,
+      expected: /sysctl -w \S+?=(\S+?);/.exec(String(r.properties.SetScript))![1],
+    }));
+    const { result, json } = runPwsh(`
+param($Dir)
+$ErrorActionPreference = 'Stop'
+${emit}
+class Reason { [string]$Code; [string]$Phrase }
+function sysctl { $global:LASTEXITCODE = 0; $env:MC_SYSCTL }
+$items = Get-Content -Raw (Join-Path $Dir 'payload.json') | ConvertFrom-Json
+$rows = foreach ($item in $items) {
+    foreach ($value in @($item.expected, '99')) {
+        $env:MC_SYSCTL = $value
+        $test = & ([scriptblock]::Create($item.test))
+        $get = & ([scriptblock]::Create($item.get))
+        [ordered]@{ test = $test; phrase = [string]$get.Reasons[0].Phrase }
+    }
+}
+Emit @($rows)
+`, payload);
+    expect(result.error).toBeUndefined();
+    const rows = json as { test: boolean; phrase: string }[];
+    expect(rows, `${result.stdout}\n${result.stderr}`).toHaveLength(6);
+    rows.forEach((row, i) => {
+      expect(row.test).toBe(i % 2 === 0);
+      expect(row.phrase).toMatch(i % 2 === 0 ? /correctly set/ : /expected/);
+    });
+  }, 130_000);
 
   it('writes an active line even when the stock entry is commented out, and is idempotent', () => {
     const payload = {
       settings, stock,
       scenarios: {
-        active: ['net.ipv4.ip_forward = 1', 'vm.swappiness = 10'],
-        collision: ['net.ipv4.ip_forward_use_pmtu = 1'],
+        active: ['net.ipv4.tcp_syncookies = 0', 'vm.swappiness = 10'],
+        collision: ['net.ipv4.tcp_syncookies_extra = 1'],
       },
     };
     const { result, json } = runPwsh(`
@@ -140,9 +172,9 @@ Emit $out
     expect(out.stockTwice).toContain('#net.ipv4.ip_forward=1');
     expect(out.stockTwice).not.toContain('#net.ipv4.ip_forward = 0');
 
-    expect(out.active).toEqual(['net.ipv4.ip_forward = 0', 'vm.swappiness = 10']);
-    expect(out.collision).toEqual(['net.ipv4.ip_forward_use_pmtu = 1', 'net.ipv4.ip_forward = 0']);
-    expect(out.noFile).toEqual(['net.ipv4.tcp_syncookies = 1']);
+    expect(out.active).toEqual(['net.ipv4.tcp_syncookies = 1', 'vm.swappiness = 10']);
+    expect(out.collision).toEqual(['net.ipv4.tcp_syncookies_extra = 1', 'net.ipv4.tcp_syncookies = 1']);
+    expect(out.noFile).toEqual(['net.ipv4.conf.all.accept_redirects = 0']);
   }, 130_000);
 });
 

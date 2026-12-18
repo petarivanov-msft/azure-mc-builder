@@ -148,7 +148,7 @@ The builder includes 11 ready-to-use templates:
 
 | Template | Platform | Mode | Resources |
 |----------|----------|------|-----------|
-| Windows Security Baseline (CIS) | Windows | Audit | 14 |
+| Windows Security Baseline | Windows | Audit | 14 |
 | Windows Audit Policy | Windows | Audit | 8 |
 | Windows Network Security | Windows | Audit | 5 |
 | Windows Service Monitoring | Windows | Audit | 3 |
@@ -158,7 +158,7 @@ The builder includes 11 ready-to-use templates:
 | Linux Script-Based Audit (nxScript) | Linux | Audit | 5 |
 | Linux User & Group Security | Linux | Audit | 6 |
 | Linux File Permissions | Linux | Audit | 4 |
-| Linux Sysctl Remediation (nxScript) | Linux | AuditAndSet | 5 |
+| Linux Sysctl Remediation (nxScript) | Linux | AuditAndSet | 3 |
 
 ## Configuration Modes
 
