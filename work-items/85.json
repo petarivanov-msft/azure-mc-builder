@@ -1,0 +1,20 @@
+{
+  "schemaVersion": 1,
+  "kind": "software-factory-work-item",
+  "provider": "github",
+  "repositoryId": "1189778435",
+  "workItemKey": "85",
+  "issueUrl": "https://github.com/petarivanov-msft/azure-mc-builder/issues/85",
+  "title": "Add path-based filtering and per-OS jobs to CI/CD to cut unnecessary runtime",
+  "createdInFactory": true,
+  "origin": "composer",
+  "createdAt": "2026-12-18T17:19:03.000Z",
+  "updatedAt": "2026-12-18T17:19:03.995Z",
+  "createdBy": {
+    "ownerAlias": "petarivanov-msft",
+    "deviceId": "1c555d24-7d97-45de-8e07-384608bed970",
+    "deviceName": "18e27b63c72d"
+  },
+  "attachments": [],
+  "runs": []
+}
