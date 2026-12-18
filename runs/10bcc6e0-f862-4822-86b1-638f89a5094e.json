@@ -14,10 +14,10 @@
     "deviceName": "18e27b63c72d",
     "epoch": 1,
     "claimedAt": "2026-12-18T13:54:06.970Z",
-    "lastHeartbeatAt": "2026-12-18T15:57:12.247Z"
+    "lastHeartbeatAt": "2026-12-18T16:33:56.759Z"
   },
-  "snapshotVersion": 348,
-  "updatedAt": "2026-12-18T15:57:11.996Z",
+  "snapshotVersion": 351,
+  "updatedAt": "2026-12-18T16:33:55.027Z",
   "createdAt": "2026-12-18T13:54:06.970Z",
   "requester": {
     "login": "petarivanov-msft",
@@ -55,9 +55,9 @@
     }
   },
   "status": {
-    "state": "needs_attention",
-    "resumeState": "working",
-    "attentionCode": "PIECES_BLOCKED",
+    "state": "working",
+    "resumeState": null,
+    "attentionCode": null,
     "attentionNote": null,
     "pendingFeedback": null,
     "planCorrectionUsed": false,
@@ -382,8 +382,8 @@
       "dependsOn": [
         "catalog-validation"
       ],
-      "state": "implementing",
-      "blocker": "implementer_failed",
+      "state": "skipped",
+      "blocker": null,
       "issueNumber": null,
       "issueId": null,
       "issueUrl": null,
@@ -401,7 +401,7 @@
       "attempts": 1,
       "retryGuidance": null,
       "closedPrs": [],
-      "updatedAt": "2026-12-18T15:57:11.994Z"
+      "updatedAt": "2026-12-18T16:33:55.027Z"
     },
     {
       "pieceId": "runtime-publishing",
@@ -1329,6 +1329,18 @@
       "kind": "state",
       "label": "Needs attention",
       "occurredAt": "2026-12-18T15:57:11.996Z"
+    },
+    {
+      "pieceId": "ui-safety",
+      "kind": "state",
+      "label": "Piece 2 skipped",
+      "occurredAt": "2026-12-18T16:33:55.027Z"
+    },
+    {
+      "pieceId": null,
+      "kind": "state",
+      "label": "Working",
+      "occurredAt": "2026-12-18T16:33:55.028Z"
     }
   ]
 }
