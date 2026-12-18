@@ -14,10 +14,10 @@
     "deviceName": "18e27b63c72d",
     "epoch": 1,
     "claimedAt": "2026-12-18T13:55:28.480Z",
-    "lastHeartbeatAt": "2026-12-18T17:08:09.070Z"
+    "lastHeartbeatAt": "2026-12-18T17:08:43.072Z"
   },
-  "snapshotVersion": 390,
-  "updatedAt": "2026-12-18T17:04:24.826Z",
+  "snapshotVersion": 397,
+  "updatedAt": "2026-12-18T17:08:42.569Z",
   "createdAt": "2026-12-18T13:55:28.480Z",
   "requester": {
     "login": "petarivanov-msft",
@@ -55,9 +55,9 @@
     }
   },
   "status": {
-    "state": "working",
-    "resumeState": null,
-    "attentionCode": null,
+    "state": "needs_attention",
+    "resumeState": "working",
+    "attentionCode": "PIECES_BLOCKED",
     "attentionNote": null,
     "pendingFeedback": null,
     "planCorrectionUsed": false,
@@ -339,7 +339,7 @@
         "generator-provenance"
       ],
       "state": "in_review",
-      "blocker": null,
+      "blocker": "reviewer_failed",
       "issueNumber": null,
       "issueId": null,
       "issueUrl": null,
@@ -357,7 +357,7 @@
       "attempts": 1,
       "retryGuidance": null,
       "closedPrs": [],
-      "updatedAt": "2026-12-18T17:04:24.826Z"
+      "updatedAt": "2026-12-18T17:08:42.567Z"
     },
     {
       "pieceId": "strict-ts-config",
@@ -690,19 +690,19 @@
       "sessionId": "43435033-877d-4543-a8a8-a6bf8ab49c14",
       "sessionUrl": null,
       "headSha": "c4e08a55caa877cbbd3035fb673cc8b495a1415e",
-      "pendingTurnId": "mention:review:version-process-footer:3",
-      "providerState": "in_progress",
-      "observedAt": "2026-12-18T17:08:08.775Z",
+      "pendingTurnId": null,
+      "providerState": "completed",
+      "observedAt": "2026-12-18T17:08:41.855Z",
       "readMarker": 1797613520169,
-      "turnEndedAt": null,
-      "active": true,
+      "turnEndedAt": "2026-12-18T17:08:41.854Z",
+      "active": false,
       "usageSource": "tasks_api",
       "usage": {
         "aiCredits": 5.83719885,
         "premiumRequests": null
       },
       "createdAt": "2026-12-18T17:04:31.577Z",
-      "updatedAt": "2026-12-18T17:08:08.775Z"
+      "updatedAt": "2026-12-18T17:08:42.567Z"
     }
   ],
   "reviewRounds": [
@@ -853,7 +853,7 @@
       "attempt": 3,
       "headSha": "c4e08a55caa877cbbd3035fb673cc8b495a1415e",
       "reviewerSession": "87146d74-a7ff-4009-821a-ba83be8fefeb",
-      "state": "reviewing",
+      "state": "failed",
       "counted": false,
       "verdict": null,
       "commentId": null,
@@ -866,7 +866,7 @@
       "apiReviewReason": null,
       "apiReviewFindingCount": null,
       "createdAt": "2026-12-18T17:04:32.399Z",
-      "updatedAt": "2026-12-18T17:04:32.399Z"
+      "updatedAt": "2026-12-18T17:08:42.567Z"
     }
   ],
   "costCheckpoints": [
@@ -1053,9 +1053,9 @@
         "aiCredits": 5.83719885,
         "premiumRequests": null
       },
-      "observationMarker": 1797613686021,
+      "observationMarker": 1797613718661,
       "createdAt": "2026-12-18T17:05:04.301Z",
-      "updatedAt": "2026-12-18T17:08:08.776Z"
+      "updatedAt": "2026-12-18T17:08:41.856Z"
     }
   ],
   "conflictStage": null,
@@ -1440,6 +1440,18 @@
       "kind": "effect",
       "label": "Posted a comment",
       "occurredAt": "2026-12-18T17:04:32.398Z"
+    },
+    {
+      "pieceId": "version-process-footer",
+      "kind": "note",
+      "label": "The review in docs/plans/issue-75/reviews/piece-version-process-footer-round-3.md has a verdict with a missing or extra key, or a value outside its limits. must not have additional properties",
+      "occurredAt": "2026-12-18T17:08:42.568Z"
+    },
+    {
+      "pieceId": null,
+      "kind": "state",
+      "label": "Needs attention",
+      "occurredAt": "2026-12-18T17:08:42.570Z"
     }
   ]
 }
