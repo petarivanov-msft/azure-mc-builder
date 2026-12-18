@@ -14,9 +14,9 @@
     "deviceName": "18e27b63c72d",
     "epoch": 1,
     "claimedAt": "2026-12-18T14:37:43.596Z",
-    "lastHeartbeatAt": "2026-12-18T17:36:02.592Z"
+    "lastHeartbeatAt": "2026-12-18T17:40:38.667Z"
   },
-  "snapshotVersion": 253,
+  "snapshotVersion": 254,
   "updatedAt": "2026-12-18T17:30:20.592Z",
   "createdAt": "2026-12-18T14:37:43.596Z",
   "requester": {
@@ -319,14 +319,14 @@
       "roundsUsed": 0,
       "openFindings": null,
       "checks": "pending",
-      "checksPassed": 14,
+      "checksPassed": 15,
       "checksTotal": 19,
       "checksWaitStartedAt": "2026-12-18T17:30:20.592Z",
       "assignedAt": "2026-12-18T16:47:35.185Z",
       "attempts": 1,
       "retryGuidance": null,
       "closedPrs": [],
-      "updatedAt": "2026-12-18T17:35:32.966Z"
+      "updatedAt": "2026-12-18T17:40:08.669Z"
     },
     {
       "pieceId": "runtime-contracts",
