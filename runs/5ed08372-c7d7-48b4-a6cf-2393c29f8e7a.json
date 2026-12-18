@@ -14,9 +14,9 @@
     "deviceName": "18e27b63c72d",
     "epoch": 1,
     "claimedAt": "2026-12-18T15:53:26.011Z",
-    "lastHeartbeatAt": "2026-12-18T17:21:34.256Z"
+    "lastHeartbeatAt": "2026-12-18T17:21:40.258Z"
   },
-  "snapshotVersion": 160,
+  "snapshotVersion": 165,
   "updatedAt": "2026-12-18T17:21:34.203Z",
   "createdAt": "2026-12-18T15:53:26.011Z",
   "requester": {
@@ -286,7 +286,7 @@
         "Existing saved configurations require no migration."
       ],
       "dependsOn": [],
-      "state": "pending",
+      "state": "implementing",
       "blocker": null,
       "issueNumber": null,
       "issueId": null,
@@ -301,11 +301,11 @@
       "checksPassed": null,
       "checksTotal": null,
       "checksWaitStartedAt": null,
-      "assignedAt": "2026-12-18T17:09:58.138Z",
-      "attempts": 1,
-      "retryGuidance": "leave captures as untracked",
+      "assignedAt": "2026-12-18T17:21:39.214Z",
+      "attempts": 2,
+      "retryGuidance": null,
       "closedPrs": [],
-      "updatedAt": "2026-12-18T17:21:34.203Z"
+      "updatedAt": "2026-12-18T17:21:39.216Z"
     },
     {
       "pieceId": "fluent-feedback-downloads",
@@ -601,6 +601,28 @@
       },
       "createdAt": "2026-12-18T17:09:58.140Z",
       "updatedAt": "2026-12-18T17:21:03.025Z"
+    },
+    {
+      "id": "3ee03837-80b8-41e2-87cf-b1f257cbd0af",
+      "pieceId": "schema-driven-editors",
+      "role": "implementer",
+      "workMode": "factory_managed",
+      "model": "mai-code-2",
+      "modelSource": "configured",
+      "reasoningEffort": "xhigh",
+      "sessionId": "033de11d-c028-47ff-9b4b-ad97571ea5e2",
+      "sessionUrl": null,
+      "headSha": "55e2dd70508923d9ef656ef07ce610ecc0dabfdb",
+      "pendingTurnId": "implement_piece",
+      "providerState": "in_progress",
+      "observedAt": "2026-12-18T17:21:40.001Z",
+      "readMarker": null,
+      "turnEndedAt": null,
+      "active": true,
+      "usageSource": null,
+      "usage": null,
+      "createdAt": "2026-12-18T17:21:39.215Z",
+      "updatedAt": "2026-12-18T17:21:40.002Z"
     }
   ],
   "reviewRounds": [],
