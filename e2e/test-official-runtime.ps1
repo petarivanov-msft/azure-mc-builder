@@ -70,6 +70,11 @@ $module = Import-Module (Join-Path $ProjectPath 'McBuilder.psm1') -PassThru -For
         properties = @{ ResourceId = '[Registry]Marker' }; reasons = @(@{ code = 'ExpectedDrift'; phrase = 'Marker absent' }) }) }
     $null = Assert-McEvaluation $identifiedEvaluation 1 @('[Registry]Marker')
     Throws { Assert-McEvaluation $identifiedEvaluation 1 @('[Registry]Other') } 'absent'
+    $noReasons = @{ complianceStatus = 'Compliant'; resources = @(@{ complianceStatus = 'Compliant'
+        properties = @{ ResourceId = '[Registry]Marker'; Reasons = @() }; reasons = @() }) }
+    $null = Assert-McEvaluation $noReasons 1 @('[Registry]Marker')
+    Throws { Assert-McEvaluation $noReasons 1 @('[Registry]Other') } 'absent'
+    Throws { Assert-McApplyReport $noReasons 1 @('[Registry]Other') } 'absent'
     Throws { Assert-McEvaluation $null 1 } 'no result'
     Throws { Assert-McEvaluation @{ complianceStatus = 'Unknown'; resources = @() } 1 } 'invalid'
     Throws { Assert-McEvaluation @{ complianceStatus = $false; resources = @() } 1 } 'resources'
