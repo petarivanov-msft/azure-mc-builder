@@ -56,6 +56,7 @@ export interface ConfigurationState {
 
 export interface ValidationError {
   level: 'error' | 'warning';
+  code?: string;
   resourceId?: string;
   field?: string;
   message: string;
@@ -94,4 +95,5 @@ export interface AppState extends ConfigurationState {
   importJSON: (json: string) => void;
   validate: () => ValidationError[];
   getSnapshot: () => ConfigurationState;
+  migrationWarnings: ValidationError[];
 }

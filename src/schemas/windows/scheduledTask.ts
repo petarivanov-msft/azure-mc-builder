@@ -25,7 +25,6 @@ export const scheduledTaskSchema: ResourceSchema = {
     { name: 'DaysInterval', description: 'For Daily schedule: run every N days', type: 'integer', required: false, isKey: false },
     { name: 'WeeksInterval', description: 'For Weekly schedule: run every N weeks', type: 'integer', required: false, isKey: false },
     { name: 'DaysOfWeek', description: 'Days of the week for Weekly schedule', type: 'string[]', required: false, isKey: false, enumValues: ['Monday', 'Tuesday', 'Wednesday', 'Thursday', 'Friday', 'Saturday', 'Sunday'] },
-    { name: 'ExecuteAsCredential', description: 'User account to run the task as', type: 'string', required: false, isKey: false, placeholder: 'SYSTEM' },
     { name: 'RunLevel', description: 'Run with limited or highest privileges', type: 'string', required: false, isKey: false, enumValues: ['Limited', 'Highest'] },
     { name: 'Description', description: 'Task description', type: 'string', required: false, isKey: false },
     { name: 'Priority', description: 'Task priority (0 = highest, 10 = lowest)', type: 'integer', required: false, isKey: false, defaultValue: 7 },

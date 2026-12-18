@@ -2,7 +2,8 @@ import { create } from 'zustand';
 import { v4 as uuidv4 } from 'uuid';
 import { AppState, ConfigurationState, ResourceInstance, ValidationError, Platform, ConfigMode } from '../types';
 import { schemasByName } from '../schemas';
-import { createProjectSettings, getConditionalRequiredProperties, getPropertyValue, IDENTIFIER_PATTERN, isMissingProperty, parseConfiguration, VERSION_PATTERN, withResourceDefaults } from '../utils/configuration';
+import { createProjectSettings, parseConfiguration, withResourceDefaults } from '../utils/configuration';
+import { validateConfiguration } from '../utils/resourceValidation';
 
 const STORAGE_KEY = 'azure-mc-builder-config';
 const MAX_HISTORY = 50;
@@ -32,12 +33,14 @@ function extractConfig(state: AppState): ConfigurationState {
   };
 }
 
+const initialMigrationWarnings: ValidationError[] = [];
+
 function loadFromStorage(): ConfigurationState | null {
   if (typeof localStorage === 'undefined') return null;
   try {
     const stored = localStorage.getItem(STORAGE_KEY);
     if (!stored) return null;
-    return parseConfiguration(stored);
+    return parseConfiguration(stored, warning => initialMigrationWarnings.push(warning));
   } catch (error) {
     console.warn('Could not restore saved configuration:', error);
     return null;
@@ -51,34 +54,6 @@ function saveToStorage(config: ConfigurationState) {
   } catch (error) {
     console.warn('Could not save configuration:', error);
   }
-}
-
-/** Check for circular dependencies using DFS */
-function hasCycle(resources: ResourceInstance[]): boolean {
-  const visited = new Set<string>();
-  const inStack = new Set<string>();
-
-  function dfs(id: string): boolean {
-    if (inStack.has(id)) return true;
-    if (visited.has(id)) return false;
-    visited.add(id);
-    inStack.add(id);
-
-    const resource = resources.find(r => r.id === id);
-    if (resource) {
-      for (const depId of resource.dependsOn) {
-        if (dfs(depId)) return true;
-      }
-    }
-
-    inStack.delete(id);
-    return false;
-  }
-
-  for (const r of resources) {
-    if (dfs(r.id)) return true;
-  }
-  return false;
 }
 
 const initial = loadFromStorage() || getDefaultConfig();
@@ -103,6 +78,7 @@ export const useConfigStore = create<AppState>((set, get) => {
   ...initial,
   project: initial.project ?? createProjectSettings(`MC-${initial.configName}`),
   selectedResourceId: null,
+  migrationWarnings: initialMigrationWarnings,
   past: [],
   future: [],
 
@@ -264,17 +240,18 @@ export const useConfigStore = create<AppState>((set, get) => {
   resetConfig: () => {
     pushHistory();
     const fresh = getDefaultConfig();
-    set({ ...fresh, selectedResourceId: null });
+    set({ ...fresh, selectedResourceId: null, migrationWarnings: [] });
     saveToStorage(fresh);
   },
 
   loadTemplate: (state: ConfigurationState) => {
     pushHistory();
     const config = { ...state, project: createProjectSettings(),
-      resources: state.resources.map(withResourceDefaults) };
+      resources: state.resources.map(resource => withResourceDefaults(resource)) };
     set({
       ...config,
       selectedResourceId: null,
+      migrationWarnings: [],
     });
     saveToStorage(config);
   },
@@ -315,9 +292,10 @@ export const useConfigStore = create<AppState>((set, get) => {
 
   importJSON: (json: string) => {
     try {
-      const config = parseConfiguration(json);
+      const migrationWarnings: ValidationError[] = [];
+      const config = parseConfiguration(json, warning => migrationWarnings.push(warning));
       pushHistory();
-      set({ ...config, project: config.project!, selectedResourceId: null });
+      set({ ...config, project: config.project!, selectedResourceId: null, migrationWarnings });
       saveToStorage(config);
     } catch (e) {
       throw new Error(`Invalid configuration file: ${e instanceof Error ? e.message : e}`);
@@ -326,161 +304,10 @@ export const useConfigStore = create<AppState>((set, get) => {
 
   validate: (): ValidationError[] => {
     const state = get();
-    const errors: ValidationError[] = [];
-
-    // Config name validation
-    if (!IDENTIFIER_PATTERN.test(state.configName)) {
-      errors.push({
-        level: 'error',
-        message: 'Configuration name must be a valid identifier (letters, numbers, underscores; cannot start with a number)',
-      });
-    }
-    if (!VERSION_PATTERN.test(state.version)) {
-      errors.push({ level: 'error', message: 'Version must have the format major.minor.patch (e.g. 1.0.0)' });
-    }
-
-    // "No resources" is handled by the empty-state UI, not the validation bar
-
-    // Resource count warnings
-    if (state.resources.length > 40) {
-      errors.push({ level: 'error', message: `${state.resources.length} resources — likely to exceed MC agent's 5-minute evaluation timeout. Split into multiple packages.` });
-    } else if (state.resources.length > 30) {
-      errors.push({ level: 'warning', message: `${state.resources.length} resources — approaching MC agent's evaluation timeout limit` });
-    }
-
-    // Per-resource validation
-    const instanceNames = new Set<string>();
-    for (const resource of state.resources) {
-      const schema = schemasByName[resource.schemaName];
-      if (!schema) {
-        errors.push({
-          level: 'error',
-          resourceId: resource.id,
-          message: `[${resource.instanceName}] Unknown resource type "${resource.schemaName}". Remove or re-add this resource.`,
-        });
-        continue;
-      }
-
-      // Platform consistency
-      if (schema.platform !== state.platform) {
-        errors.push({
-          level: 'error',
-          resourceId: resource.id,
-          message: `[${resource.instanceName}] ${schema.resourceName} is a ${schema.platform} resource but platform is set to ${state.platform}`,
-        });
-      }
-
-      // Unique + valid instance names
-      if (!IDENTIFIER_PATTERN.test(resource.instanceName)) {
-        errors.push({
-          level: 'error',
-          resourceId: resource.id,
-          message: `Invalid instance name: ${resource.instanceName}. Use letters, numbers, underscores; cannot start with a number.`,
-        });
-      }
-      if (instanceNames.has(resource.instanceName)) {
-        errors.push({
-          level: 'error',
-          resourceId: resource.id,
-          message: `Duplicate instance name: ${resource.instanceName}`,
-        });
-      }
-      instanceNames.add(resource.instanceName);
-
-      for (const field of getConditionalRequiredProperties(resource, state.mode)) {
-        const value = resource.properties[field];
-        if (typeof value !== 'string' || value.trim() === '') {
-          errors.push({ level: 'error', resourceId: resource.id, field,
-            message: `[${resource.instanceName}] nxFile ${field} must be explicit for AuditAndSet with Ensure=Present` });
-        }
-      }
-
-      // Required + key properties
-      for (const prop of schema.properties) {
-        if (prop.required || prop.isKey) {
-          const val = getPropertyValue(resource, prop);
-          if (isMissingProperty(val, prop)) {
-            errors.push({
-              level: 'error',
-              resourceId: resource.id,
-              field: prop.name,
-              message: `[${resource.instanceName}] Required property "${prop.name}" is empty`,
-            });
-          }
-        }
-
-        // Enum validation
-        if (prop.enumValues) {
-          const val = getPropertyValue(resource, prop);
-          if (val !== undefined && val !== null && val !== '') {
-            if (prop.type === 'string[]') {
-              const arr = Array.isArray(val) ? val : [val];
-              for (const item of arr) {
-                if (!prop.enumValues.includes(String(item))) {
-                  errors.push({
-                    level: 'error',
-                    resourceId: resource.id,
-                    field: prop.name,
-                    message: `[${resource.instanceName}] "${prop.name}" value "${item}" is not valid. Allowed: ${prop.enumValues.join(', ')}`,
-                  });
-                }
-              }
-            } else if (!prop.enumValues.includes(String(val))) {
-              errors.push({
-                level: 'error',
-                resourceId: resource.id,
-                field: prop.name,
-                message: `[${resource.instanceName}] "${prop.name}" value "${val}" is not valid. Allowed: ${prop.enumValues.join(', ')}`,
-              });
-            }
-          }
-        }
-      }
-
-      // Pattern validation
-      for (const prop of schema.properties) {
-        if (prop.validationPattern) {
-          const val = getPropertyValue(resource, prop);
-          if (val !== undefined && val !== null && val !== '') {
-            const re = new RegExp(prop.validationPattern);
-            if (!re.test(String(val))) {
-              errors.push({
-                level: 'error',
-                resourceId: resource.id,
-                field: prop.name,
-                message: `[${resource.instanceName}] ${prop.validationMessage || `"${prop.name}" has invalid format`}`,
-              });
-            }
-          }
-        }
-      }
-
-      // Platform-specific hints (shown as info icon on the resource, not as validation warnings)
-      // nxPackage: dpkg-based — noted in the schema description instead
-
-      // nxFile: Mode is technically optional in schema but the nxtools DSC resource
-      // throws "Cannot bind argument to parameter 'Mode' because it is null" when
-      // creating files without it. Warn if Mode is empty for nxFile with Ensure=Present.
-      if (resource.schemaName === 'nxFile' && state.mode === 'Audit') {
-        const ensure = resource.properties['Ensure'] ?? 'Present';
-        const mode = resource.properties['Mode'];
-        if (ensure === 'Present' && (!mode || mode === '')) {
-          errors.push({
-            level: 'warning',
-            resourceId: resource.id,
-            field: 'Mode',
-            message: `[${resource.instanceName}] nxFile Mode should be set (e.g. "0644") — the nxtools agent will fail at runtime without it`,
-          });
-        }
-      }
-    }
-
-    // Circular dependency check
-    if (hasCycle(state.resources)) {
-      errors.push({ level: 'error', message: 'Circular dependency detected in DependsOn chain' });
-    }
-
-    return errors;
+    return [
+      ...state.migrationWarnings,
+      ...validateConfiguration(state, { requireProject: state.resources.length > 0 }),
+    ];
   },
 
   getSnapshot: () => extractConfig(get()),

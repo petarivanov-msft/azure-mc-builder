@@ -100,7 +100,11 @@ jobs:
           $env:MC_NATIVE_RUNTIME = '1'
           $env:MC_NATIVE_REMEDIATE = '1'
           $env:MC_ARTIFACT_DIR = Join-Path $env:RUNNER_TEMP 'mc-official-artifacts'
-          & .\scripts\restore.ps1 -CachePath (Join-Path $env:RUNNER_TEMP 'mc-official-modules')
+          $catalog = Join-Path $env:RUNNER_TEMP 'catalog.json'
+          $env:MC_CATALOG_OUT = $catalog
+          npx vitest run src/generators/__tests__/catalogConformance.test.ts
+          if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
+          & .\scripts\restore.ps1 -CachePath (Join-Path $env:RUNNER_TEMP 'mc-official-modules') -CatalogPath $catalog
           npx vitest run src/generators/__tests__/nativeCompiler.test.ts src/generators/__tests__/nativeRuntime.test.ts --no-file-parallelism
           if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
       - uses: actions/upload-artifact@v4

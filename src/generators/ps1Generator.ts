@@ -1,7 +1,7 @@
 import { ConfigurationState, ResourceInstance } from '../types';
 import { schemasByName } from '../schemas';
-import { getPropertyValue } from '../utils/configuration';
-import { validateConfig } from '../utils/resourceValidation';
+import { getPropertyValue, withResourceDefaults } from '../utils/configuration';
+import { assertValidConfiguration } from '../utils/resourceValidation';
 
 /** Sanitise a string for safe embedding inside PowerShell single-quoted literals.
  *  Single-quoted strings in PS don't interpret variables or subexpressions,
@@ -57,7 +57,12 @@ function formatPs1DependsOn(resource: ResourceInstance, allResources: ResourceIn
 
 /** Generate PowerShell DSC Configuration script */
 export function generatePs1(config: ConfigurationState): string {
-  validateConfig(config);
+  const normalized = {
+    ...config,
+    resources: config.resources.map(resource => withResourceDefaults(resource)),
+  };
+  assertValidConfiguration(normalized);
+  config = normalized;
   const lines: string[] = [];
   const safeName = config.configName;
 

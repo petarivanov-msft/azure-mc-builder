@@ -41,7 +41,11 @@ retried up to three times, after removing the incomplete folder.
 GuestConfiguration has a shared worker directory: a file lock serializes operations using the same cache.
 
 Only matching-OS compilation/evaluation is promised: Windows and Ubuntu, not macOS. The native CI jobs
-qualify every catalog resource and template, rather than testing a hand-authored MOF as a proxy for compilation.
+qualify every catalog resource and template, plus one compile-only variant with every catalog property set,
+rather than testing a hand-authored MOF as a proxy for compilation. `restore.ps1 -CatalogPath <manifest>`
+also compares the catalog with the restored module schemas and fails on missing properties, incompatible
+types, or mandatory/enum drift. Intentional UI-only enum and conversion differences are recorded with
+reasons in `src/schemas/conformance.ts`; CI still reports module properties the catalog does not expose.
 
 ## Verification and safety
 
@@ -102,9 +106,12 @@ once and retain `MC-<ConfigName>` as the definition name when valid. Existing pr
 refresh, edits and exports. New configurations and templates create a fresh identity. Saved `workflow` fields
 from earlier versions are accepted and discarded; all exports use the shared authoring runtime.
 
-The native compiler exposed an invalid ScheduledTask property in the legacy catalog:
+The native compiler exposed invalid properties in the legacy catalog:
 `DisallowStartIfOnBatteries` migrates to the inverse `AllowStartIfOnBatteries`, preserving intent.
-Plain-text ExecuteAsCredential is rejected because the resource requires a credential object.
+Credential-typed `User.Password`, `WindowsProcess.Credential`, and
+`ScheduledTask.ExecuteAsCredential` values are removed during import with a visible warning, because
+plain text cannot safely represent those objects and must not enter a distributable package. Legacy
+SecurityOption property names are migrated to the pinned module's `including_secure_RPC` names.
 
 Each package release uses an identifier-safe `<ConfigName>_v<Major>_<Minor>_<Patch>` name. Updating a
 definition to a new release name requires explicit `-AllowReleaseUpgrade`: review old guest assignments first

@@ -6,24 +6,16 @@ import { describe, expect, it } from 'vitest';
 import { allSchemas } from '../../schemas';
 import { templates } from '../../templates';
 import { generatePs1 } from '../ps1Generator';
+import { allPropertiesConfig, schemaConfig } from './fixtures';
 import type { ConfigurationState } from '../../types';
 
 const platform = process.platform === 'win32' ? 'Windows' : 'Linux';
 const fixtures: ConfigurationState[] = allSchemas.filter(s => s.platform === platform).map(schema => {
-  const properties: Record<string, unknown> = {};
-  for (const p of schema.properties) {
-    if (p.defaultValue !== undefined) properties[p.name] = p.defaultValue;
-    else if (p.required || p.isKey) {
-      const value = p.enumValues?.[0] ?? p.placeholder ?? `Test${p.name}`;
-      properties[p.name] = p.type === 'string[]' ? [value] :
-        p.type === 'boolean' ? true : p.type === 'integer' ? 1 : value;
-    }
-  }
-  return { configName: `Native_${schema.resourceName}`, version: '1.0.0', platform,
-    mode: 'Audit', description: 'Compiler qualification', resources: [{
-      id: 'test', schemaName: schema.resourceName, instanceName: 'Test', properties, dependsOn: [],
-    }] };
+  const config = schemaConfig(schema.resourceName);
+  config.configName = `Native_${schema.resourceName}`;
+  return config;
 });
+fixtures.push(...allSchemas.filter(schema => schema.platform === platform).map(schema => allPropertiesConfig(schema.resourceName)));
 fixtures.push(...templates.filter(t => t.platform === platform).map(t => t.config));
 
 describe.skipIf(process.env.MC_NATIVE_TESTS !== '1')('official DSC compilation', () => {

@@ -36,6 +36,8 @@ export const userRightsAssignmentSchema: ResourceSchema = {
         'Synchronize_directory_service_data', 'Modify_an_object_label',
         'Increase_a_process_working_set', 'Access_Credential_Manager_as_a_trusted_caller',
         'Create_global_objects', 'Create_permanent_shared_objects', 'Create_symbolic_links',
+        'Change_the_time_zone', 'Create_a_pagefile',
+        'Obtain_an_impersonation_token_for_another_user_in_the_same_session',
       ],
     },
     { name: 'Identity', description: 'Identities to assign the right to (e.g., Administrators, BUILTIN\\Users)', type: 'string[]', required: true, isKey: false, placeholder: 'Administrators' },

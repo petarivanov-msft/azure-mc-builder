@@ -1,9 +1,9 @@
 import JSZip from 'jszip';
 import type { ConfigurationState } from '../types';
 import { schemasByName } from '../schemas';
-import { getPropertyValue, isMissingProperty, withResourceDefaults } from '../utils/configuration';
+import { withResourceDefaults } from '../utils/configuration';
 import { generatePs1 } from './ps1Generator';
-import { validateConfig } from '../utils/resourceValidation';
+import { assertValidConfiguration } from '../utils/resourceValidation';
 import runtime from '../../scripts/McBuilder.psm1?raw';
 import compiler from '../../scripts/compile.ps1?raw';
 import packager from '../../scripts/package.ps1?raw';
@@ -12,55 +12,15 @@ import deployer from '../../scripts/deploy.ps1?raw';
 import lock from '../../scripts/toolchain.lock.json';
 
 export function validateOfficialConfig(config: ConfigurationState): void {
-  validateConfig(config);
-  if (!config.project || config.project.schemaVersion !== 2) throw new Error('Save or import the project to create its persistent policy identity.');
-  if (config.configName.length > 80 || config.description.length > 512) throw new Error('Official authoring allows a name up to 80 characters and description up to 512.');
-  if (config.version.length > 30 || config.version.split('.').some(v => Number(v) > 2147483647)) throw new Error('Version components exceed the official tool limit.');
-  if (config.resources.length === 0) throw new Error('Add at least one resource.');
-  const ids = new Set<string>(), names = new Set<string>(), keys = new Set<string>();
-  for (const resource of config.resources) {
-    const schema = schemasByName[resource.schemaName];
-    if (!schema || schema.platform !== config.platform) throw new Error(`Resource ${resource.instanceName} does not match the target platform.`);
-    if (ids.has(resource.id) || names.has(resource.instanceName.toLowerCase())) throw new Error('Resource IDs and instance names must be unique (names are case-insensitive).');
-    ids.add(resource.id); names.add(resource.instanceName.toLowerCase());
-    for (const [name, value] of Object.entries(resource.properties)) {
-      if (!schema.properties.some(p => p.name === name) && value !== undefined) throw new Error(`Unknown property ${resource.instanceName}.${name}. Re-import to migrate older property names.`);
-    }
-    for (const prop of schema.properties) {
-      const value = getPropertyValue(resource, prop);
-      if (isMissingProperty(value, prop)) {
-        if (prop.required || prop.isKey) throw new Error(`Required property ${resource.instanceName}.${prop.name} is empty.`);
-        continue;
-      }
-      const valid = prop.type === 'string' ? typeof value === 'string' :
-        prop.type === 'string[]' ? Array.isArray(value) && value.every(v => typeof v === 'string') :
-        prop.type === 'boolean' ? typeof value === 'boolean' :
-        typeof value === 'number' && Number.isSafeInteger(value) && value >= 0 && value <= 4294967295;
-      if (!valid) throw new Error(`Invalid ${prop.type} value for ${resource.instanceName}.${prop.name}.`);
-      if (resource.schemaName === 'ScheduledTask' && prop.name === 'ExecuteAsCredential') {
-        throw new Error('ScheduledTask ExecuteAsCredential requires a credential object, not plain text. Remove it and use the resource default system account.');
-      }
-      if (prop.enumValues && (Array.isArray(value) ? value : [value]).some(v => !prop.enumValues!.includes(String(v)))) {
-        throw new Error(`Invalid enum value for ${resource.instanceName}.${prop.name}.`);
-      }
-    }
-    const key = `${schema.resourceName}:${JSON.stringify(schema.properties.filter(p => p.isKey).map(p => getPropertyValue(resource, p)))}`;
-    if (keys.has(key)) throw new Error(`Duplicate resource keys for ${schema.resourceName}.`);
-    keys.add(key);
-  }
-  const visited = new Set<string>(), active = new Set<string>();
-  const visit = (id: string) => {
-    if (active.has(id)) throw new Error('Circular DependsOn chain.');
-    if (visited.has(id)) return;
-    const resource = config.resources.find(r => r.id === id);
-    if (!resource) throw new Error(`Unknown DependsOn resource: ${id}`);
-    active.add(id); resource.dependsOn.forEach(visit); active.delete(id); visited.add(id);
+  const normalized = {
+    ...config,
+    resources: config.resources.map(resource => withResourceDefaults(resource)),
   };
-  config.resources.forEach(r => visit(r.id));
+  assertValidConfiguration(normalized, { requireProject: true });
 }
 
 export function getOfficialProjectFiles(input: ConfigurationState): Record<string, string> {
-  const config = { ...input, resources: input.resources.map(withResourceDefaults),
+  const config = { ...input, resources: input.resources.map(resource => withResourceDefaults(resource)),
     project: input.project && { schemaVersion: input.project.schemaVersion, policyId: input.project.policyId,
       definitionName: input.project.definitionName, includeArc: input.project.includeArc } };
   validateOfficialConfig(config);
