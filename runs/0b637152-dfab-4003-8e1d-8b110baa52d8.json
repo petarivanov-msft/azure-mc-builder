@@ -14,10 +14,10 @@
     "deviceName": "18e27b63c72d",
     "epoch": 1,
     "claimedAt": "2026-12-18T14:37:43.596Z",
-    "lastHeartbeatAt": "2026-12-18T16:56:58.979Z"
+    "lastHeartbeatAt": "2026-12-18T16:57:02.979Z"
   },
-  "snapshotVersion": 227,
-  "updatedAt": "2026-12-18T16:52:15.752Z",
+  "snapshotVersion": 232,
+  "updatedAt": "2026-12-18T16:57:00.338Z",
   "createdAt": "2026-12-18T14:37:43.596Z",
   "requester": {
     "login": "petarivanov-msft",
@@ -64,7 +64,7 @@
     "pull": {
       "number": 83,
       "url": "https://github.com/petarivanov-msft/azure-mc-builder/pull/83",
-      "headSha": "443d84aab8472b94fca531ddac81b8bfca84c388",
+      "headSha": "972de3eef6d70a4b3899dd9e54c7fccd109208f6",
       "draft": true
     }
   },
@@ -560,19 +560,19 @@
       "sessionId": "e9aeeb61-344b-4a45-86b1-4dbeb08caf16",
       "sessionUrl": null,
       "headSha": "443d84aab8472b94fca531ddac81b8bfca84c388",
-      "pendingTurnId": "mention:review:embedded-parser:1",
-      "providerState": "in_progress",
-      "observedAt": "2026-12-18T16:56:28.508Z",
+      "pendingTurnId": null,
+      "providerState": "completed",
+      "observedAt": "2026-12-18T16:56:59.652Z",
       "readMarker": 1797612809241,
-      "turnEndedAt": null,
-      "active": true,
+      "turnEndedAt": "2026-12-18T16:56:59.652Z",
+      "active": false,
       "usageSource": "tasks_api",
       "usage": {
-        "aiCredits": 20.0957946,
+        "aiCredits": 21.9257941,
         "premiumRequests": null
       },
       "createdAt": "2026-12-18T16:52:45.099Z",
-      "updatedAt": "2026-12-18T16:56:28.508Z"
+      "updatedAt": "2026-12-18T16:57:00.338Z"
     }
   ],
   "reviewRounds": [
@@ -669,9 +669,33 @@
       "attempt": 1,
       "headSha": "443d84aab8472b94fca531ddac81b8bfca84c388",
       "reviewerSession": "6623bcee-b3c5-4c7a-b407-3d8131cf3eba",
-      "state": "reviewing",
+      "state": "posted",
       "counted": false,
-      "verdict": null,
+      "verdict": {
+        "schemaVersion": 2,
+        "pieceId": "embedded-parser",
+        "round": 1,
+        "headSha": "443d84aab8472b94fca531ddac81b8bfca84c388",
+        "verdict": "approve",
+        "criteriaChecks": [
+          {
+            "index": 1,
+            "status": "pass",
+            "evidence": "The test traverses every catalog template and Script/nxScript resource, collecting each non-empty TestScript, GetScript, and SetScript value."
+          },
+          {
+            "index": 2,
+            "status": "pass",
+            "evidence": "The test traverses both script schemas and collects defaultValue and placeholder for each script property; the targeted test passes."
+          },
+          {
+            "index": 3,
+            "status": "pass",
+            "evidence": "Invalid template and schema scripts in an isolated copy produced labeled diagnostics; an empty catalog inventory failed the nonzero assertion."
+          }
+        ],
+        "findings": []
+      },
       "commentId": null,
       "followUpRef": null,
       "apiReviewStatus": null,
@@ -682,7 +706,7 @@
       "apiReviewReason": null,
       "apiReviewFindingCount": null,
       "createdAt": "2026-12-18T16:52:46.046Z",
-      "updatedAt": "2026-12-18T16:52:46.046Z"
+      "updatedAt": "2026-12-18T16:57:00.339Z"
     }
   ],
   "costCheckpoints": [
@@ -794,16 +818,16 @@
       "source": "tasks_api",
       "sourceId": "e9aeeb61-344b-4a45-86b1-4dbeb08caf16",
       "usage": {
-        "aiCredits": 9.670096100000002,
+        "aiCredits": 11.500095600000002,
         "premiumRequests": null
       },
       "sourceCoverage": {
-        "aiCredits": 20.0957946,
+        "aiCredits": 21.9257941,
         "premiumRequests": null
       },
-      "observationMarker": 1797612984272,
+      "observationMarker": 1797613014577,
       "createdAt": "2026-12-18T16:53:18.104Z",
-      "updatedAt": "2026-12-18T16:56:28.509Z"
+      "updatedAt": "2026-12-18T16:56:59.653Z"
     }
   ],
   "conflictStage": null,
