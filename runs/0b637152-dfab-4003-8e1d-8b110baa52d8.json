@@ -14,9 +14,9 @@
     "deviceName": "18e27b63c72d",
     "epoch": 1,
     "claimedAt": "2026-12-18T14:37:43.596Z",
-    "lastHeartbeatAt": "2026-12-18T17:42:10.688Z"
+    "lastHeartbeatAt": "2026-12-18T17:42:14.689Z"
   },
-  "snapshotVersion": 256,
+  "snapshotVersion": 259,
   "updatedAt": "2026-12-18T17:30:20.592Z",
   "createdAt": "2026-12-18T14:37:43.596Z",
   "requester": {
@@ -307,7 +307,7 @@
         "Failures identify the template or schema, resource, and property, and the test fails if no scripts are discovered."
       ],
       "dependsOn": [],
-      "state": "in_review",
+      "state": "ready",
       "blocker": null,
       "issueNumber": null,
       "issueId": null,
@@ -317,16 +317,16 @@
       "headSha": null,
       "headRef": null,
       "roundsUsed": 0,
-      "openFindings": null,
-      "checks": "pending",
-      "checksPassed": 18,
-      "checksTotal": 19,
+      "openFindings": 0,
+      "checks": "passed",
+      "checksPassed": 20,
+      "checksTotal": 22,
       "checksWaitStartedAt": "2026-12-18T17:30:20.592Z",
       "assignedAt": "2026-12-18T16:47:35.185Z",
       "attempts": 1,
       "retryGuidance": null,
       "closedPrs": [],
-      "updatedAt": "2026-12-18T17:41:40.331Z"
+      "updatedAt": "2026-12-18T17:42:11.498Z"
     },
     {
       "pieceId": "runtime-contracts",
@@ -669,7 +669,7 @@
       "attempt": 1,
       "headSha": "443d84aab8472b94fca531ddac81b8bfca84c388",
       "reviewerSession": "6623bcee-b3c5-4c7a-b407-3d8131cf3eba",
-      "state": "posted",
+      "state": "concluded",
       "counted": false,
       "verdict": {
         "schemaVersion": 2,
@@ -706,7 +706,7 @@
       "apiReviewReason": "TIMEOUT",
       "apiReviewFindingCount": null,
       "createdAt": "2026-12-18T16:52:46.046Z",
-      "updatedAt": "2026-12-18T17:27:45.926Z"
+      "updatedAt": "2026-12-18T17:42:11.498Z"
     }
   ],
   "costCheckpoints": [
