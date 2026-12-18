@@ -14,9 +14,9 @@
     "deviceName": "18e27b63c72d",
     "epoch": 1,
     "claimedAt": "2026-12-18T13:54:18.719Z",
-    "lastHeartbeatAt": "2026-12-18T15:36:47.791Z"
+    "lastHeartbeatAt": "2026-12-18T15:36:51.790Z"
   },
-  "snapshotVersion": 222,
+  "snapshotVersion": 224,
   "updatedAt": "2026-12-18T15:22:02.049Z",
   "createdAt": "2026-12-18T13:54:18.719Z",
   "requester": {
@@ -515,14 +515,17 @@
       "headSha": "3f606afafa02bee9db56d95530bbd4499aa2a72b",
       "pendingTurnId": "mention:implement:parameter-editor:1",
       "providerState": "in_progress",
-      "observedAt": "2026-12-18T15:36:17.981Z",
+      "observedAt": "2026-12-18T15:36:48.868Z",
       "readMarker": 1797608167006,
       "turnEndedAt": null,
       "active": true,
-      "usageSource": null,
-      "usage": null,
+      "usageSource": "tasks_api",
+      "usage": {
+        "aiCredits": 3.804356,
+        "premiumRequests": null
+      },
       "createdAt": "2026-12-18T15:35:16.820Z",
-      "updatedAt": "2026-12-18T15:36:17.981Z"
+      "updatedAt": "2026-12-18T15:36:48.868Z"
     }
   ],
   "reviewRounds": [
@@ -719,6 +722,23 @@
       "observationMarker": 1797604652530,
       "createdAt": "2026-12-18T14:31:58.676Z",
       "updatedAt": "2026-12-18T14:37:34.647Z"
+    },
+    {
+      "stage": "implementation",
+      "runSessionId": "d9a4ff1e-da3b-49cc-959d-508193105321",
+      "source": "tasks_api",
+      "sourceId": "5c918d79-0cdd-41c7-b24b-cd794d2f2584",
+      "usage": {
+        "aiCredits": 3.804356,
+        "premiumRequests": null
+      },
+      "sourceCoverage": {
+        "aiCredits": 3.804356,
+        "premiumRequests": null
+      },
+      "observationMarker": 1797608205637,
+      "createdAt": "2026-12-18T15:36:48.869Z",
+      "updatedAt": "2026-12-18T15:36:48.869Z"
     }
   ],
   "conflictStage": null,
