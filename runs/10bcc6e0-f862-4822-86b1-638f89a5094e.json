@@ -14,10 +14,10 @@
     "deviceName": "18e27b63c72d",
     "epoch": 1,
     "claimedAt": "2026-12-18T13:54:06.970Z",
-    "lastHeartbeatAt": "2026-12-18T16:59:43.004Z"
+    "lastHeartbeatAt": "2026-12-18T17:06:03.058Z"
   },
-  "snapshotVersion": 470,
-  "updatedAt": "2026-12-18T16:59:40.073Z",
+  "snapshotVersion": 473,
+  "updatedAt": "2026-12-18T17:06:01.098Z",
   "createdAt": "2026-12-18T13:54:06.970Z",
   "requester": {
     "login": "petarivanov-msft",
@@ -55,9 +55,9 @@
     }
   },
   "status": {
-    "state": "needs_attention",
-    "resumeState": "working",
-    "attentionCode": "PIECES_BLOCKED",
+    "state": "working",
+    "resumeState": null,
+    "attentionCode": null,
     "attentionNote": null,
     "pendingFeedback": null,
     "planCorrectionUsed": false,
@@ -418,8 +418,8 @@
       "dependsOn": [
         "catalog-validation"
       ],
-      "state": "revising",
-      "blocker": "implementer_failed",
+      "state": "pending",
+      "blocker": null,
       "issueNumber": null,
       "issueId": null,
       "issueUrl": null,
@@ -435,9 +435,9 @@
       "checksWaitStartedAt": null,
       "assignedAt": "2026-12-18T16:34:00.745Z",
       "attempts": 1,
-      "retryGuidance": null,
+      "retryGuidance": "verify them in this case",
       "closedPrs": [],
-      "updatedAt": "2026-12-18T16:59:40.071Z"
+      "updatedAt": "2026-12-18T17:06:01.098Z"
     },
     {
       "pieceId": "template-safety",
@@ -1618,6 +1618,18 @@
       "kind": "state",
       "label": "Needs attention",
       "occurredAt": "2026-12-18T16:59:40.073Z"
+    },
+    {
+      "pieceId": "runtime-publishing",
+      "kind": "note",
+      "label": "Retry requested with additional context",
+      "occurredAt": "2026-12-18T17:06:01.097Z"
+    },
+    {
+      "pieceId": null,
+      "kind": "state",
+      "label": "Working",
+      "occurredAt": "2026-12-18T17:06:01.098Z"
     }
   ]
 }
