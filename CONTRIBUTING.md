@@ -39,8 +39,7 @@ The project matrix exports all templates, resource types and variants with the r
 elevated host (Administrator on Windows, root on Linux): evaluation executes the package code.
 
 ```powershell
-$env:MC_MATRIX_OUT = './matrix-out'
-npx vitest run src/generators/__tests__/exportMatrix.test.ts
+npm run export-matrix -- --output ./matrix-out
 
 # Windows, elevated shell. Add -IncludeRemediation only on a disposable machine.
 ./e2e/matrix/run-matrix.ps1 -MatrixPath ./matrix-out -Kind template,variant

@@ -11,6 +11,7 @@
     "dev": "vite",
     "build": "tsc -b && vite build && npm run build:cli",
     "build:cli": "node bin/build-cli.js",
+    "export-matrix": "npm run build:cli && node bin/mc-builder.js export-matrix",
     "prepare": "npm run build:cli",
     "lint": "eslint .",
     "preview": "vite preview",

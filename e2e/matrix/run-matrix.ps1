@@ -4,7 +4,7 @@
     Builds, evaluates and generates policy for every exported authoring project on this host.
 
 .DESCRIPTION
-    Consumes the output of src/generators/__tests__/exportMatrix.test.ts (manifest.json + projects/) and runs
+    Consumes the output of npm run export-matrix (manifest.json + projects/) and runs
     the commands a user runs on each project: package.ps1, test.ps1 and an offline policy generation, then asserts
     the outcome. Expectations are derived from the manifest (kind, mode, platform), so nothing here is a hand-kept
     list that can drift. A run exits non-zero if any step fails; skipped steps are listed and can be made failures.

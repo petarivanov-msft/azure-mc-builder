@@ -4,8 +4,8 @@
     Checks that the Linux templates report the right verdict when a host is compliant and when it drifts.
 
 .DESCRIPTION
-    Runs INSIDE a disposable Linux host (root, ideally with systemd) against a matrix exported by
-    src/generators/__tests__/exportMatrix.test.ts. For each scenario it puts the host into a known state,
+    Runs INSIDE a disposable Linux host (root, ideally with systemd) against a matrix exported by the Node CLI.
+    For each scenario it puts the host into a known state,
     evaluates the real package, and asserts the verdict of every resource it names. Catches templates that can
     never reach compliance, that stay compliant after drift, or that only pass on one distribution.
     Every scenario restores what it changed, so scenarios are independent. Exits non-zero on any mismatch.

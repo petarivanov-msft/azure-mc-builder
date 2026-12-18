@@ -1,87 +1,67 @@
-import { mkdirSync, writeFileSync } from 'node:fs';
-import { join } from 'node:path';
-import { it } from 'vitest';
+import { afterAll, beforeAll, describe, expect, it } from 'vitest';
+import { spawnSync } from 'node:child_process';
+import { mkdtempSync, readFileSync, readdirSync, rmSync } from 'node:fs';
+import { tmpdir } from 'node:os';
+import { join, resolve } from 'node:path';
 import { getOfficialProjectFiles } from '../officialProjectGenerator';
-import { createProjectSettings } from '../../utils/configuration';
-import { allSchemas } from '../../schemas';
-import { templates } from '../../templates';
-import { schemaConfig } from './fixtures';
-import type { ConfigMode, ConfigurationState } from '../../types';
+import type { ConfigurationState } from '../../types';
 
-/**
- * Exports every template, every resource type and a few variants as real downloadable source projects
- * (the same files the browser ZIP contains) so that e2e/matrix/run-matrix.ps1 can build, test and
- * generate policy for each of them on a real Windows or Linux host.
- *
- *   MC_MATRIX_OUT=./matrix-out npx vitest run src/generators/__tests__/exportMatrix.test.ts
- */
-interface ManifestEntry {
-  name: string;
-  kind: 'template' | 'resource' | 'variant';
-  platform: 'Windows' | 'Linux';
-  mode: ConfigMode;
-  resources: number;
-  dependencies: string[];
-  needs: string[];
-}
+const root = resolve('.');
+const executable = join(root, 'bin/mc-builder.js');
+let tempRoot: string;
+let output: string;
 
-function withProperties(schemaName: string, properties: Record<string, unknown>, mode: ConfigMode = 'Audit'): ConfigurationState {
-  const config = schemaConfig(schemaName, mode);
-  config.resources[0].properties = { ...config.resources[0].properties, ...properties };
-  return config;
-}
+beforeAll(() => {
+  const build = spawnSync('npm', ['run', 'build:cli'], { cwd: root, encoding: 'utf8', shell: process.platform === 'win32' });
+  if (build.status !== 0) throw new Error(`CLI build failed: ${build.stdout}\n${build.stderr}`);
+  tempRoot = mkdtempSync(join(tmpdir(), 'mc-matrix-test-'));
+  output = join(tempRoot, 'matrix');
+  const result = spawnSync(process.execPath, [executable, 'export-matrix', '--output', output], { cwd: tempRoot, encoding: 'utf8' });
+  if (result.status !== 0) throw new Error(`Matrix export failed: ${result.stdout}\n${result.stderr}`);
+});
 
-// Real values where the generic placeholders would make the resource itself fail (a fake command, a missing file).
-const realistic: Record<string, (c: ConfigurationState) => ConfigurationState> = {
-  Script: () => withProperties('Script', { GetScript: '@{ Result = "ok" }', TestScript: '$true', SetScript: '$null' }),
-  WindowsProcess: () => {
-    // As the editor creates it: only Path is set, Arguments keeps its (empty) default.
-    const config = withProperties('WindowsProcess', { Path: 'C:\\Windows\\System32\\notepad.exe', Ensure: 'Absent' });
-    delete config.resources[0].properties.Arguments;
-    return config;
-  },
-  nxService: () => withProperties('nxService', { Name: 'cron', Controller: 'systemd' }),
-  nxUser: () => withProperties('nxUser', { UserName: 'root' }),
-  nxGroup: () => withProperties('nxGroup', { GroupName: 'root' }),
-  nxFile: () => withProperties('nxFile', { DestinationPath: '/etc/hostname', Type: 'File' }),
-  nxFileLine: () => withProperties('nxFileLine', { FilePath: '/etc/hostname', ContainsLine: 'localhost' }),
-  nxFileContentReplace: () => withProperties('nxFileContentReplace', { FilePath: '/etc/hostname', EnsureExpectedPattern: 'localhost', SearchPattern: 'localhost', ReplacementString: 'localhost' }),
-  nxPackage: () => withProperties('nxPackage', { Name: 'coreutils' }),
-};
+afterAll(() => {
+  if (tempRoot) rmSync(tempRoot, { recursive: true, force: true });
+});
 
-it.skipIf(!process.env.MC_MATRIX_OUT)('exports the full authoring matrix', () => {
-  const out = process.env.MC_MATRIX_OUT!;
-  const manifest: ManifestEntry[] = [];
-
-  const write = (name: string, kind: ManifestEntry['kind'], config: ConfigurationState) => {
-    const dir = join(out, 'projects', name);
-    mkdirSync(dir, { recursive: true });
-    const files = getOfficialProjectFiles({ ...config, configName: name });
-    for (const [file, content] of Object.entries(files)) writeFileSync(join(dir, file), content);
-    const dependencies = (JSON.parse(files['config.json']).dependencies as { name: string }[]).map(d => d.name);
-    const needs = config.resources.some(r => r.schemaName === 'nxService') ? ['systemd'] : [];
-    manifest.push({ name, kind, platform: config.platform, mode: config.mode, resources: config.resources.length, dependencies, needs });
-  };
-
-  for (const template of templates) {
-    write(template.config.configName, 'template', { ...structuredClone(template.config), project: createProjectSettings() });
-  }
-  for (const schema of allSchemas) {
-    const config = realistic[schema.resourceName]?.(schemaConfig(schema.resourceName)) ?? schemaConfig(schema.resourceName);
-    write(`R_${schema.resourceName}`, 'resource', config);
-  }
-
-  const baseline = templates.find(t => t.config.configName === 'WindowsSecurityBaseline')!.config;
-  write('V_WindowsNoArc', 'variant', { ...structuredClone(baseline), project: { ...createProjectSettings(), includeArc: false } });
-  write('V_WindowsAuditAndSet', 'variant', schemaConfig('Registry', 'AuditAndSet'));
-  write('V_WindowsAllModules', 'variant', {
-    configName: 'V_WindowsAllModules', platform: 'Windows', mode: 'Audit', version: '2.3.4', description: 'One resource per Windows module',
-    project: createProjectSettings(),
-    resources: ['Registry', 'AccountPolicy', 'AuditPolicySubcategory', 'Firewall', 'TimeZone'].map((n, i) => ({ ...schemaConfig(n).resources[0], id: `r${i}` })),
+describe('Node authoring matrix export', () => {
+  it('preserves the native runner manifest and project directory contract', () => {
+    const manifest = JSON.parse(readFileSync(join(output, 'manifest.json'), 'utf8')) as Array<{
+      name: string;
+      kind: string;
+      platform: string;
+      mode: string;
+      resources: number;
+      dependencies: string[];
+      needs: string[];
+    }>;
+    const projectNames = readdirSync(join(output, 'projects')).sort();
+    expect(manifest.map(entry => entry.name).sort()).toEqual(projectNames);
+    expect(manifest.length).toBeGreaterThan(30);
+    expect(manifest.every(entry =>
+      ['template', 'resource', 'variant'].includes(entry.kind) &&
+      ['Windows', 'Linux'].includes(entry.platform) &&
+      ['Audit', 'AuditAndSet'].includes(entry.mode) &&
+      Number.isInteger(entry.resources) && Array.isArray(entry.dependencies) && Array.isArray(entry.needs),
+    )).toBe(true);
+    expect(manifest.some(entry => entry.needs.includes('systemd'))).toBe(true);
+    expect(manifest.some(entry => entry.kind === 'variant' && entry.mode === 'AuditAndSet')).toBe(true);
   });
-  write('V_LinuxAuditAndSet', 'variant', withProperties('nxFile', {
-    DestinationPath: '/var/tmp/mc-matrix-marker', Contents: 'verified', Type: 'File', Ensure: 'Present', Mode: '0644', Owner: 'root', Group: 'root',
-  }, 'AuditAndSet'));
 
-  writeFileSync(join(out, 'manifest.json'), JSON.stringify(manifest, null, 2));
+  it('matches Vite file names and bytes for every exported configuration', () => {
+    const manifest = JSON.parse(readFileSync(join(output, 'manifest.json'), 'utf8')) as Array<{ name: string }>;
+    for (const { name } of manifest) {
+      const directory = join(output, 'projects', name);
+      const savedConfig = JSON.parse(readFileSync(join(directory, 'config.json'), 'utf8')) as Record<string, unknown>;
+      delete savedConfig.$schema;
+      delete savedConfig.generatorVersion;
+      delete savedConfig.dependencies;
+      const expected = getOfficialProjectFiles(savedConfig as unknown as ConfigurationState);
+      const actualNames = readdirSync(directory).sort();
+      expect(actualNames, `${name} file names`).toEqual(Object.keys(expected).sort());
+      for (const [file, content] of Object.entries(expected)) {
+        expect(readFileSync(join(directory, file)), `${name}/${file}`).toEqual(Buffer.from(content, 'utf8'));
+      }
+    }
+  });
 });
