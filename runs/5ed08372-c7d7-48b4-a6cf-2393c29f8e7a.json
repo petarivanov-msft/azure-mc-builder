@@ -14,9 +14,9 @@
     "deviceName": "18e27b63c72d",
     "epoch": 1,
     "claimedAt": "2026-12-18T15:53:26.011Z",
-    "lastHeartbeatAt": "2026-12-18T17:03:43.044Z"
+    "lastHeartbeatAt": "2026-12-18T17:03:47.043Z"
   },
-  "snapshotVersion": 83,
+  "snapshotVersion": 87,
   "updatedAt": "2026-12-18T17:03:41.747Z",
   "createdAt": "2026-12-18T15:53:26.011Z",
   "requester": {
@@ -140,6 +140,28 @@
       },
       "createdAt": "2026-12-18T16:52:37.532Z",
       "updatedAt": "2026-12-18T16:57:28.863Z"
+    },
+    {
+      "id": "288cf366-40d8-4778-9276-3dabf33bbc9d",
+      "pieceId": null,
+      "role": "planner",
+      "workMode": "factory_managed",
+      "model": "mai-code-2",
+      "modelSource": "configured",
+      "reasoningEffort": "xhigh",
+      "sessionId": "b4cefce8-5c01-45e3-8017-3a704d976e9b",
+      "sessionUrl": null,
+      "headSha": "7f5311f7b45388d53c23c0c1b73dd837c1f9a273",
+      "pendingTurnId": "planner_initial",
+      "providerState": "in_progress",
+      "observedAt": "2026-12-18T17:03:46.106Z",
+      "readMarker": null,
+      "turnEndedAt": null,
+      "active": true,
+      "usageSource": null,
+      "usage": null,
+      "createdAt": "2026-12-18T17:03:44.511Z",
+      "updatedAt": "2026-12-18T17:03:46.106Z"
     }
   ],
   "reviewRounds": [],
