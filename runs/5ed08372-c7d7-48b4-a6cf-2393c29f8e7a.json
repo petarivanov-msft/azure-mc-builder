@@ -14,10 +14,10 @@
     "deviceName": "18e27b63c72d",
     "epoch": 1,
     "claimedAt": "2026-12-18T15:53:26.011Z",
-    "lastHeartbeatAt": "2026-12-18T16:37:28.834Z"
+    "lastHeartbeatAt": "2026-12-18T16:52:32.937Z"
   },
-  "snapshotVersion": 56,
-  "updatedAt": "2026-12-18T16:37:26.976Z",
+  "snapshotVersion": 58,
+  "updatedAt": "2026-12-18T16:52:31.526Z",
   "createdAt": "2026-12-18T15:53:26.011Z",
   "requester": {
     "login": "petarivanov-msft",
@@ -55,11 +55,11 @@
     }
   },
   "status": {
-    "state": "needs_attention",
-    "resumeState": "planning",
-    "attentionCode": "PLANNING_FAILED",
-    "attentionNote": "The workspace policy blocked the required validate-plan.mjs command before execution. Will you allow the bundled validator invocation, or grant a policy override so I can validate and submit the written plan?\nChoices:\n1. Allow the validator invocation and retry\n2. Grant a policy override and retry\n3. Continue without bundled validation (not recommended)",
-    "pendingFeedback": null,
+    "state": "planning",
+    "resumeState": null,
+    "attentionCode": null,
+    "attentionNote": null,
+    "pendingFeedback": "Allow the validator invocation and retry",
     "planCorrectionUsed": false,
     "pull": null
   },
@@ -403,6 +403,18 @@
       "kind": "state",
       "label": "Needs attention",
       "occurredAt": "2026-12-18T16:37:26.976Z"
+    },
+    {
+      "pieceId": null,
+      "kind": "state",
+      "label": "Planning",
+      "occurredAt": "2026-12-18T16:52:31.526Z"
+    },
+    {
+      "pieceId": null,
+      "kind": "note",
+      "label": "Planning retry requested with additional context",
+      "occurredAt": "2026-12-18T16:52:31.526Z"
     }
   ]
 }
