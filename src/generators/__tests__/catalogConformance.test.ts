@@ -38,4 +38,3 @@ describe('pinned module catalog conformance manifest', () => {
     });
   }
 });
-
