@@ -14,10 +14,10 @@
     "deviceName": "18e27b63c72d",
     "epoch": 1,
     "claimedAt": "2026-12-18T13:55:22.360Z",
-    "lastHeartbeatAt": "2026-12-18T14:00:38.493Z"
+    "lastHeartbeatAt": "2026-12-18T14:01:06.503Z"
   },
-  "snapshotVersion": 22,
-  "updatedAt": "2026-12-18T13:55:59.883Z",
+  "snapshotVersion": 28,
+  "updatedAt": "2026-12-18T14:01:05.674Z",
   "createdAt": "2026-12-18T13:55:22.360Z",
   "requester": {
     "login": "petarivanov-msft",
@@ -55,7 +55,7 @@
     }
   },
   "status": {
-    "state": "planning",
+    "state": "awaiting_approval",
     "resumeState": null,
     "attentionCode": null,
     "attentionNote": null,
@@ -64,11 +64,177 @@
     "pull": {
       "number": 81,
       "url": "https://github.com/petarivanov-msft/azure-mc-builder/pull/81",
-      "headSha": "2df3ca15e808502681e113373c97fae40d7b192a",
+      "headSha": "7a43ca8f4fbf4babce6e6746521c6460436db387",
       "draft": true
     }
   },
-  "revisions": [],
+  "revisions": [
+    {
+      "revision": 1,
+      "plan": {
+        "schemaVersion": 2,
+        "issueNumber": 76,
+        "summary": "Decouple official project generation from Vite by injecting runtime assets into a pure TypeScript core, add Node/CLI and JSON Schema adapters, and move CI matrix export to the CLI while preserving browser output.",
+        "goal": "Provide a headless mc-builder validate/export/list-templates workflow that reuses the browser generator and produces byte-equivalent project files, schema metadata, and generator version information.",
+        "nonGoals": [
+          "Do not implement PowerShell compilation, packaging, validation, Azure publication, assignment, or remediation in Node.",
+          "Do not add a second PowerShell or handwritten policy/artifact generation pipeline.",
+          "Do not broadly refactor the separate validation concerns tracked by issue 66 beyond sharing existing checks with the CLI.",
+          "Do not redesign editor UX, template content, persisted state, or the existing shared PowerShell runtime."
+        ],
+        "constraints": [
+          "Preserve the current Vite browser download and public generator exports.",
+          "Keep official project generation deterministic and pure when runtime assets and version metadata are supplied.",
+          "Copy the shared scripts and toolchain lock unchanged; preserve the matrix artifact and manifest contracts.",
+          "Use strict TypeScript without production any values and retain npm lint, test, and build checks.",
+          "Compare extracted ZIP names and contents byte-for-byte; do not require equal ZIP container metadata."
+        ],
+        "risks": [
+          {
+            "risk": "Adapter extraction changes generated files or browser behavior.",
+            "mitigation": "Keep assembler strings and naming stable, preserve public exports, and compare every generated file for representative and matrix configurations."
+          },
+          {
+            "risk": "Node and Vite load different scripts or versions.",
+            "mitigation": "Use one explicit runtime-assets contract and verify adapter output against the same repository files and package version."
+          },
+          {
+            "risk": "The JSON Schema drifts from TypeScript parsing and official validation.",
+            "mitigation": "Test schema acceptance and rejection across templates, all resources, generated output, migration cases, and existing validators."
+          },
+          {
+            "risk": "CLI writes leave stale or partial output.",
+            "mitigation": "Validate and generate all content before writing, define overwrite/staging behavior, and test failures do not partially replace output."
+          },
+          {
+            "risk": "CI stops exercising the production browser or native matrix paths.",
+            "mitigation": "Retain site/live smoke jobs and every native matrix consumer, changing only the matrix export producer to the CLI."
+          }
+        ],
+        "pieces": [
+          {
+            "id": "core-vite-adapter",
+            "title": "Extract the pure project core and Vite adapter",
+            "scope": "Introduce an injected runtime-assets and generator-version contract, move environment-independent official file assembly into a pure core, retain Vite raw imports in a thin adapter, preserve public exports and browser ZIP behavior, and add compatibility tests.",
+            "targetPaths": [
+              "src/generators",
+              "src/components",
+              "src/generators/__tests__"
+            ],
+            "acceptanceChecks": [
+              "The pure core has no Vite, filesystem, DOM, or ?raw dependency.",
+              "Runtime script bodies and lock data are explicit inputs.",
+              "Existing browser imports and generated file names/content remain compatible.",
+              "Core tests cover caller immutability and lock/version mismatches."
+            ],
+            "verification": [
+              "npx vitest run src/generators/__tests__/officialProject.test.ts src/generators/__tests__/integration.test.ts",
+              "npm run lint",
+              "npm run build"
+            ],
+            "dependsOn": [],
+            "visualEvidenceRequired": false
+          },
+          {
+            "id": "schema-version",
+            "title": "Publish configuration schema and generator metadata",
+            "scope": "Add and publish a JSON Schema for editable and generated config.json files, reference it from exports, inject and record generatorVersion, and test schema agreement with templates, resource schemas, migration, and official validation.",
+            "targetPaths": [
+              "public",
+              "src/types",
+              "src/utils",
+              "src/generators",
+              "src/templates",
+              "src/generators/__tests__"
+            ],
+            "acceptanceChecks": [
+              "The deployed site publishes a config.json JSON Schema.",
+              "Generated config.json records generatorVersion and references the schema.",
+              "Schema fixtures reject malformed top-level, project, resource, dependency, and property values.",
+              "Existing import migration and identity round trips still pass."
+            ],
+            "verification": [
+              "npx vitest run src/generators/__tests__/officialProject.test.ts src/store/__tests__/configStore.test.ts",
+              "npm run lint",
+              "npm run build"
+            ],
+            "dependsOn": [
+              "core-vite-adapter"
+            ],
+            "visualEvidenceRequired": false
+          },
+          {
+            "id": "node-cli",
+            "title": "Add the Node adapter and mc-builder CLI",
+            "scope": "Read scripts and lock data in a Node-only adapter, build an ESM bin entry point, expose validate, directory/ZIP export, and list-templates commands through the shared core, and document package/exit behavior with focused CLI tests.",
+            "targetPaths": [
+              "bin",
+              "src/node",
+              "src/generators",
+              "src/templates",
+              "src/generators/__tests__",
+              "package.json",
+              "package-lock.json",
+              "tsconfig.node.json",
+              "README.md"
+            ],
+            "acceptanceChecks": [
+              "validate succeeds for a ready config and fails nonzero for structural or official errors.",
+              "npx mc-builder export writes a complete directory from config.json.",
+              "CLI ZIP extraction matches directory export and Vite output by names and bytes.",
+              "list-templates deterministically lists the current catalog.",
+              "The CLI runs through Node without Vitest or browser state."
+            ],
+            "verification": [
+              "npx vitest run src/generators/__tests__/cli.test.ts src/generators/__tests__/officialProject.test.ts",
+              "npx mc-builder list-templates",
+              "npm run lint",
+              "npm run build"
+            ],
+            "dependsOn": [
+              "core-vite-adapter",
+              "schema-version"
+            ],
+            "visualEvidenceRequired": false
+          },
+          {
+            "id": "cli-matrix-ci",
+            "title": "Move matrix export to the CLI and preserve end-to-end guards",
+            "scope": "Replace the gated Vitest exporter with a Node matrix orchestrator that exports each template/resource/variant through the CLI, preserve projects/<name> and manifest.json, update CI/contributor commands, and add full adapter byte-parity coverage.",
+            "targetPaths": [
+              "scripts",
+              "src/generators/__tests__",
+              ".github/workflows/ci.yml",
+              "CONTRIBUTING.md",
+              "docs"
+            ],
+            "acceptanceChecks": [
+              "CI no longer runs exportMatrix.test.ts to produce matrix artifacts.",
+              "Matrix project directories and manifest retain the native-runner contract.",
+              "CLI and Vite file maps match byte-for-byte for every matrix configuration.",
+              "Site-download and live-site smoke tests remain in place."
+            ],
+            "verification": [
+              "npm run export-matrix -- --output <temporary-directory>",
+              "npx vitest run src/generators/__tests__/integration.test.ts",
+              "Inspect generated projects and manifest against e2e/matrix/run-matrix.ps1 expectations.",
+              "npm run lint && npm test && npm run build"
+            ],
+            "dependsOn": [
+              "node-cli"
+            ],
+            "visualEvidenceRequired": false
+          }
+        ]
+      },
+      "headSha": "7a43ca8f4fbf4babce6e6746521c6460436db387",
+      "outsideFiles": 0,
+      "decision": null,
+      "feedback": null,
+      "decidedAt": null,
+      "createdAt": "2026-12-18T14:01:05.672Z"
+    }
+  ],
   "pieces": [],
   "sessions": [
     {
@@ -81,19 +247,19 @@
       "sessionId": "116f0faa-3a4e-4818-a5a4-892a92462d9a",
       "sessionUrl": null,
       "headSha": null,
-      "pendingTurnId": "assign:plan:1",
-      "providerState": "in_progress",
-      "observedAt": "2026-12-18T14:00:34.651Z",
+      "pendingTurnId": null,
+      "providerState": "completed",
+      "observedAt": "2026-12-18T14:01:05.037Z",
       "readMarker": 1797602184839,
-      "turnEndedAt": null,
-      "active": true,
+      "turnEndedAt": "2026-12-18T14:01:05.036Z",
+      "active": false,
       "usageSource": "tasks_api",
       "usage": {
-        "aiCredits": 14.192941,
+        "aiCredits": 15.872051,
         "premiumRequests": null
       },
       "createdAt": "2026-12-18T13:55:26.966Z",
-      "updatedAt": "2026-12-18T14:00:34.651Z"
+      "updatedAt": "2026-12-18T14:01:05.674Z"
     }
   ],
   "reviewRounds": [],
@@ -104,16 +270,16 @@
       "source": "tasks_api",
       "sourceId": "116f0faa-3a4e-4818-a5a4-892a92462d9a",
       "usage": {
-        "aiCredits": 14.192941,
+        "aiCredits": 15.872051,
         "premiumRequests": null
       },
       "sourceCoverage": {
-        "aiCredits": 14.192941,
+        "aiCredits": 15.872051,
         "premiumRequests": null
       },
-      "observationMarker": 1797602432701,
+      "observationMarker": 1797602463079,
       "createdAt": "2026-12-18T13:57:01.028Z",
-      "updatedAt": "2026-12-18T14:00:34.652Z"
+      "updatedAt": "2026-12-18T14:01:05.038Z"
     }
   ],
   "conflictStage": null,
@@ -138,6 +304,12 @@
       "kind": "effect",
       "label": "Assigned Copilot",
       "occurredAt": "2026-12-18T13:55:28.413Z"
+    },
+    {
+      "pieceId": null,
+      "kind": "state",
+      "label": "Awaiting approval",
+      "occurredAt": "2026-12-18T14:01:05.674Z"
     }
   ]
 }
