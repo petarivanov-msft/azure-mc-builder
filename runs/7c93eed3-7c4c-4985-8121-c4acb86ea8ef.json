@@ -14,10 +14,10 @@
     "deviceName": "18e27b63c72d",
     "epoch": 1,
     "claimedAt": "2026-12-18T13:55:28.480Z",
-    "lastHeartbeatAt": "2026-12-18T14:11:08.663Z"
+    "lastHeartbeatAt": "2026-12-18T14:11:12.662Z"
   },
-  "snapshotVersion": 71,
-  "updatedAt": "2026-12-18T14:06:01.935Z",
+  "snapshotVersion": 76,
+  "updatedAt": "2026-12-18T14:11:11.098Z",
   "createdAt": "2026-12-18T13:55:28.480Z",
   "requester": {
     "login": "petarivanov-msft",
@@ -64,7 +64,7 @@
     "pull": {
       "number": 82,
       "url": "https://github.com/petarivanov-msft/azure-mc-builder/pull/82",
-      "headSha": "d649d63eefeba755db63a74bc314c383830663f0",
+      "headSha": "3913f38b1970ed5416a41d7881c0b818a8fb6be1",
       "draft": true
     }
   },
@@ -490,19 +490,19 @@
       "sessionId": "207d9138-d427-40a4-9a41-5bc325d3ffa4",
       "sessionUrl": null,
       "headSha": "d649d63eefeba755db63a74bc314c383830663f0",
-      "pendingTurnId": "mention:review:repository-cleanup:1",
-      "providerState": "in_progress",
-      "observedAt": "2026-12-18T14:10:37.461Z",
+      "pendingTurnId": null,
+      "providerState": "completed",
+      "observedAt": "2026-12-18T14:11:10.430Z",
       "readMarker": 1797602835339,
-      "turnEndedAt": null,
-      "active": true,
+      "turnEndedAt": "2026-12-18T14:11:10.430Z",
+      "active": false,
       "usageSource": "tasks_api",
       "usage": {
         "aiCredits": 40.931071,
         "premiumRequests": null
       },
       "createdAt": "2026-12-18T14:06:32.674Z",
-      "updatedAt": "2026-12-18T14:10:37.461Z"
+      "updatedAt": "2026-12-18T14:11:11.097Z"
     }
   ],
   "reviewRounds": [
@@ -511,9 +511,42 @@
       "attempt": 1,
       "headSha": "d649d63eefeba755db63a74bc314c383830663f0",
       "reviewerSession": "16d4b9d7-5830-45f0-baae-232207b82ca4",
-      "state": "reviewing",
+      "state": "posted",
       "counted": false,
-      "verdict": null,
+      "verdict": {
+        "schemaVersion": 2,
+        "pieceId": "repository-cleanup",
+        "round": 1,
+        "headSha": "d649d63eefeba755db63a74bc314c383830663f0",
+        "verdict": "changes_requested",
+        "criteriaChecks": [
+          {
+            "index": 1,
+            "status": "fail",
+            "evidence": "At the reviewed head, git grep finds App.css, hero.png, react.svg, vite.svg, and icons.svg in the tracked plan documentation at docs/plans/issue-75/plan.md:41 and :126-132; no application, HTML, or test references remain."
+          },
+          {
+            "index": 2,
+            "status": "pass",
+            "evidence": "The resulting .gitignore and eslint.config.js remove the personal-agent and one-off script entries while retaining logs, dependencies, build output, editor settings, local environment files, and ZIP output."
+          },
+          {
+            "index": 3,
+            "status": "pass",
+            "evidence": "At d649d63, npm run lint completed successfully and npm run build completed successfully with Vite after TypeScript compilation."
+          }
+        ],
+        "findings": [
+          {
+            "severity": "medium",
+            "criterionIndex": 1,
+            "path": "docs/plans/issue-75/plan.md",
+            "line": 126,
+            "summary": "Tracked documentation still names every removed scaffold asset, so the criterion's repository-wide reference check fails.",
+            "suggestion": "Resolve the protected-plan contradiction explicitly: either remove/generalize the obsolete asset names in an approved plan revision or narrow criterion 1 and its verification command to active application, HTML, test, and non-plan documentation."
+          }
+        ]
+      },
       "commentId": null,
       "followUpRef": null,
       "apiReviewStatus": null,
@@ -524,7 +557,7 @@
       "apiReviewReason": null,
       "apiReviewFindingCount": null,
       "createdAt": "2026-12-18T14:06:33.494Z",
-      "updatedAt": "2026-12-18T14:06:33.494Z"
+      "updatedAt": "2026-12-18T14:11:11.098Z"
     }
   ],
   "costCheckpoints": [
@@ -575,9 +608,9 @@
         "aiCredits": 40.931071,
         "premiumRequests": null
       },
-      "observationMarker": 1797603035666,
+      "observationMarker": 1797603068016,
       "createdAt": "2026-12-18T14:07:03.079Z",
-      "updatedAt": "2026-12-18T14:10:37.462Z"
+      "updatedAt": "2026-12-18T14:11:10.431Z"
     }
   ],
   "conflictStage": null,
