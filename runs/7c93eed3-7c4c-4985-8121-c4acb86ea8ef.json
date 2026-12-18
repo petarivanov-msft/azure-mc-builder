@@ -14,9 +14,9 @@
     "deviceName": "18e27b63c72d",
     "epoch": 1,
     "claimedAt": "2026-12-18T13:55:28.480Z",
-    "lastHeartbeatAt": "2026-12-18T14:17:02.730Z"
+    "lastHeartbeatAt": "2026-12-18T14:18:32.740Z"
   },
-  "snapshotVersion": 99,
+  "snapshotVersion": 103,
   "updatedAt": "2026-12-18T14:16:57.917Z",
   "createdAt": "2026-12-18T13:55:28.480Z",
   "requester": {
@@ -534,21 +534,25 @@
       "pieceId": "repository-cleanup",
       "role": "implementer",
       "workMode": "github_managed",
-      "model": "auto",
+      "model": "mai-code-2",
+      "modelSource": "provider",
       "reasoningEffort": null,
-      "sessionId": null,
+      "sessionId": "207d9138-d427-40a4-9a41-5bc325d3ffa4",
       "sessionUrl": null,
       "headSha": "3913f38b1970ed5416a41d7881c0b818a8fb6be1",
       "pendingTurnId": "mention:implement:repository-cleanup:2",
-      "providerState": null,
-      "observedAt": null,
-      "readMarker": null,
+      "providerState": "in_progress",
+      "observedAt": "2026-12-18T14:18:02.412Z",
+      "readMarker": 1797603470158,
       "turnEndedAt": null,
       "active": true,
-      "usageSource": null,
-      "usage": null,
+      "usageSource": "tasks_api",
+      "usage": {
+        "aiCredits": 43.920491,
+        "premiumRequests": null
+      },
       "createdAt": "2026-12-18T14:17:01.301Z",
-      "updatedAt": "2026-12-18T14:17:01.301Z"
+      "updatedAt": "2026-12-18T14:18:02.412Z"
     }
   ],
   "reviewRounds": [
@@ -674,6 +678,23 @@
       "observationMarker": 1797603221260,
       "createdAt": "2026-12-18T14:12:10.997Z",
       "updatedAt": "2026-12-18T14:13:42.965Z"
+    },
+    {
+      "stage": "implementation",
+      "runSessionId": "250b1181-d5a6-4957-b6e6-828b034b9b11",
+      "source": "tasks_api",
+      "sourceId": "207d9138-d427-40a4-9a41-5bc325d3ffa4",
+      "usage": {
+        "aiCredits": 0,
+        "premiumRequests": null
+      },
+      "sourceCoverage": {
+        "aiCredits": 43.920491,
+        "premiumRequests": null
+      },
+      "observationMarker": 1797603480216,
+      "createdAt": "2026-12-18T14:17:32.404Z",
+      "updatedAt": "2026-12-18T14:18:02.412Z"
     }
   ],
   "conflictStage": null,
