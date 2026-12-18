@@ -14,9 +14,9 @@
     "deviceName": "18e27b63c72d",
     "epoch": 1,
     "claimedAt": "2026-12-18T13:54:06.970Z",
-    "lastHeartbeatAt": "2026-12-18T15:49:51.896Z"
+    "lastHeartbeatAt": "2026-12-18T15:51:53.910Z"
   },
-  "snapshotVersion": 322,
+  "snapshotVersion": 323,
   "updatedAt": "2026-12-18T15:49:50.611Z",
   "createdAt": "2026-12-18T13:54:06.970Z",
   "requester": {
@@ -359,14 +359,14 @@
       "roundsUsed": 2,
       "openFindings": null,
       "checks": "pending",
-      "checksPassed": 4,
-      "checksTotal": 5,
+      "checksPassed": 5,
+      "checksTotal": 10,
       "checksWaitStartedAt": "2026-12-18T15:49:50.611Z",
       "assignedAt": "2026-12-18T14:01:59.989Z",
       "attempts": 1,
       "retryGuidance": null,
       "closedPrs": [],
-      "updatedAt": "2026-12-18T15:49:50.611Z"
+      "updatedAt": "2026-12-18T15:51:25.241Z"
     },
     {
       "pieceId": "ui-safety",
