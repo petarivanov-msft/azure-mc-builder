@@ -25,7 +25,7 @@ export function getPolicyParameterValidationErrors(config: ConfigurationState): 
   for (const parameter of config.parameters ?? []) {
     const target = `${parameter.resourceType}:${parameter.resourceId}:${parameter.resourcePropertyName}`;
     const field = parameter.resourcePropertyName;
-    const resource = parameter.targetResourceId
+    const resource = parameter.targetResourceId !== undefined
       ? config.resources.find(candidate => candidate.id === parameter.targetResourceId)
       : config.resources.find(candidate =>
         candidate.schemaName === parameter.resourceType && candidate.instanceName === parameter.resourceId);

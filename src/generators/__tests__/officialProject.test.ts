@@ -56,6 +56,9 @@ describe('official authoring project', () => {
       ['targets unknown resource', config => {
         config.parameters = [registryParameter({ targetResourceId: 'deleted-id' })];
       }],
+      ['targets unknown resource', config => {
+        config.parameters = [registryParameter({ targetResourceId: '' })];
+      }],
       ['targets unknown property', config => {
         config.parameters = [registryParameter({ resourcePropertyName: 'Missing', allowedValues: undefined })];
       }],

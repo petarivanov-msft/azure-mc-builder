@@ -86,7 +86,8 @@ export function parseConfiguration(json: string): ConfigurationState {
         defaultValue, allowedValues } = parameter;
       if (typeof name !== 'string' || typeof displayName !== 'string' || typeof description !== 'string' ||
           typeof resourceType !== 'string' || typeof resourceId !== 'string' ||
-          (targetResourceId !== undefined && typeof targetResourceId !== 'string') ||
+          (targetResourceId !== undefined &&
+            (typeof targetResourceId !== 'string' || targetResourceId.trim() === '')) ||
           typeof resourcePropertyName !== 'string' || !Object.hasOwn(parameter, 'defaultValue')) {
         throw new Error(`parameters[${index}] has invalid fields`);
       }
@@ -129,7 +130,7 @@ export function parseConfiguration(json: string): ConfigurationState {
     return withResourceDefaults({ id, schemaName, instanceName, properties, dependsOn });
   });
   parameters = parameters.map(parameter => {
-    if (parameter.targetResourceId) return parameter;
+    if (parameter.targetResourceId !== undefined) return parameter;
     const resource = resources.find(candidate =>
       candidate.schemaName === parameter.resourceType && candidate.instanceName === parameter.resourceId);
     return resource ? { ...parameter, targetResourceId: resource.id } : parameter;

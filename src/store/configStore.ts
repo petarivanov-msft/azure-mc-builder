@@ -136,7 +136,7 @@ export const useConfigStore = create<AppState>((set, get) => {
     const retainedIds = new Set(resources.map(r => r.id));
     set(s => ({
       platform, resources, selectedResourceId: null,
-      parameters: (s.parameters ?? []).filter(parameter => parameter.targetResourceId
+      parameters: (s.parameters ?? []).filter(parameter => parameter.targetResourceId !== undefined
         ? retainedIds.has(parameter.targetResourceId)
         : resources.some(resource => resource.schemaName === parameter.resourceType &&
           resource.instanceName === parameter.resourceId)),
@@ -201,7 +201,7 @@ export const useConfigStore = create<AppState>((set, get) => {
         })),
       parameters: (s.parameters ?? []).filter(parameter => {
         const resource = s.resources.find(candidate => candidate.id === id);
-        return !resource || (parameter.targetResourceId
+        return !resource || (parameter.targetResourceId !== undefined
           ? parameter.targetResourceId !== resource.id
           : parameter.resourceType !== resource.schemaName || parameter.resourceId !== resource.instanceName);
       }),
@@ -220,7 +220,7 @@ export const useConfigStore = create<AppState>((set, get) => {
         ),
         parameters: (s.parameters ?? []).map(parameter =>
           resource && (parameter.targetResourceId === resource.id ||
-            (!parameter.targetResourceId && parameter.resourceType === resource.schemaName &&
+            (parameter.targetResourceId === undefined && parameter.resourceType === resource.schemaName &&
               parameter.resourceId === resource.instanceName)) &&
           parameter.resourcePropertyName === property
             ? { ...parameter, defaultValue: value }
@@ -240,7 +240,7 @@ export const useConfigStore = create<AppState>((set, get) => {
         ),
         parameters: (s.parameters ?? []).map(parameter =>
           resource && (parameter.targetResourceId === resource.id ||
-            (!parameter.targetResourceId && parameter.resourceType === resource.schemaName &&
+            (parameter.targetResourceId === undefined && parameter.resourceType === resource.schemaName &&
               parameter.resourceId === resource.instanceName))
             ? { ...parameter, resourceId: name }
             : parameter),
@@ -262,16 +262,16 @@ export const useConfigStore = create<AppState>((set, get) => {
   upsertParameter: (parameter: PolicyParameter) => {
     pushHistory(`parameter:${parameter.resourceType}:${parameter.resourceId}:${parameter.resourcePropertyName}`);
     set(s => {
-      const resource = parameter.targetResourceId
+      const resource = parameter.targetResourceId !== undefined
         ? s.resources.find(candidate => candidate.id === parameter.targetResourceId)
         : s.resources.find(candidate =>
           candidate.schemaName === parameter.resourceType && candidate.instanceName === parameter.resourceId);
       const targetResourceId = parameter.targetResourceId ?? resource?.id;
-      const normalized = targetResourceId && resource ? {
+      const normalized = targetResourceId !== undefined && resource ? {
         ...parameter, targetResourceId, resourceType: resource.schemaName, resourceId: resource.instanceName,
       } : parameter;
       const parameters = (s.parameters ?? []).filter(candidate =>
-        !((targetResourceId
+        !((targetResourceId !== undefined
           ? candidate.targetResourceId === targetResourceId
           : candidate.resourceType === normalized.resourceType && candidate.resourceId === normalized.resourceId) &&
           candidate.resourcePropertyName === normalized.resourcePropertyName));

@@ -232,6 +232,8 @@ describe('import, defaults and validation', () => {
       resourceId: 'Svc', resourcePropertyName: 'State', defaultValue: 'Running', allowedValues: ['Running', 1] },
     { name: 'State', displayName: 'State', description: 'State', resourceType: 'Service',
       resourceId: 'Svc', targetResourceId: 1, resourcePropertyName: 'State', defaultValue: 'Running' },
+    { name: 'State', displayName: 'State', description: 'State', resourceType: 'Service',
+      resourceId: 'Svc', targetResourceId: '', resourcePropertyName: 'State', defaultValue: 'Running' },
   ])('rejects malformed imported parameters without changing state', parameter => {
     const before = useConfigStore.getState().getSnapshot();
     expect(() => useConfigStore.getState().importJSON(JSON.stringify({
