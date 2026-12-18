@@ -14,10 +14,10 @@
     "deviceName": "18e27b63c72d",
     "epoch": 1,
     "claimedAt": "2026-12-18T15:53:26.011Z",
-    "lastHeartbeatAt": "2026-12-18T17:10:01.087Z"
+    "lastHeartbeatAt": "2026-12-18T17:21:04.249Z"
   },
-  "snapshotVersion": 119,
-  "updatedAt": "2026-12-18T17:09:51.586Z",
+  "snapshotVersion": 157,
+  "updatedAt": "2026-12-18T17:21:03.028Z",
   "createdAt": "2026-12-18T15:53:26.011Z",
   "requester": {
     "login": "petarivanov-msft",
@@ -55,10 +55,10 @@
     }
   },
   "status": {
-    "state": "working",
-    "resumeState": null,
-    "attentionCode": null,
-    "attentionNote": null,
+    "state": "needs_attention",
+    "resumeState": "working",
+    "attentionCode": "PIECES_BLOCKED",
+    "attentionNote": "The Factory workspace policy blocked the required bundled `stage-evidence.mjs` command while the real before/after captures are complete. Should I leave the captures as untracked working-tree evidence and finish the remaining checks, or can you enable execution of that bundled script?\nChoices:\n1. Continue without bundled staging script\n2. Enable and rerun bundled staging script",
     "pendingFeedback": null,
     "planCorrectionUsed": false,
     "pull": {
@@ -287,7 +287,7 @@
       ],
       "dependsOn": [],
       "state": "implementing",
-      "blocker": null,
+      "blocker": "implementer_failed",
       "issueNumber": null,
       "issueId": null,
       "issueUrl": null,
@@ -305,7 +305,7 @@
       "attempts": 1,
       "retryGuidance": null,
       "closedPrs": [],
-      "updatedAt": "2026-12-18T17:09:58.141Z"
+      "updatedAt": "2026-12-18T17:21:03.026Z"
     },
     {
       "pieceId": "fluent-feedback-downloads",
@@ -588,16 +588,19 @@
       "sessionId": "e850b9f1-f44c-42e8-9cf8-042ed95da875",
       "sessionUrl": null,
       "headSha": "55e2dd70508923d9ef656ef07ce610ecc0dabfdb",
-      "pendingTurnId": "implement_piece",
-      "providerState": "in_progress",
-      "observedAt": "2026-12-18T17:09:59.118Z",
+      "pendingTurnId": null,
+      "providerState": "failed",
+      "observedAt": "2026-12-18T17:21:00.883Z",
       "readMarker": null,
-      "turnEndedAt": null,
-      "active": true,
-      "usageSource": null,
-      "usage": null,
+      "turnEndedAt": "2026-12-18T17:21:00.883Z",
+      "active": false,
+      "usageSource": "sdk",
+      "usage": {
+        "aiCredits": 19.25846,
+        "premiumRequests": 1
+      },
       "createdAt": "2026-12-18T17:09:58.140Z",
-      "updatedAt": "2026-12-18T17:09:59.119Z"
+      "updatedAt": "2026-12-18T17:21:03.025Z"
     }
   ],
   "reviewRounds": [],
@@ -669,6 +672,23 @@
       "observationMarker": 1797613716505,
       "createdAt": "2026-12-18T17:08:36.507Z",
       "updatedAt": "2026-12-18T17:08:36.507Z"
+    },
+    {
+      "stage": "implementation",
+      "runSessionId": "ec1bf75f-c336-42f3-8cba-5faf8bffaa8e",
+      "source": "sdk",
+      "sourceId": "e850b9f1-f44c-42e8-9cf8-042ed95da875",
+      "usage": {
+        "aiCredits": 19.25846,
+        "premiumRequests": 1
+      },
+      "sourceCoverage": {
+        "aiCredits": 19.25846,
+        "premiumRequests": 1
+      },
+      "observationMarker": 1797614460883,
+      "createdAt": "2026-12-18T17:21:00.885Z",
+      "updatedAt": "2026-12-18T17:21:00.885Z"
     }
   ],
   "conflictStage": null,
@@ -700,96 +720,6 @@
     }
   ],
   "activity": [
-    {
-      "pieceId": null,
-      "kind": "turn_started",
-      "label": "Turn started",
-      "occurredAt": "2026-12-18T15:53:33.883Z"
-    },
-    {
-      "pieceId": null,
-      "kind": "tool",
-      "label": "Used a tool",
-      "occurredAt": "2026-12-18T15:53:38.364Z"
-    },
-    {
-      "pieceId": null,
-      "kind": "tool",
-      "label": "Searched",
-      "occurredAt": "2026-12-18T15:53:49.350Z"
-    },
-    {
-      "pieceId": null,
-      "kind": "tool",
-      "label": "Used a tool",
-      "occurredAt": "2026-12-18T15:53:49.355Z"
-    },
-    {
-      "pieceId": null,
-      "kind": "tool",
-      "label": "Searched",
-      "occurredAt": "2026-12-18T15:53:49.357Z"
-    },
-    {
-      "pieceId": null,
-      "kind": "tool",
-      "label": "Used a tool",
-      "occurredAt": "2026-12-18T15:54:00.032Z"
-    },
-    {
-      "pieceId": null,
-      "kind": "tool",
-      "label": "Searched",
-      "occurredAt": "2026-12-18T15:54:00.047Z"
-    },
-    {
-      "pieceId": null,
-      "kind": "tool",
-      "label": "Used a tool",
-      "occurredAt": "2026-12-18T15:54:16.413Z"
-    },
-    {
-      "pieceId": null,
-      "kind": "tool",
-      "label": "Searched",
-      "occurredAt": "2026-12-18T15:54:16.420Z"
-    },
-    {
-      "pieceId": null,
-      "kind": "tool",
-      "label": "Used a tool",
-      "occurredAt": "2026-12-18T15:54:57.971Z"
-    },
-    {
-      "pieceId": null,
-      "kind": "tool",
-      "label": "Searched",
-      "occurredAt": "2026-12-18T15:54:57.980Z"
-    },
-    {
-      "pieceId": null,
-      "kind": "tool",
-      "label": "Used a tool",
-      "occurredAt": "2026-12-18T15:55:14.425Z"
-    },
-    {
-      "pieceId": null,
-      "kind": "tool",
-      "label": "Ran a command",
-      "occurredAt": "2026-12-18T15:55:20.035Z"
-    },
-    {
-      "pieceId": null,
-      "kind": "tool",
-      "label": "Edited files",
-      "occurredAt": "2026-12-18T15:57:20.264Z"
-    },
-    {
-      "pieceId": null,
-      "kind": "tool",
-      "label": "Ran a command",
-      "occurredAt": "2026-12-18T15:57:26.116Z"
-    },
     {
       "pieceId": null,
       "kind": "tool",
@@ -1185,6 +1115,210 @@
       "kind": "state",
       "label": "Working",
       "occurredAt": "2026-12-18T17:09:51.586Z"
+    },
+    {
+      "pieceId": "schema-driven-editors",
+      "kind": "turn_started",
+      "label": "Turn started",
+      "occurredAt": "2026-12-18T17:10:01.119Z"
+    },
+    {
+      "pieceId": "schema-driven-editors",
+      "kind": "tool",
+      "label": "Used a tool",
+      "occurredAt": "2026-12-18T17:10:04.913Z"
+    },
+    {
+      "pieceId": "schema-driven-editors",
+      "kind": "tool",
+      "label": "Ran a command",
+      "occurredAt": "2026-12-18T17:10:13.430Z"
+    },
+    {
+      "pieceId": "schema-driven-editors",
+      "kind": "tool",
+      "label": "Used a tool",
+      "occurredAt": "2026-12-18T17:10:15.559Z"
+    },
+    {
+      "pieceId": "schema-driven-editors",
+      "kind": "tool",
+      "label": "Searched",
+      "occurredAt": "2026-12-18T17:10:27.298Z"
+    },
+    {
+      "pieceId": "schema-driven-editors",
+      "kind": "note",
+      "label": "Inspecting schema/editor behavior and preparing baseline browser capture.",
+      "occurredAt": "2026-12-18T17:10:27.300Z"
+    },
+    {
+      "pieceId": "schema-driven-editors",
+      "kind": "tool",
+      "label": "Ran a command",
+      "occurredAt": "2026-12-18T17:10:37.594Z"
+    },
+    {
+      "pieceId": "schema-driven-editors",
+      "kind": "tool",
+      "label": "Used a tool",
+      "occurredAt": "2026-12-18T17:10:37.595Z"
+    },
+    {
+      "pieceId": "schema-driven-editors",
+      "kind": "tool",
+      "label": "Searched",
+      "occurredAt": "2026-12-18T17:10:37.598Z"
+    },
+    {
+      "pieceId": "schema-driven-editors",
+      "kind": "tool",
+      "label": "Used a tool",
+      "occurredAt": "2026-12-18T17:10:58.741Z"
+    },
+    {
+      "pieceId": "schema-driven-editors",
+      "kind": "tool",
+      "label": "Searched",
+      "occurredAt": "2026-12-18T17:10:58.742Z"
+    },
+    {
+      "pieceId": "schema-driven-editors",
+      "kind": "tool",
+      "label": "Used a tool",
+      "occurredAt": "2026-12-18T17:10:58.744Z"
+    },
+    {
+      "pieceId": "schema-driven-editors",
+      "kind": "tool",
+      "label": "Searched",
+      "occurredAt": "2026-12-18T17:10:58.747Z"
+    },
+    {
+      "pieceId": "schema-driven-editors",
+      "kind": "tool",
+      "label": "Used a tool",
+      "occurredAt": "2026-12-18T17:11:05.549Z"
+    },
+    {
+      "pieceId": "schema-driven-editors",
+      "kind": "tool",
+      "label": "Ran a command",
+      "occurredAt": "2026-12-18T17:11:10.737Z"
+    },
+    {
+      "pieceId": "schema-driven-editors",
+      "kind": "tool",
+      "label": "Searched",
+      "occurredAt": "2026-12-18T17:14:30.826Z"
+    },
+    {
+      "pieceId": "schema-driven-editors",
+      "kind": "tool",
+      "label": "Ran a command",
+      "occurredAt": "2026-12-18T17:14:52.509Z"
+    },
+    {
+      "pieceId": "schema-driven-editors",
+      "kind": "tool",
+      "label": "Searched",
+      "occurredAt": "2026-12-18T17:17:05.979Z"
+    },
+    {
+      "pieceId": "schema-driven-editors",
+      "kind": "tool",
+      "label": "Used a tool",
+      "occurredAt": "2026-12-18T17:17:12.237Z"
+    },
+    {
+      "pieceId": "schema-driven-editors",
+      "kind": "tool",
+      "label": "Ran a command",
+      "occurredAt": "2026-12-18T17:17:22.422Z"
+    },
+    {
+      "pieceId": "schema-driven-editors",
+      "kind": "tool",
+      "label": "Searched",
+      "occurredAt": "2026-12-18T17:17:46.572Z"
+    },
+    {
+      "pieceId": "schema-driven-editors",
+      "kind": "tool",
+      "label": "Ran a command",
+      "occurredAt": "2026-12-18T17:18:02.868Z"
+    },
+    {
+      "pieceId": "schema-driven-editors",
+      "kind": "tool",
+      "label": "Used a tool",
+      "occurredAt": "2026-12-18T17:18:33.173Z"
+    },
+    {
+      "pieceId": "schema-driven-editors",
+      "kind": "note",
+      "label": "Captured baseline browser evidence for all four schema-driven editor cases.",
+      "occurredAt": "2026-12-18T17:18:33.178Z"
+    },
+    {
+      "pieceId": "schema-driven-editors",
+      "kind": "tool",
+      "label": "Edited files",
+      "occurredAt": "2026-12-18T17:19:07.201Z"
+    },
+    {
+      "pieceId": "schema-driven-editors",
+      "kind": "tool",
+      "label": "Ran a command",
+      "occurredAt": "2026-12-18T17:19:11.357Z"
+    },
+    {
+      "pieceId": "schema-driven-editors",
+      "kind": "tool",
+      "label": "Used a tool",
+      "occurredAt": "2026-12-18T17:19:51.361Z"
+    },
+    {
+      "pieceId": "schema-driven-editors",
+      "kind": "tool",
+      "label": "Ran a command",
+      "occurredAt": "2026-12-18T17:19:51.363Z"
+    },
+    {
+      "pieceId": "schema-driven-editors",
+      "kind": "tool",
+      "label": "Used a tool",
+      "occurredAt": "2026-12-18T17:20:19.554Z"
+    },
+    {
+      "pieceId": "schema-driven-editors",
+      "kind": "tool",
+      "label": "Ran a command",
+      "occurredAt": "2026-12-18T17:20:33.898Z"
+    },
+    {
+      "pieceId": "schema-driven-editors",
+      "kind": "tool",
+      "label": "Used a tool",
+      "occurredAt": "2026-12-18T17:21:00.825Z"
+    },
+    {
+      "pieceId": "schema-driven-editors",
+      "kind": "note",
+      "label": "Waiting for requester input",
+      "occurredAt": "2026-12-18T17:21:00.827Z"
+    },
+    {
+      "pieceId": "schema-driven-editors",
+      "kind": "note",
+      "label": "The Factory workspace policy blocked the required bundled `stage-evidence.mjs` command while the real before/after captures are complete. Should I leave the captures as untracked working-tree evidence",
+      "occurredAt": "2026-12-18T17:21:03.026Z"
+    },
+    {
+      "pieceId": null,
+      "kind": "state",
+      "label": "Needs attention",
+      "occurredAt": "2026-12-18T17:21:03.028Z"
     }
   ]
 }
