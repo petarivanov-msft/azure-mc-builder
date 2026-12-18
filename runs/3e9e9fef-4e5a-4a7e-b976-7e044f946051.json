@@ -14,10 +14,10 @@
     "deviceName": "18e27b63c72d",
     "epoch": 1,
     "claimedAt": "2026-12-18T13:54:18.719Z",
-    "lastHeartbeatAt": "2026-12-18T13:54:24.199Z"
+    "lastHeartbeatAt": "2026-12-18T13:54:54.204Z"
   },
-  "snapshotVersion": 3,
-  "updatedAt": "2026-12-18T13:54:18.719Z",
+  "snapshotVersion": 6,
+  "updatedAt": "2026-12-18T13:54:52.109Z",
   "createdAt": "2026-12-18T13:54:18.719Z",
   "requester": {
     "login": "petarivanov-msft",
@@ -61,7 +61,12 @@
     "attentionNote": null,
     "pendingFeedback": null,
     "planCorrectionUsed": false,
-    "pull": null
+    "pull": {
+      "number": 80,
+      "url": "https://github.com/petarivanov-msft/azure-mc-builder/pull/80",
+      "headSha": "34a54125b892eb8840f928835fbf39064312c5c0",
+      "draft": true
+    }
   },
   "revisions": [],
   "pieces": [],
@@ -73,19 +78,19 @@
       "workMode": "github_managed",
       "model": "mai-code-2",
       "reasoningEffort": null,
-      "sessionId": null,
+      "sessionId": "71853759-f179-4923-ad27-9c685b2321f3",
       "sessionUrl": null,
       "headSha": null,
       "pendingTurnId": "assign:plan:1",
-      "providerState": null,
-      "observedAt": null,
-      "readMarker": null,
+      "providerState": "queued",
+      "observedAt": "2026-12-18T13:54:53.778Z",
+      "readMarker": 1797602068015,
       "turnEndedAt": null,
       "active": true,
       "usageSource": null,
       "usage": null,
       "createdAt": "2026-12-18T13:54:19.767Z",
-      "updatedAt": "2026-12-18T13:54:19.767Z"
+      "updatedAt": "2026-12-18T13:54:53.778Z"
     }
   ],
   "reviewRounds": [],
