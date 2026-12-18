@@ -14,10 +14,10 @@
     "deviceName": "18e27b63c72d",
     "epoch": 1,
     "claimedAt": "2026-12-18T13:54:06.970Z",
-    "lastHeartbeatAt": "2026-12-18T17:26:06.297Z"
+    "lastHeartbeatAt": "2026-12-18T17:26:40.356Z"
   },
-  "snapshotVersion": 560,
-  "updatedAt": "2026-12-18T17:19:46.584Z",
+  "snapshotVersion": 565,
+  "updatedAt": "2026-12-18T17:26:39.112Z",
   "createdAt": "2026-12-18T13:54:06.970Z",
   "requester": {
     "login": "petarivanov-msft",
@@ -64,7 +64,7 @@
     "pull": {
       "number": 79,
       "url": "https://github.com/petarivanov-msft/azure-mc-builder/pull/79",
-      "headSha": "af6a79f76752a53b402c1a4efa296ac3ca5027b3",
+      "headSha": "ed8b34bee11acac50a2cf084ab5c507cddebc707",
       "draft": true
     }
   },
@@ -418,7 +418,7 @@
       "dependsOn": [
         "catalog-validation"
       ],
-      "state": "revising",
+      "state": "in_review",
       "blocker": null,
       "issueNumber": null,
       "issueId": null,
@@ -437,7 +437,7 @@
       "attempts": 2,
       "retryGuidance": null,
       "closedPrs": [],
-      "updatedAt": "2026-12-18T17:20:18.775Z"
+      "updatedAt": "2026-12-18T17:26:39.113Z"
     },
     {
       "pieceId": "template-safety",
@@ -887,19 +887,19 @@
       "sessionId": "d3d52318-3732-46be-ae9c-9a8208103c2e",
       "sessionUrl": null,
       "headSha": "af6a79f76752a53b402c1a4efa296ac3ca5027b3",
-      "pendingTurnId": "mention:fix:runtime-publishing:2",
-      "providerState": "in_progress",
-      "observedAt": "2026-12-18T17:26:04.534Z",
+      "pendingTurnId": null,
+      "providerState": "completed",
+      "observedAt": "2026-12-18T17:26:38.602Z",
       "readMarker": 1797614466099,
-      "turnEndedAt": null,
-      "active": true,
+      "turnEndedAt": "2026-12-18T17:26:38.602Z",
+      "active": false,
       "usageSource": "tasks_api",
       "usage": {
-        "aiCredits": 125.984171,
+        "aiCredits": 127.3662195,
         "premiumRequests": null
       },
       "createdAt": "2026-12-18T17:20:18.013Z",
-      "updatedAt": "2026-12-18T17:26:04.534Z"
+      "updatedAt": "2026-12-18T17:26:39.112Z"
     }
   ],
   "reviewRounds": [
@@ -1479,16 +1479,16 @@
       "source": "tasks_api",
       "sourceId": "d3d52318-3732-46be-ae9c-9a8208103c2e",
       "usage": {
-        "aiCredits": 18.490577000000002,
+        "aiCredits": 19.872625499999998,
         "premiumRequests": null
       },
       "sourceCoverage": {
-        "aiCredits": 125.984171,
+        "aiCredits": 127.3662195,
         "premiumRequests": null
       },
-      "observationMarker": 1797614761686,
+      "observationMarker": 1797614793671,
       "createdAt": "2026-12-18T17:20:46.620Z",
-      "updatedAt": "2026-12-18T17:26:04.535Z"
+      "updatedAt": "2026-12-18T17:26:38.603Z"
     }
   ],
   "conflictStage": null,
