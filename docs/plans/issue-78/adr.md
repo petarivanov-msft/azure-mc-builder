@@ -68,4 +68,3 @@ This could avoid Vite coupling quickly, but it would violate the established arc
 - Enforcing content hashes, signatures, pins, accessibility, documentation, and PowerShell analysis may expose pre-existing debt that blocks a piece until corrected.
 - Owner intervention is still required for repository settings, Azure federation, sandbox permissions, and any enabling of merge requirements.
 - Pinned `PSDscResources` remains a documented risk until its module strategy is separately qualified; this ADR does not claim that archiving the module makes it safe.
-
