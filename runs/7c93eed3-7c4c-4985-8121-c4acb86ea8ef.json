@@ -1,0 +1,110 @@
+{
+  "schemaVersion": 1,
+  "kind": "software-factory-run",
+  "runId": "7c93eed3-7c4c-4985-8121-c4acb86ea8ef",
+  "provider": "github",
+  "repository": {
+    "repositoryId": "1189778435",
+    "owner": "petarivanov-msft",
+    "name": "azure-mc-builder",
+    "defaultBranch": "main"
+  },
+  "ownership": {
+    "deviceId": "1c555d24-7d97-45de-8e07-384608bed970",
+    "deviceName": "18e27b63c72d",
+    "epoch": 1,
+    "claimedAt": "2026-12-18T13:55:28.480Z",
+    "lastHeartbeatAt": "2026-12-18T13:55:30.212Z"
+  },
+  "snapshotVersion": 2,
+  "updatedAt": "2026-12-18T13:55:28.480Z",
+  "createdAt": "2026-12-18T13:55:28.480Z",
+  "requester": {
+    "login": "petarivanov-msft",
+    "githubId": "35989401"
+  },
+  "workItem": {
+    "key": "75",
+    "parentIssueNumber": 75,
+    "title": "[Repo] Hygiene: scaffold leftovers, stale ignore patterns, no versioning or generator version in exported projects",
+    "issueUrl": "https://github.com/petarivanov-msft/azure-mc-builder/issues/75"
+  },
+  "config": {
+    "workMode": "github_managed",
+    "customInstructions": null,
+    "planner": {
+      "model": "mai-code-2",
+      "reasoningEffort": null
+    },
+    "implementer": {
+      "model": "auto",
+      "reasoningEffort": null
+    },
+    "reviewer": {
+      "model": "auto",
+      "reasoningEffort": null,
+      "sameFamily": false
+    },
+    "merger": {
+      "model": "mai-code-2",
+      "reasoningEffort": null
+    },
+    "conflictLimits": {
+      "maxAttempts": 3,
+      "timeoutMs": 1800000
+    }
+  },
+  "status": {
+    "state": "planning",
+    "resumeState": null,
+    "attentionCode": null,
+    "attentionNote": null,
+    "pendingFeedback": null,
+    "planCorrectionUsed": false,
+    "pull": null
+  },
+  "revisions": [],
+  "pieces": [],
+  "sessions": [
+    {
+      "id": "5336fb09-d877-41c9-976f-99f3b9fd0b77",
+      "pieceId": null,
+      "role": "planner",
+      "workMode": "github_managed",
+      "model": "mai-code-2",
+      "reasoningEffort": null,
+      "sessionId": null,
+      "sessionUrl": null,
+      "headSha": null,
+      "pendingTurnId": "assign:plan:1",
+      "providerState": null,
+      "observedAt": null,
+      "readMarker": null,
+      "turnEndedAt": null,
+      "active": true,
+      "usageSource": null,
+      "usage": null,
+      "createdAt": "2026-12-18T13:55:29.379Z",
+      "updatedAt": "2026-12-18T13:55:29.379Z"
+    }
+  ],
+  "reviewRounds": [],
+  "costCheckpoints": [],
+  "conflictStage": null,
+  "conflictAttempts": [],
+  "effects": [
+    {
+      "id": "90ede16b-b2e0-4286-b061-4c93eeb19fad",
+      "pieceId": null,
+      "kind": "assign_copilot",
+      "subject": "assign:plan:1",
+      "state": "in_flight",
+      "providerRef": null,
+      "problemCode": null,
+      "attempts": 1,
+      "reservedAt": "2026-12-18T13:55:29.647Z",
+      "updatedAt": "2026-12-18T13:55:29.648Z"
+    }
+  ],
+  "activity": []
+}
