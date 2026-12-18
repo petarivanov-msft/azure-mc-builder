@@ -204,6 +204,12 @@ npm run lint      # ESLint
 npm test          # Source-project, migration and runtime-contract tests
 ```
 
+## Versioning
+
+The builder application version comes from `package.json` and is shown in the UI footer and exported-project
+provenance. It is separate from the version users set for their configuration packages. See the
+[changelog](CHANGELOG.md) and [contributor release checklist](CONTRIBUTING.md#releasing).
+
 ### Native Validation
 
 CI runs the commands you run after downloading, on real hosts, for every template, every resource type and a few

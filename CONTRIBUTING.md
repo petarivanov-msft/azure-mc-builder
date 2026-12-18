@@ -148,6 +148,19 @@ Debian 12 and Azure Linux 3 (with systemd), plus a browser download test of the 
 The **CI Result** check is green only when all of it passes; require it in branch protection. A merge to `main` is
 deployed to GitHub Pages only after CI Result passes, then the live site is verified.
 
+## Releasing
+
+`package.json` is the canonical source for the builder application version. Do not confuse it with the version
+in an exported configuration, which belongs to that user's package.
+
+For each release:
+
+1. Choose the next semantic version and run `npm version patch --no-git-tag-version` (use `minor` or `major` when appropriate) to update `package.json` and `package-lock.json`.
+2. Move the relevant notes from `Unreleased` into a dated `x.y.z` section in [CHANGELOG.md](CHANGELOG.md).
+3. Run `npm ci`, `npm run lint`, `npm test`, and `npm run build`; review the version and changelog diff.
+4. Merge the reviewed release commit to `main`, then create and push an annotated `vX.Y.Z` tag from that commit with `git tag -a vX.Y.Z -m "Release vX.Y.Z"` and `git push origin vX.Y.Z`.
+5. Publish a GitHub Release for that tag and include the corresponding changelog notes.
+
 ## Code Style
 
 - TypeScript strict mode
