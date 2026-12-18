@@ -14,9 +14,9 @@
     "deviceName": "18e27b63c72d",
     "epoch": 1,
     "claimedAt": "2026-12-18T17:19:06.570Z",
-    "lastHeartbeatAt": "2026-12-18T17:24:16.283Z"
+    "lastHeartbeatAt": "2026-12-18T17:24:22.282Z"
   },
-  "snapshotVersion": 33,
+  "snapshotVersion": 38,
   "updatedAt": "2026-12-18T17:24:16.247Z",
   "createdAt": "2026-12-18T17:19:06.570Z",
   "requester": {
@@ -226,7 +226,7 @@
         "The implementation PR contains the pre-change job graph and approximate baseline durations."
       ],
       "dependsOn": [],
-      "state": "pending",
+      "state": "implementing",
       "blocker": null,
       "issueNumber": null,
       "issueId": null,
@@ -241,11 +241,11 @@
       "checksPassed": null,
       "checksTotal": null,
       "checksWaitStartedAt": null,
-      "assignedAt": null,
-      "attempts": 0,
+      "assignedAt": "2026-12-18T17:24:21.033Z",
+      "attempts": 1,
       "retryGuidance": null,
       "closedPrs": [],
-      "updatedAt": "2026-12-18T17:24:16.246Z"
+      "updatedAt": "2026-12-18T17:24:21.035Z"
     },
     {
       "pieceId": "route-os-jobs",
@@ -381,6 +381,28 @@
       },
       "createdAt": "2026-12-18T17:19:08.949Z",
       "updatedAt": "2026-12-18T17:22:40.886Z"
+    },
+    {
+      "id": "54f9d6be-8ac1-45dc-b3d3-71c0d211f3c4",
+      "pieceId": "detect-changes",
+      "role": "implementer",
+      "workMode": "factory_managed",
+      "model": "mai-code-2",
+      "modelSource": "configured",
+      "reasoningEffort": null,
+      "sessionId": "3288e761-97c9-494c-b1a8-f20e09b606ee",
+      "sessionUrl": null,
+      "headSha": "2e262f7ff4b48d66414b8b4fa983ffad7cbe3d09",
+      "pendingTurnId": "implement_piece",
+      "providerState": "in_progress",
+      "observedAt": "2026-12-18T17:24:22.030Z",
+      "readMarker": null,
+      "turnEndedAt": null,
+      "active": true,
+      "usageSource": null,
+      "usage": null,
+      "createdAt": "2026-12-18T17:24:21.034Z",
+      "updatedAt": "2026-12-18T17:24:22.031Z"
     }
   ],
   "reviewRounds": [],
