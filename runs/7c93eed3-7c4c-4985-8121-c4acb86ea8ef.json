@@ -14,10 +14,10 @@
     "deviceName": "18e27b63c72d",
     "epoch": 1,
     "claimedAt": "2026-12-18T13:55:28.480Z",
-    "lastHeartbeatAt": "2026-12-18T17:08:43.072Z"
+    "lastHeartbeatAt": "2026-12-18T17:10:51.093Z"
   },
-  "snapshotVersion": 397,
-  "updatedAt": "2026-12-18T17:08:42.569Z",
+  "snapshotVersion": 399,
+  "updatedAt": "2026-12-18T17:10:49.380Z",
   "createdAt": "2026-12-18T13:55:28.480Z",
   "requester": {
     "login": "petarivanov-msft",
@@ -55,9 +55,9 @@
     }
   },
   "status": {
-    "state": "needs_attention",
-    "resumeState": "working",
-    "attentionCode": "PIECES_BLOCKED",
+    "state": "working",
+    "resumeState": null,
+    "attentionCode": null,
     "attentionNote": null,
     "pendingFeedback": null,
     "planCorrectionUsed": false,
@@ -339,7 +339,7 @@
         "generator-provenance"
       ],
       "state": "in_review",
-      "blocker": "reviewer_failed",
+      "blocker": null,
       "issueNumber": null,
       "issueId": null,
       "issueUrl": null,
@@ -357,7 +357,7 @@
       "attempts": 1,
       "retryGuidance": null,
       "closedPrs": [],
-      "updatedAt": "2026-12-18T17:08:42.567Z"
+      "updatedAt": "2026-12-18T17:10:49.379Z"
     },
     {
       "pieceId": "strict-ts-config",
@@ -1452,6 +1452,12 @@
       "kind": "state",
       "label": "Needs attention",
       "occurredAt": "2026-12-18T17:08:42.570Z"
+    },
+    {
+      "pieceId": null,
+      "kind": "state",
+      "label": "Working",
+      "occurredAt": "2026-12-18T17:10:49.380Z"
     }
   ]
 }
