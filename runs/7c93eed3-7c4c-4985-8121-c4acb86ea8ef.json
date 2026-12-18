@@ -14,9 +14,9 @@
     "deviceName": "18e27b63c72d",
     "epoch": 1,
     "claimedAt": "2026-12-18T13:55:28.480Z",
-    "lastHeartbeatAt": "2026-12-18T14:39:18.966Z"
+    "lastHeartbeatAt": "2026-12-18T14:39:46.966Z"
   },
-  "snapshotVersion": 163,
+  "snapshotVersion": 167,
   "updatedAt": "2026-12-18T14:39:17.482Z",
   "createdAt": "2026-12-18T13:55:28.480Z",
   "requester": {
@@ -645,15 +645,15 @@
       },
       "commentId": null,
       "followUpRef": null,
-      "apiReviewStatus": null,
-      "apiReviewHeadSha": null,
-      "apiReviewProviderRef": null,
-      "apiReviewRequestedAt": null,
+      "apiReviewStatus": "pending",
+      "apiReviewHeadSha": "e2188cf15b75effd340c721e6711b441869ec766",
+      "apiReviewProviderRef": "RR_kwDORuqUA87_C72I",
+      "apiReviewRequestedAt": "2026-12-18T14:39:45.180Z",
       "apiReviewCompletedAt": null,
       "apiReviewReason": null,
       "apiReviewFindingCount": null,
       "createdAt": "2026-12-18T14:35:12.663Z",
-      "updatedAt": "2026-12-18T14:39:17.483Z"
+      "updatedAt": "2026-12-18T14:39:45.921Z"
     },
     {
       "pieceId": "repository-cleanup",
@@ -940,6 +940,18 @@
       "attempts": 1,
       "reservedAt": "2026-12-18T14:35:11.938Z",
       "updatedAt": "2026-12-18T14:35:12.657Z"
+    },
+    {
+      "id": "402af33a-1e79-4430-bf7d-6b4628e6ecb2",
+      "pieceId": "generator-provenance",
+      "kind": "request_copilot_review",
+      "subject": "copilot-review:82:e2188cf15b75effd340c721e6711b441869ec766",
+      "state": "confirmed",
+      "providerRef": "RR_kwDORuqUA87_C72I",
+      "problemCode": null,
+      "attempts": 1,
+      "reservedAt": "2026-12-18T14:39:45.180Z",
+      "updatedAt": "2026-12-18T14:39:45.919Z"
     }
   ],
   "activity": [
@@ -1044,6 +1056,18 @@
       "kind": "effect",
       "label": "Posted a comment",
       "occurredAt": "2026-12-18T14:35:12.658Z"
+    },
+    {
+      "pieceId": "generator-provenance",
+      "kind": "effect",
+      "label": "Scheduled a Copilot code review",
+      "occurredAt": "2026-12-18T14:39:45.919Z"
+    },
+    {
+      "pieceId": "generator-provenance",
+      "kind": "note",
+      "label": "Copilot API review: scheduled",
+      "occurredAt": "2026-12-18T14:39:45.921Z"
     }
   ]
 }
