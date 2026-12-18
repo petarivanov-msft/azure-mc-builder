@@ -14,9 +14,9 @@
     "deviceName": "18e27b63c72d",
     "epoch": 1,
     "claimedAt": "2026-12-18T13:55:28.480Z",
-    "lastHeartbeatAt": "2026-12-18T15:34:57.771Z"
+    "lastHeartbeatAt": "2026-12-18T15:36:29.786Z"
   },
-  "snapshotVersion": 187,
+  "snapshotVersion": 191,
   "updatedAt": "2026-12-18T15:21:41.943Z",
   "createdAt": "2026-12-18T13:55:28.480Z",
   "requester": {
@@ -304,7 +304,7 @@
       "dependsOn": [
         "repository-cleanup"
       ],
-      "state": "in_review",
+      "state": "ready",
       "blocker": null,
       "issueNumber": null,
       "issueId": null,
@@ -314,16 +314,16 @@
       "headSha": null,
       "headRef": null,
       "roundsUsed": 0,
-      "openFindings": null,
-      "checks": "pending",
-      "checksPassed": 16,
-      "checksTotal": 17,
+      "openFindings": 0,
+      "checks": "passed",
+      "checksPassed": 18,
+      "checksTotal": 20,
       "checksWaitStartedAt": "2026-12-18T15:21:41.942Z",
       "assignedAt": "2026-12-18T14:28:05.595Z",
       "attempts": 1,
       "retryGuidance": null,
       "closedPrs": [],
-      "updatedAt": "2026-12-18T15:34:27.187Z"
+      "updatedAt": "2026-12-18T15:36:29.130Z"
     },
     {
       "pieceId": "version-process-footer",
@@ -611,7 +611,7 @@
       "attempt": 1,
       "headSha": "b1145fb070c6829f7b4a772b46a0749c49bcafef",
       "reviewerSession": "73295d3a-67ff-40ef-a025-70cc8c5cace5",
-      "state": "posted",
+      "state": "concluded",
       "counted": false,
       "verdict": {
         "schemaVersion": 2,
@@ -653,7 +653,7 @@
       "apiReviewReason": "TIMEOUT",
       "apiReviewFindingCount": null,
       "createdAt": "2026-12-18T14:35:12.663Z",
-      "updatedAt": "2026-12-18T15:09:59.761Z"
+      "updatedAt": "2026-12-18T15:36:29.130Z"
     },
     {
       "pieceId": "repository-cleanup",
