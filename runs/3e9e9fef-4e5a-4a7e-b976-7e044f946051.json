@@ -14,10 +14,10 @@
     "deviceName": "18e27b63c72d",
     "epoch": 1,
     "claimedAt": "2026-12-18T13:54:18.719Z",
-    "lastHeartbeatAt": "2026-12-18T17:52:50.793Z"
+    "lastHeartbeatAt": "2026-12-18T17:53:56.801Z"
   },
-  "snapshotVersion": 510,
-  "updatedAt": "2026-12-18T17:50:46.105Z",
+  "snapshotVersion": 517,
+  "updatedAt": "2026-12-18T17:53:54.936Z",
   "createdAt": "2026-12-18T13:54:18.719Z",
   "requester": {
     "login": "petarivanov-msft",
@@ -64,7 +64,7 @@
     "pull": {
       "number": 80,
       "url": "https://github.com/petarivanov-msft/azure-mc-builder/pull/80",
-      "headSha": "0b4faa2c66c6fa269385a39cdc6e343f7abf5cbb",
+      "headSha": "11b1f99ce052bf186a0fb654e5cb13fb42efa43d",
       "draft": true
     }
   },
@@ -738,19 +738,19 @@
       "sessionId": "f9cd4694-bbc1-44de-93c2-c8a0fc61f0ba",
       "sessionUrl": null,
       "headSha": "0b4faa2c66c6fa269385a39cdc6e343f7abf5cbb",
-      "pendingTurnId": "mention:review:policy-integration:3",
-      "providerState": "in_progress",
-      "observedAt": "2026-12-18T17:52:50.054Z",
+      "pendingTurnId": null,
+      "providerState": "completed",
+      "observedAt": "2026-12-18T17:53:54.128Z",
       "readMarker": 1797616325188,
-      "turnEndedAt": null,
-      "active": true,
+      "turnEndedAt": "2026-12-18T17:53:54.128Z",
+      "active": false,
       "usageSource": "tasks_api",
       "usage": {
-        "aiCredits": 27.0451405,
+        "aiCredits": 33.2661875,
         "premiumRequests": null
       },
       "createdAt": "2026-12-18T17:51:16.518Z",
-      "updatedAt": "2026-12-18T17:52:50.054Z"
+      "updatedAt": "2026-12-18T17:53:54.935Z"
     }
   ],
   "reviewRounds": [
@@ -1124,9 +1124,43 @@
       "attempt": 3,
       "headSha": "0b4faa2c66c6fa269385a39cdc6e343f7abf5cbb",
       "reviewerSession": "f4ce702b-c96c-4ca5-b7cf-164ecc82abfd",
-      "state": "reviewing",
+      "state": "posted",
       "counted": false,
-      "verdict": null,
+      "verdict": {
+        "schemaVersion": 2,
+        "pieceId": "policy-integration",
+        "round": 3,
+        "headSha": "0b4faa2c66c6fa269385a39cdc6e343f7abf5cbb",
+        "verdict": "approve",
+        "criteriaChecks": [
+          {
+            "index": 1,
+            "status": "pass",
+            "evidence": "New-McPolicy maps non-empty declarations to the cmdlet fields. Shared validation rejects NUL and standalone CR defaults that DSC generation would alter."
+          },
+          {
+            "index": 2,
+            "status": "pass",
+            "evidence": "Fixed and legacy mock contracts assert that Parameter is not bound when declarations are empty or absent."
+          },
+          {
+            "index": 3,
+            "status": "pass",
+            "evidence": "New-McPolicy compares the generated contentHash with the validated package hash; the mock contract exercises the mismatch refusal."
+          },
+          {
+            "index": 4,
+            "status": "pass",
+            "evidence": "README generation produces typed custom entries and enabled built-ins. Shared validation now rejects case-insensitive name collisions; tests cover both enabled and disabled cases."
+          },
+          {
+            "index": 5,
+            "status": "pass",
+            "evidence": "Mock runtime tests exercise parameterized, fixed, and legacy projects, checking exact projected fields and parameter counts."
+          }
+        ],
+        "findings": []
+      },
       "commentId": null,
       "followUpRef": null,
       "apiReviewStatus": null,
@@ -1137,7 +1171,7 @@
       "apiReviewReason": null,
       "apiReviewFindingCount": null,
       "createdAt": "2026-12-18T17:51:17.332Z",
-      "updatedAt": "2026-12-18T17:51:17.332Z"
+      "updatedAt": "2026-12-18T17:53:54.937Z"
     }
   ],
   "costCheckpoints": [
@@ -1385,16 +1419,16 @@
       "source": "tasks_api",
       "sourceId": "f9cd4694-bbc1-44de-93c2-c8a0fc61f0ba",
       "usage": {
-        "aiCredits": 5.972648499999998,
+        "aiCredits": 12.1936955,
         "premiumRequests": null
       },
       "sourceCoverage": {
-        "aiCredits": 27.0451405,
+        "aiCredits": 33.2661875,
         "premiumRequests": null
       },
-      "observationMarker": 1797616365833,
+      "observationMarker": 1797616428217,
       "createdAt": "2026-12-18T17:51:47.267Z",
-      "updatedAt": "2026-12-18T17:52:50.055Z"
+      "updatedAt": "2026-12-18T17:53:54.129Z"
     }
   ],
   "conflictStage": null,
