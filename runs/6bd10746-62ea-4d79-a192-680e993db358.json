@@ -14,10 +14,10 @@
     "deviceName": "18e27b63c72d",
     "epoch": 1,
     "claimedAt": "2026-12-18T13:55:22.360Z",
-    "lastHeartbeatAt": "2026-12-18T15:14:23.556Z"
+    "lastHeartbeatAt": "2026-12-18T15:15:23.572Z"
   },
-  "snapshotVersion": 175,
-  "updatedAt": "2026-12-18T15:12:18.641Z",
+  "snapshotVersion": 182,
+  "updatedAt": "2026-12-18T15:15:22.195Z",
   "createdAt": "2026-12-18T13:55:22.360Z",
   "requester": {
     "login": "petarivanov-msft",
@@ -64,7 +64,7 @@
     "pull": {
       "number": 81,
       "url": "https://github.com/petarivanov-msft/azure-mc-builder/pull/81",
-      "headSha": "9b36963ab29fab501f35a5489b2e788a1955cc78",
+      "headSha": "9720b5672b1f52ea42f75a63baed64756651505c",
       "draft": true
     }
   },
@@ -538,19 +538,19 @@
       "sessionId": "e2629bb5-35c6-4d04-989e-41007e0f3c44",
       "sessionUrl": null,
       "headSha": "9b36963ab29fab501f35a5489b2e788a1955cc78",
-      "pendingTurnId": "mention:review:schema-version:2",
-      "providerState": "in_progress",
-      "observedAt": "2026-12-18T15:14:20.116Z",
+      "pendingTurnId": null,
+      "providerState": "completed",
+      "observedAt": "2026-12-18T15:15:21.413Z",
       "readMarker": 1797606811337,
-      "turnEndedAt": null,
-      "active": true,
+      "turnEndedAt": "2026-12-18T15:15:21.413Z",
+      "active": false,
       "usageSource": "tasks_api",
       "usage": {
-        "aiCredits": 17.19845855,
+        "aiCredits": 21.48630505,
         "premiumRequests": null
       },
       "createdAt": "2026-12-18T15:12:48.954Z",
-      "updatedAt": "2026-12-18T15:14:20.116Z"
+      "updatedAt": "2026-12-18T15:15:22.194Z"
     }
   ],
   "reviewRounds": [
@@ -665,9 +665,38 @@
       "attempt": 2,
       "headSha": "9b36963ab29fab501f35a5489b2e788a1955cc78",
       "reviewerSession": "95b9ec47-e3ea-4880-8905-095051ca1c03",
-      "state": "reviewing",
+      "state": "posted",
       "counted": false,
-      "verdict": null,
+      "verdict": {
+        "schemaVersion": 2,
+        "pieceId": "schema-version",
+        "round": 2,
+        "headSha": "9b36963ab29fab501f35a5489b2e788a1955cc78",
+        "verdict": "approve",
+        "criteriaChecks": [
+          {
+            "index": 1,
+            "status": "pass",
+            "evidence": "public/config.schema.json is included in the site output; README.md documents its URL and a valid $schema example for editor IntelliSense."
+          },
+          {
+            "index": 2,
+            "status": "pass",
+            "evidence": "officialProjectCore.ts writes the injected generatorVersion and schema URL into config.json; the Vite adapter supplies the package version."
+          },
+          {
+            "index": 3,
+            "status": "pass",
+            "evidence": "configurationSchema.test.ts exercises rejection of malformed top-level, project, resource, dependency, and property fixtures."
+          },
+          {
+            "index": 4,
+            "status": "pass",
+            "evidence": "The documentation-only fix does not change import or export behavior; existing officialProject and configStore tests cover migration and identity round trips."
+          }
+        ],
+        "findings": []
+      },
       "commentId": null,
       "followUpRef": null,
       "apiReviewStatus": null,
@@ -678,7 +707,7 @@
       "apiReviewReason": null,
       "apiReviewFindingCount": null,
       "createdAt": "2026-12-18T15:12:49.764Z",
-      "updatedAt": "2026-12-18T15:12:49.764Z"
+      "updatedAt": "2026-12-18T15:15:22.196Z"
     }
   ],
   "costCheckpoints": [
@@ -790,16 +819,16 @@
       "source": "tasks_api",
       "sourceId": "e2629bb5-35c6-4d04-989e-41007e0f3c44",
       "usage": {
-        "aiCredits": 12.7540735,
+        "aiCredits": 17.041919999999998,
         "premiumRequests": null
       },
       "sourceCoverage": {
-        "aiCredits": 17.19845855,
+        "aiCredits": 21.48630505,
         "premiumRequests": null
       },
-      "observationMarker": 1797606856613,
+      "observationMarker": 1797606917759,
       "createdAt": "2026-12-18T15:13:18.546Z",
-      "updatedAt": "2026-12-18T15:14:20.117Z"
+      "updatedAt": "2026-12-18T15:15:21.414Z"
     }
   ],
   "conflictStage": null,
