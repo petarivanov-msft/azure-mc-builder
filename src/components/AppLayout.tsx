@@ -18,15 +18,15 @@ import { validateOfficialConfig } from '../generators/officialProjectGenerator';
 
 const App: React.FC = () => {
   const store = useConfigStore();
-  const { configName, platform, mode, resources, version, description, project, validate } = store;
+  const { configName, platform, mode, resources, parameters, version, description, project, validate } = store;
   const errors = useMemo(() => {
     const validation = validate();
     if (resources.length > 0 && !validation.some(e => e.level === 'error')) {
-      try { validateOfficialConfig({ configName, platform, mode, resources, version, description, project }); }
+      try { validateOfficialConfig({ configName, platform, mode, resources, parameters, version, description, project }); }
       catch (error) { validation.push({ level: 'error', message: error instanceof Error ? error.message : String(error) }); }
     }
     return validation;
-  }, [configName, platform, mode, resources, version, description, project, validate]);
+  }, [configName, platform, mode, resources, parameters, version, description, project, validate]);
   const errorCount = errors.filter(e => e.level === 'error').length;
   const warnCount = errors.filter(e => e.level === 'warning').length;
 

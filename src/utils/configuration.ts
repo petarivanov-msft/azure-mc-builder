@@ -1,4 +1,4 @@
-import type { ConfigurationState, ConfigMode, PropertySchema, ResourceInstance } from '../types';
+import type { ConfigurationState, ConfigMode, PolicyParameter, PropertySchema, ResourceInstance } from '../types';
 import { schemasByName } from '../schemas';
 import { v4 as uuidv4, validate as isUuid } from 'uuid';
 import type { ProjectSettings } from '../types';
@@ -77,6 +77,31 @@ export function parseConfiguration(json: string): ConfigurationState {
   if (typeof raw.version !== 'string') throw new Error('Missing or invalid version');
   if (raw.description !== undefined && typeof raw.description !== 'string') throw new Error('Invalid description');
   if (!Array.isArray(raw.resources)) throw new Error('resources must be an array');
+  let parameters: PolicyParameter[] = [];
+  if (raw.parameters !== undefined) {
+    if (!Array.isArray(raw.parameters)) throw new Error('parameters must be an array');
+    parameters = raw.parameters.map((parameter: unknown, index: number) => {
+      if (!isRecord(parameter)) throw new Error(`parameters[${index}] must be an object`);
+      const { name, displayName, description, resourceType, resourceId, targetResourceId, resourcePropertyName,
+        defaultValue, allowedValues } = parameter;
+      if (typeof name !== 'string' || typeof displayName !== 'string' || typeof description !== 'string' ||
+          typeof resourceType !== 'string' || typeof resourceId !== 'string' ||
+          (targetResourceId !== undefined &&
+            (typeof targetResourceId !== 'string' || targetResourceId.trim() === '')) ||
+          typeof resourcePropertyName !== 'string' || !Object.hasOwn(parameter, 'defaultValue')) {
+        throw new Error(`parameters[${index}] has invalid fields`);
+      }
+      if (allowedValues !== undefined &&
+          (!Array.isArray(allowedValues) || !allowedValues.every(value => typeof value === 'string'))) {
+        throw new Error(`parameters[${index}].allowedValues must be an array of strings`);
+      }
+      return {
+        name, displayName, description, resourceType, resourceId, resourcePropertyName, defaultValue,
+        ...(targetResourceId === undefined ? {} : { targetResourceId }),
+        ...(allowedValues === undefined ? {} : { allowedValues: [...allowedValues] }),
+      };
+    });
+  }
   let project = createProjectSettings(`MC-${raw.configName}`);
   if (raw.project !== undefined) {
     const p = raw.project;
@@ -104,6 +129,12 @@ export function parseConfiguration(json: string): ConfigurationState {
     }
     return withResourceDefaults({ id, schemaName, instanceName, properties, dependsOn });
   });
+  parameters = parameters.map(parameter => {
+    if (parameter.targetResourceId !== undefined) return parameter;
+    const resource = resources.find(candidate =>
+      candidate.schemaName === parameter.resourceType && candidate.instanceName === parameter.resourceId);
+    return resource ? { ...parameter, targetResourceId: resource.id } : parameter;
+  });
   return {
     configName: raw.configName,
     platform: raw.platform,
@@ -111,6 +142,7 @@ export function parseConfiguration(json: string): ConfigurationState {
     version: raw.version,
     description: raw.description ?? '',
     resources,
+    parameters,
     project,
   };
 }

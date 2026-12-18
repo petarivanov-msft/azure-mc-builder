@@ -51,6 +51,11 @@ $module = Import-Module (Join-Path $ProjectPath 'McBuilder.psm1') -PassThru -For
     [IO.File]::WriteAllText((Join-Path $root 'Configuration.ps1'), $source)
     $build.fingerprints = Get-McFingerprints $project
     Write-McJson (Join-Path $project.Output 'build.json') $build
+    $configFile = Join-Path $root 'config.json'
+    $savedConfig = Get-Content -LiteralPath $configFile -Raw
+    Add-Content -LiteralPath $configFile ' '
+    Throws { Assert-McBuild $project -RequireValidation } 'Stale build'
+    [IO.File]::WriteAllText($configFile, $savedConfig)
     $evaluation = @{ complianceStatus = $false; resources = @(@{ complianceStatus = $false; reasons = @(@{ code = 'ExpectedDrift'; phrase = 'Marker absent' }) }) }
     $result = Assert-McEvaluation $evaluation 1
     Assert ($result.complianceStatus -eq $false) 'Expected drift should not be an execution failure'
@@ -152,18 +157,48 @@ $module = Import-Module (Join-Path $ProjectPath 'McBuilder.psm1') -PassThru -For
     function script:Initialize-McTools { param($Project, [switch]$RestoreTools, [switch]$Azure, [string]$Repository) @{ Cache = $Project.Root } }
     function script:New-GuestConfigurationPolicy {
         param($PolicyId,$PolicyVersion,$ContentVersion,$ContentUri,$DisplayName,$Description,$Platform,$Mode,$Path,
-            [bool]$IncludeVMSS,[switch]$ExcludeArcMachines,[switch]$UseSystemAssignedIdentity,$LocalContentPath)
+            [bool]$IncludeVMSS,[switch]$ExcludeArcMachines,[switch]$UseSystemAssignedIdentity,$LocalContentPath,[hashtable[]]$Parameter)
         Assert (-not $IncludeVMSS) 'VMSS must remain excluded'
         Assert (-not $PSBoundParameters.ContainsKey('LocalContentPath')) 'SAS mode must not pass LocalContentPath'
         Assert ($Mode -eq 'Audit') 'Mode mapping'
+        $declared = if ($project.Config.ContainsKey('parameters')) { @($project.Config.parameters) } else { @() }
+        $declared = @($declared)
+        if ($declared.Count -eq 0) {
+            Assert (-not $PSBoundParameters.ContainsKey('Parameter')) 'Fixed projects must not pass Parameter'
+        } else {
+            Assert ($PSBoundParameters.ContainsKey('Parameter') -and $Parameter.Count -eq $declared.Count) 'Pass exactly the declared parameters'
+            for ($i = 0; $i -lt $declared.Count; $i++) {
+                $expected = $declared[$i]
+                $actual = $Parameter[$i]
+                $keys = @('Name', 'DisplayName', 'Description', 'ResourceType', 'ResourceId', 'ResourcePropertyName', 'DefaultValue')
+                if ($expected.ContainsKey('allowedValues')) { $keys += 'AllowedValues' }
+                Assert ($actual.Count -eq $keys.Count) 'Do not pass editor-only or unexpected parameter fields'
+                foreach ($key in $keys) {
+                    $sourceKey = $key.Substring(0, 1).ToLowerInvariant() + $key.Substring(1)
+                    Assert ($actual.ContainsKey($key)) "Missing cmdlet parameter field $key"
+                    if ($key -eq 'AllowedValues') {
+                        Assert (($actual[$key] | ConvertTo-Json -Compress) -ceq ($expected[$sourceKey] | ConvertTo-Json -Compress)) "Incorrect $key"
+                    } else {
+                        Assert ($actual[$key] -ceq $expected[$sourceKey]) "Incorrect $key"
+                    }
+                }
+                Assert ($actual.DefaultValue -is [string] -or $actual.DefaultValue -is [bool] -or
+                    $actual.DefaultValue -is [int] -or $actual.DefaultValue -is [double]) 'Default must use a supported cmdlet type'
+            }
+        }
         $null = New-Item -ItemType Directory -Path $Path -Force
         $file = Join-Path $Path 'official-generated.json'
         $bytes = Get-FileHash -LiteralPath (Join-Path (Split-Path $Path) 'OfficialTest_v1_2_3.zip') -Algorithm SHA256
-        Write-McJson $file @{ properties = @{ metadata = @{ guestConfiguration = @{ contentHash = $bytes.Hash } } } }
+        $policyHash = if ($script:wrongPolicyHash) { 'wrong' } else { $bytes.Hash }
+        Write-McJson $file @{ properties = @{ metadata = @{ guestConfiguration = @{ contentHash = $policyHash } } } }
         @{ Path = $file }
     }
+    $script:wrongPolicyHash = $false
     $policy = New-McPolicy -ProjectPath $root -ContentUri 'https://example.invalid/package.zip'
     Assert ($policy.Path.EndsWith('official-generated.json')) 'Must consume actual cmdlet output path'
+    $script:wrongPolicyHash = $true
+    Throws { New-McPolicy -ProjectPath $root -ContentUri 'https://example.invalid/package.zip' } 'Official policy hash differs'
+    $script:wrongPolicyHash = $false
     function script:Disable-AzContextAutosave { param($Scope) }
     function script:Get-AzContext { @{ Tenant = @{ Id = 'wrong' }; Subscription = @{ Id = 'wrong' } } }
     Throws { Publish-McPackage -ProjectPath $root -TenantId '00000000-0000-0000-0000-000000000001' -SubscriptionId '00000000-0000-0000-0000-000000000002' -StorageAccountName 'test' -SkipLogin } 'context does not match'

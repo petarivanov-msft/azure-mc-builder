@@ -3,9 +3,10 @@ import { Input, Select, Label, Checkbox, Textarea, Divider, Badge } from '@fluen
 import { useConfigStore } from '../store/configStore';
 import { schemasByName } from '../schemas';
 import { getConditionalRequiredProperties, getPropertyValue, isMissingProperty } from '../utils/configuration';
+import { getPolicyParameterValidationErrors, isPolicyParameterSupportedProperty } from '../utils/resourceValidation';
 
 export const PropertyPanel: React.FC = () => {
-  const { resources, mode, selectedResourceId, updateResourceProperty, updateResourceInstanceName, updateResourceDependsOn } = useConfigStore();
+  const { resources, parameters, mode, selectedResourceId, updateResourceProperty, updateResourceInstanceName, updateResourceDependsOn, upsertParameter, removeParameter } = useConfigStore();
   const resource = resources.find(r => r.id === selectedResourceId);
 
   if (!resource) {
@@ -26,8 +27,9 @@ export const PropertyPanel: React.FC = () => {
   const conditional = getConditionalRequiredProperties(resource, mode);
   const requiredProps = schema.properties.filter(p => p.required || conditional.includes(p.name));
   const optionalProps = schema.properties.filter(p => !p.required && !conditional.includes(p.name));
+  const parameterErrors = getPolicyParameterValidationErrors(useConfigStore.getState());
 
-  const renderProperty = (prop: typeof schema.properties[0]) => {
+  const renderPropertyField = (prop: typeof schema.properties[0]) => {
     const value = getPropertyValue(resource, prop);
     const isEmpty = isMissingProperty(value, prop);
     const isRequired = prop.required || conditional.includes(prop.name);
@@ -153,6 +155,64 @@ export const PropertyPanel: React.FC = () => {
         ) : (
           <div style={{ fontSize: '11px', color: '#888', marginTop: '2px' }}>{prop.description}</div>
         )}
+      </div>
+    );
+  };
+
+  const renderProperty = (prop: typeof schema.properties[0]) => {
+    const supported = isPolicyParameterSupportedProperty(resource.schemaName, prop);
+    const parameter = parameters.find(p =>
+      (p.targetResourceId === resource.id || (p.targetResourceId === undefined &&
+        p.resourceType === resource.schemaName && p.resourceId === resource.instanceName)) &&
+      p.resourcePropertyName === prop.name);
+    const errors = parameterErrors.filter(e => e.resourceId === resource.id && e.field === prop.name);
+    const update = (changes: Partial<typeof parameter>) => {
+      if (parameter) upsertParameter({ ...parameter, ...changes }, { updateResource: false });
+    };
+
+    return (
+      <div key={prop.name}>
+        {renderPropertyField(prop)}
+        <div style={{ margin: '-6px 0 14px 0', paddingLeft: '8px', borderLeft: '2px solid #ddd' }}>
+          <Checkbox
+            label={`Expose ${prop.name} as a policy parameter`}
+            checked={!!parameter}
+            disabled={!supported && !parameter}
+            onChange={(_, d) => {
+              useConfigStore.getState().finishEditing();
+              if (d.checked) {
+                const base = `${resource.instanceName}_${prop.name}`.replace(/[^a-zA-Z0-9_]/g, '_').replace(/^[^a-zA-Z_]/, '_');
+                let name = base;
+                let suffix = 2;
+                while (parameters.some(p => p.name.toLowerCase() === name.toLowerCase())) name = `${base}_${suffix++}`;
+                upsertParameter({
+                  name, displayName: prop.displayName || prop.name, description: prop.description,
+                  resourceType: resource.schemaName, resourceId: resource.instanceName,
+                  targetResourceId: resource.id, resourcePropertyName: prop.name,
+                  defaultValue: getPropertyValue(resource, prop) ?? null,
+                  ...(prop.enumValues ? { allowedValues: [...prop.enumValues] } : {}),
+                });
+              } else {
+                removeParameter(resource.id, prop.name);
+              }
+              useConfigStore.getState().finishEditing();
+            }}
+          />
+          {!supported && <div style={{ fontSize: '11px', color: '#666' }}>This property type or sensitive/script property cannot be parameterized.</div>}
+          {parameter && (
+            <div style={{ display: 'flex', flexDirection: 'column', gap: '6px', padding: '4px 0 4px 24px' }}>
+              <Label htmlFor={`parameter-name-${resource.id}-${prop.name}`} size="small">Parameter name</Label>
+              <Input id={`parameter-name-${resource.id}-${prop.name}`} size="small" value={parameter.name} onChange={(_, d) => update({ name: d.value })} />
+              <Label htmlFor={`parameter-display-${resource.id}-${prop.name}`} size="small">Display name</Label>
+              <Input id={`parameter-display-${resource.id}-${prop.name}`} size="small" value={parameter.displayName} onChange={(_, d) => update({ displayName: d.value })} />
+              <Label htmlFor={`parameter-description-${resource.id}-${prop.name}`} size="small">Description</Label>
+              <Textarea id={`parameter-description-${resource.id}-${prop.name}`} size="small" value={parameter.description} onChange={(_, d) => update({ description: d.value })} />
+              <div style={{ fontSize: '11px', color: '#666' }}>The property value above is the compiled parameter default.</div>
+              {prop.enumValues && <div style={{ fontSize: '11px', color: '#666' }}>Allowed values: {prop.enumValues.join(', ')}</div>}
+              {errors.map((error, index) => <div key={index} role="alert" style={{ fontSize: '11px', color: '#c50f1f' }}>{error.message}</div>)}
+            </div>
+          )}
+        </div>
       </div>
     );
   };

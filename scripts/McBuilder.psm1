@@ -423,6 +423,21 @@ function New-McPolicy {
         }
         if (-not $project.Config.project.includeArc) { $parameters.ExcludeArcMachines = $true }
         if ($UseSystemAssignedIdentity) { $parameters.UseSystemAssignedIdentity = $true; $parameters.LocalContentPath = $build.Path }
+        if ($project.Config.ContainsKey('parameters') -and $project.Config.parameters.Count -gt 0) {
+            $parameters.Parameter = @(foreach ($item in $project.Config.parameters) {
+                $default = $item.defaultValue
+                if ($default -is [long]) {
+                    $default = if ($default -le [int]::MaxValue -and $default -ge [int]::MinValue) { [int]$default } else { [double]$default }
+                }
+                $entry = @{
+                    Name = $item.name; DisplayName = $item.displayName; Description = $item.description
+                    ResourceType = $item.resourceType; ResourceId = $item.resourceId
+                    ResourcePropertyName = $item.resourcePropertyName; DefaultValue = $default
+                }
+                if ($item.ContainsKey('allowedValues')) { $entry.AllowedValues = @($item.allowedValues) }
+                $entry
+            })
+        }
         $policy = New-GuestConfigurationPolicy @parameters
         $document = Get-Content -LiteralPath $policy.Path -Raw | ConvertFrom-Json -AsHashtable
         if ($document.properties.metadata.guestConfiguration.contentHash -cne $build.Build.packageHash) {
