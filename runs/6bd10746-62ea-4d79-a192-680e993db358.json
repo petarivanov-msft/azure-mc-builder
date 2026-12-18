@@ -14,9 +14,9 @@
     "deviceName": "18e27b63c72d",
     "epoch": 1,
     "claimedAt": "2026-12-18T13:55:22.360Z",
-    "lastHeartbeatAt": "2026-12-18T14:56:29.245Z"
+    "lastHeartbeatAt": "2026-12-18T14:58:01.250Z"
   },
-  "snapshotVersion": 106,
+  "snapshotVersion": 110,
   "updatedAt": "2026-12-18T14:45:12.047Z",
   "createdAt": "2026-12-18T13:55:22.360Z",
   "requester": {
@@ -248,7 +248,7 @@
         "Core tests cover caller immutability and lock/version mismatches."
       ],
       "dependsOn": [],
-      "state": "in_review",
+      "state": "ready",
       "blocker": null,
       "issueNumber": null,
       "issueId": null,
@@ -258,16 +258,16 @@
       "headSha": null,
       "headRef": null,
       "roundsUsed": 0,
-      "openFindings": null,
-      "checks": "pending",
-      "checksPassed": 15,
-      "checksTotal": 17,
+      "openFindings": 0,
+      "checks": "passed",
+      "checksPassed": 18,
+      "checksTotal": 20,
       "checksWaitStartedAt": "2026-12-18T14:45:12.046Z",
       "assignedAt": "2026-12-18T14:01:47.173Z",
       "attempts": 1,
       "retryGuidance": null,
       "closedPrs": [],
-      "updatedAt": "2026-12-18T14:56:29.170Z"
+      "updatedAt": "2026-12-18T14:58:00.795Z"
     },
     {
       "pieceId": "schema-version",
@@ -459,7 +459,7 @@
       "attempt": 1,
       "headSha": "e0ac654ed4ce8ae2a0851b8824b057a86993ceb0",
       "reviewerSession": "614a633b-2845-4d82-bf0a-9b4343872821",
-      "state": "posted",
+      "state": "concluded",
       "counted": false,
       "verdict": {
         "schemaVersion": 2,
@@ -501,7 +501,7 @@
       "apiReviewReason": "TIMEOUT",
       "apiReviewFindingCount": null,
       "createdAt": "2026-12-18T14:08:22.769Z",
-      "updatedAt": "2026-12-18T14:43:39.797Z"
+      "updatedAt": "2026-12-18T14:58:00.796Z"
     }
   ],
   "costCheckpoints": [
