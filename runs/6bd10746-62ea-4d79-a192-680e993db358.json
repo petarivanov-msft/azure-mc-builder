@@ -14,9 +14,9 @@
     "deviceName": "18e27b63c72d",
     "epoch": 1,
     "claimedAt": "2026-12-18T13:55:22.360Z",
-    "lastHeartbeatAt": "2026-12-18T16:02:22.284Z"
+    "lastHeartbeatAt": "2026-12-18T16:02:26.285Z"
   },
-  "snapshotVersion": 206,
+  "snapshotVersion": 209,
   "updatedAt": "2026-12-18T15:49:23.531Z",
   "createdAt": "2026-12-18T13:55:22.360Z",
   "requester": {
@@ -283,7 +283,7 @@
       "dependsOn": [
         "core-vite-adapter"
       ],
-      "state": "in_review",
+      "state": "ready",
       "blocker": null,
       "issueNumber": null,
       "issueId": null,
@@ -293,16 +293,16 @@
       "headSha": null,
       "headRef": null,
       "roundsUsed": 1,
-      "openFindings": null,
-      "checks": "pending",
-      "checksPassed": 16,
-      "checksTotal": 17,
+      "openFindings": 0,
+      "checks": "passed",
+      "checksPassed": 18,
+      "checksTotal": 20,
       "checksWaitStartedAt": "2026-12-18T15:49:23.530Z",
       "assignedAt": "2026-12-18T14:58:32.779Z",
       "attempts": 1,
       "retryGuidance": null,
       "closedPrs": [],
-      "updatedAt": "2026-12-18T16:01:52.317Z"
+      "updatedAt": "2026-12-18T16:02:22.742Z"
     },
     {
       "pieceId": "node-cli",
@@ -665,7 +665,7 @@
       "attempt": 2,
       "headSha": "9b36963ab29fab501f35a5489b2e788a1955cc78",
       "reviewerSession": "95b9ec47-e3ea-4880-8905-095051ca1c03",
-      "state": "posted",
+      "state": "concluded",
       "counted": false,
       "verdict": {
         "schemaVersion": 2,
@@ -707,7 +707,7 @@
       "apiReviewReason": "TIMEOUT",
       "apiReviewFindingCount": null,
       "createdAt": "2026-12-18T15:12:49.764Z",
-      "updatedAt": "2026-12-18T15:45:50.139Z"
+      "updatedAt": "2026-12-18T16:02:22.743Z"
     }
   ],
   "costCheckpoints": [
