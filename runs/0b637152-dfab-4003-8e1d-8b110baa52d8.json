@@ -14,10 +14,10 @@
     "deviceName": "18e27b63c72d",
     "epoch": 1,
     "claimedAt": "2026-12-18T14:37:43.596Z",
-    "lastHeartbeatAt": "2026-12-18T16:51:44.931Z"
+    "lastHeartbeatAt": "2026-12-18T16:52:16.937Z"
   },
-  "snapshotVersion": 206,
-  "updatedAt": "2026-12-18T16:33:43.153Z",
+  "snapshotVersion": 211,
+  "updatedAt": "2026-12-18T16:52:15.752Z",
   "createdAt": "2026-12-18T14:37:43.596Z",
   "requester": {
     "login": "petarivanov-msft",
@@ -64,7 +64,7 @@
     "pull": {
       "number": 83,
       "url": "https://github.com/petarivanov-msft/azure-mc-builder/pull/83",
-      "headSha": "9c11f461130747493e164b3bb13e7531053c0ae1",
+      "headSha": "443d84aab8472b94fca531ddac81b8bfca84c388",
       "draft": true
     }
   },
@@ -307,7 +307,7 @@
         "Failures identify the template or schema, resource, and property, and the test fails if no scripts are discovered."
       ],
       "dependsOn": [],
-      "state": "implementing",
+      "state": "in_review",
       "blocker": null,
       "issueNumber": null,
       "issueId": null,
@@ -326,7 +326,7 @@
       "attempts": 1,
       "retryGuidance": null,
       "closedPrs": [],
-      "updatedAt": "2026-12-18T16:47:35.185Z"
+      "updatedAt": "2026-12-18T16:52:15.754Z"
     },
     {
       "pieceId": "runtime-contracts",
@@ -535,19 +535,19 @@
       "sessionId": "e9aeeb61-344b-4a45-86b1-4dbeb08caf16",
       "sessionUrl": null,
       "headSha": "9c11f461130747493e164b3bb13e7531053c0ae1",
-      "pendingTurnId": "mention:implement:embedded-parser:1",
-      "providerState": "in_progress",
-      "observedAt": "2026-12-18T16:51:43.903Z",
+      "pendingTurnId": null,
+      "providerState": "completed",
+      "observedAt": "2026-12-18T16:52:15.291Z",
       "readMarker": 1797612498064,
-      "turnEndedAt": null,
-      "active": true,
+      "turnEndedAt": "2026-12-18T16:52:15.291Z",
+      "active": false,
       "usageSource": "tasks_api",
       "usage": {
-        "aiCredits": 9.4199595,
+        "aiCredits": 10.4256985,
         "premiumRequests": null
       },
       "createdAt": "2026-12-18T16:47:34.381Z",
-      "updatedAt": "2026-12-18T16:51:43.903Z"
+      "updatedAt": "2026-12-18T16:52:15.752Z"
     }
   ],
   "reviewRounds": [
@@ -732,16 +732,16 @@
       "source": "tasks_api",
       "sourceId": "e9aeeb61-344b-4a45-86b1-4dbeb08caf16",
       "usage": {
-        "aiCredits": 9.4199595,
+        "aiCredits": 10.4256985,
         "premiumRequests": null
       },
       "sourceCoverage": {
-        "aiCredits": 9.4199595,
+        "aiCredits": 10.4256985,
         "premiumRequests": null
       },
-      "observationMarker": 1797612699204,
+      "observationMarker": 1797612729710,
       "createdAt": "2026-12-18T16:48:38.933Z",
-      "updatedAt": "2026-12-18T16:51:43.903Z"
+      "updatedAt": "2026-12-18T16:52:15.292Z"
     }
   ],
   "conflictStage": null,
