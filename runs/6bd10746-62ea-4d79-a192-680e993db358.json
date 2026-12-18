@@ -14,9 +14,9 @@
     "deviceName": "18e27b63c72d",
     "epoch": 1,
     "claimedAt": "2026-12-18T13:55:22.360Z",
-    "lastHeartbeatAt": "2026-12-18T17:07:01.063Z"
+    "lastHeartbeatAt": "2026-12-18T17:08:31.074Z"
   },
-  "snapshotVersion": 296,
+  "snapshotVersion": 298,
   "updatedAt": "2026-12-18T16:54:04.982Z",
   "createdAt": "2026-12-18T13:55:22.360Z",
   "requester": {
@@ -608,20 +608,21 @@
       "role": "implementer",
       "workMode": "github_managed",
       "model": "auto",
+      "modelSource": "provider",
       "reasoningEffort": null,
-      "sessionId": null,
+      "sessionId": "f42c9e39-60d4-4f69-9940-d2697ccc9007",
       "sessionUrl": null,
       "headSha": "9584e9c39e912b5960f41113f0feb16a914ae624",
       "pendingTurnId": "mention:implement:cli-matrix-ci:1",
-      "providerState": null,
-      "observedAt": null,
-      "readMarker": null,
+      "providerState": "in_progress",
+      "observedAt": "2026-12-18T17:08:00.803Z",
+      "readMarker": 1797613662898,
       "turnEndedAt": null,
       "active": true,
       "usageSource": null,
       "usage": null,
       "createdAt": "2026-12-18T17:06:58.828Z",
-      "updatedAt": "2026-12-18T17:06:58.828Z"
+      "updatedAt": "2026-12-18T17:08:00.803Z"
     }
   ],
   "reviewRounds": [
