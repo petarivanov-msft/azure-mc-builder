@@ -14,10 +14,10 @@
     "deviceName": "18e27b63c72d",
     "epoch": 1,
     "claimedAt": "2026-12-18T13:54:18.719Z",
-    "lastHeartbeatAt": "2026-12-18T17:43:38.699Z"
+    "lastHeartbeatAt": "2026-12-18T17:44:38.705Z"
   },
-  "snapshotVersion": 466,
-  "updatedAt": "2026-12-18T17:40:02.187Z",
+  "snapshotVersion": 473,
+  "updatedAt": "2026-12-18T17:44:38.682Z",
   "createdAt": "2026-12-18T13:54:18.719Z",
   "requester": {
     "login": "petarivanov-msft",
@@ -64,7 +64,7 @@
     "pull": {
       "number": 80,
       "url": "https://github.com/petarivanov-msft/azure-mc-builder/pull/80",
-      "headSha": "9812d2ef3130ee3d1eb3302258be72b05d41a334",
+      "headSha": "f7b8253beda35dc273bd15f417236635004e7ef9",
       "draft": true
     }
   },
@@ -688,19 +688,19 @@
       "sessionId": "f9cd4694-bbc1-44de-93c2-c8a0fc61f0ba",
       "sessionUrl": null,
       "headSha": "9812d2ef3130ee3d1eb3302258be72b05d41a334",
-      "pendingTurnId": "mention:review:policy-integration:2",
-      "providerState": "in_progress",
-      "observedAt": "2026-12-18T17:43:37.174Z",
+      "pendingTurnId": null,
+      "providerState": "completed",
+      "observedAt": "2026-12-18T17:44:38.007Z",
       "readMarker": 1797615673326,
-      "turnEndedAt": null,
-      "active": true,
+      "turnEndedAt": "2026-12-18T17:44:38.007Z",
+      "active": false,
       "usageSource": "tasks_api",
       "usage": {
-        "aiCredits": 3.3783323,
+        "aiCredits": 4.108188,
         "premiumRequests": null
       },
       "createdAt": "2026-12-18T17:40:30.556Z",
-      "updatedAt": "2026-12-18T17:43:37.174Z"
+      "updatedAt": "2026-12-18T17:44:38.681Z"
     }
   ],
   "reviewRounds": [
@@ -1003,9 +1003,60 @@
       "attempt": 2,
       "headSha": "9812d2ef3130ee3d1eb3302258be72b05d41a334",
       "reviewerSession": "322f9beb-125f-43c8-ad3e-758e7cc320c3",
-      "state": "reviewing",
+      "state": "posted",
       "counted": false,
-      "verdict": null,
+      "verdict": {
+        "schemaVersion": 2,
+        "pieceId": "policy-integration",
+        "round": 2,
+        "headSha": "9812d2ef3130ee3d1eb3302258be72b05d41a334",
+        "verdict": "changes_requested",
+        "criteriaChecks": [
+          {
+            "index": 1,
+            "status": "fail",
+            "evidence": "resourceValidation.ts compares the parameter default to the raw property value, while ps1Generator.ts removes NUL bytes and standalone carriage returns before compilation. Such a value therefore passes validation but is not the compiled default."
+          },
+          {
+            "index": 2,
+            "status": "pass",
+            "evidence": "The runtime contract tests assert that fixed and legacy projects do not bind Parameter when the collection is absent or empty."
+          },
+          {
+            "index": 3,
+            "status": "pass",
+            "evidence": "New-McPolicy compares the generated definition contentHash with the validated package hash and refuses a mismatch."
+          },
+          {
+            "index": 4,
+            "status": "fail",
+            "evidence": "README generation appends custom names to IncludeArcMachines and EnableAutoRemediation entries without checking collisions. PowerShell rejects a hashtable literal with case-insensitive duplicate keys."
+          },
+          {
+            "index": 5,
+            "status": "pass",
+            "evidence": "The PowerShell runtime contract executes parameterized, fixed, and legacy projects and checks exact projected parameter fields and values."
+          }
+        ],
+        "findings": [
+          {
+            "severity": "medium",
+            "criterionIndex": 1,
+            "path": "src/utils/resourceValidation.ts",
+            "line": 85,
+            "summary": "A policy default containing a NUL byte or standalone carriage return can differ from the value compiled into Configuration.ps1.",
+            "suggestion": "Reject these characters in parameter defaults or apply exactly the same normalization to the parameter default and compiled property."
+          },
+          {
+            "severity": "medium",
+            "criterionIndex": 4,
+            "path": "src/utils/resourceValidation.ts",
+            "line": 36,
+            "summary": "Custom parameter names can collide with enabled built-in assignment parameters, producing duplicate keys in the generated README hashtable.",
+            "suggestion": "Reject case-insensitive collisions with IncludeArcMachines when Arc is enabled and EnableAutoRemediation in AuditAndSet mode."
+          }
+        ]
+      },
       "commentId": null,
       "followUpRef": null,
       "apiReviewStatus": null,
@@ -1016,7 +1067,7 @@
       "apiReviewReason": null,
       "apiReviewFindingCount": null,
       "createdAt": "2026-12-18T17:40:31.354Z",
-      "updatedAt": "2026-12-18T17:40:31.354Z"
+      "updatedAt": "2026-12-18T17:44:38.683Z"
     }
   ],
   "costCheckpoints": [
@@ -1230,16 +1281,16 @@
       "source": "tasks_api",
       "sourceId": "f9cd4694-bbc1-44de-93c2-c8a0fc61f0ba",
       "usage": {
-        "aiCredits": 1.52321855,
+        "aiCredits": 2.25307425,
         "premiumRequests": null
       },
       "sourceCoverage": {
-        "aiCredits": 3.3783323,
+        "aiCredits": 4.108188,
         "premiumRequests": null
       },
-      "observationMarker": 1797615812450,
+      "observationMarker": 1797615873553,
       "createdAt": "2026-12-18T17:41:00.989Z",
-      "updatedAt": "2026-12-18T17:43:37.175Z"
+      "updatedAt": "2026-12-18T17:44:38.008Z"
     }
   ],
   "conflictStage": null,
