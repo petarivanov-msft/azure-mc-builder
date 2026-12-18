@@ -38,6 +38,11 @@ export function getPolicyParameterValidationErrors(config: ConfigurationState): 
       errors.push({ level: 'error', resourceId: resource?.id, field,
         message: `Duplicate policy parameter name "${parameter.name}" (names are case-insensitive).` });
     }
+    if ((config.project?.includeArc && normalizedName === 'includearcmachines') ||
+        (config.mode === 'AuditAndSet' && normalizedName === 'enableautoremediation')) {
+      errors.push({ level: 'error', resourceId: resource?.id, field,
+        message: `Policy parameter name "${parameter.name}" conflicts with an enabled built-in policy parameter.` });
+    }
     names.add(normalizedName);
     if (!parameter.displayName.trim()) {
       errors.push({ level: 'error', resourceId: resource?.id, field,
@@ -81,6 +86,11 @@ export function getPolicyParameterValidationErrors(config: ConfigurationState): 
     if (!valueValid || isMissingProperty(parameter.defaultValue, property)) {
       errors.push({ level: 'error', resourceId: resource.id, field,
         message: `Policy parameter "${parameter.name}" has an invalid ${property.type} default value.` });
+    }
+    if (typeof parameter.defaultValue === 'string' &&
+        (parameter.defaultValue.includes('\0') || /\r(?!\n)/.test(parameter.defaultValue))) {
+      errors.push({ level: 'error', resourceId: resource.id, field,
+        message: `Policy parameter "${parameter.name}" default cannot contain NUL or standalone carriage return characters.` });
     }
     if (!Object.is(parameter.defaultValue, getPropertyValue(resource, property))) {
       errors.push({ level: 'error', resourceId: resource.id, field,

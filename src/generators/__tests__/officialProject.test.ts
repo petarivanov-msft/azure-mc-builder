@@ -120,6 +120,54 @@ describe('official authoring project', () => {
     }
   });
 
+  it.each([
+    ['includearcmachines', true, 'Audit', true],
+    ['INCLUDEARCMACHINES', false, 'Audit', false],
+    ['enableautoremediation', true, 'AuditAndSet', true],
+    ['ENABLEAUTOREMEDIATION', true, 'Audit', false],
+  ] as const)('checks built-in name %s with Arc=%s and mode=%s', (name, includeArc, mode, conflicts) => {
+    const config = fixture();
+    config.project!.includeArc = includeArc;
+    config.mode = mode;
+    config.parameters = [registryParameter({ name })];
+    const store = useConfigStore.getState();
+    store.importJSON(JSON.stringify(config));
+    expect(store.validate().some(error => error.message.includes('conflicts with an enabled built-in')))
+      .toBe(conflicts);
+    if (conflicts) {
+      expect(() => getOfficialProjectFiles(config)).toThrow('conflicts with an enabled built-in');
+    } else {
+      expect(() => getOfficialProjectFiles(config)).not.toThrow();
+    }
+  });
+
+  it.each([
+    ['NUL', 'a\0b', true],
+    ['standalone CR', 'a\rb', true],
+    ['trailing CR', 'a\r', true],
+    ['CRLF', 'a\r\nb', false],
+    ['LF', 'a\nb', false],
+  ] as const)('checks %s in parameter defaults without changing fixed properties', (_label, value, invalid) => {
+    const config = fixture();
+    config.resources.push({ id: '2', schemaName: 'Service', instanceName: 'Svc', dependsOn: [],
+      properties: { Name: 'test', Description: value } });
+    expect(() => getOfficialProjectFiles(config)).not.toThrow();
+    config.parameters = [{ name: 'ServiceDescription', displayName: 'Description', description: 'Description',
+      resourceType: 'Service', resourceId: 'Svc', targetResourceId: '2', resourcePropertyName: 'Description',
+      defaultValue: value }];
+    const store = useConfigStore.getState();
+    store.importJSON(JSON.stringify(config));
+    expect(store.validate().some(error => error.message.includes('NUL or standalone carriage return')))
+      .toBe(invalid);
+    if (invalid) {
+      expect(() => getOfficialProjectFiles(config)).toThrow('NUL or standalone carriage return');
+    } else {
+      const files = getOfficialProjectFiles(config);
+      expect(files['Configuration.ps1']).toContain(`Description = '${value}'`);
+      expect(JSON.parse(files['config.json']).parameters[0].defaultValue).toBe(value);
+    }
+  });
+
   it.each(['Mode', 'Owner', 'Group'])('requires explicit nxFile %s only for file-creation remediation', field => {
     const config = fixture();
     config.platform = 'Linux';
