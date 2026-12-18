@@ -14,10 +14,10 @@
     "deviceName": "18e27b63c72d",
     "epoch": 1,
     "claimedAt": "2026-12-18T15:53:26.011Z",
-    "lastHeartbeatAt": "2026-12-18T16:57:28.988Z"
+    "lastHeartbeatAt": "2026-12-18T17:03:43.044Z"
   },
-  "snapshotVersion": 81,
-  "updatedAt": "2026-12-18T16:57:28.864Z",
+  "snapshotVersion": 83,
+  "updatedAt": "2026-12-18T17:03:41.747Z",
   "createdAt": "2026-12-18T15:53:26.011Z",
   "requester": {
     "login": "petarivanov-msft",
@@ -55,11 +55,11 @@
     }
   },
   "status": {
-    "state": "needs_attention",
-    "resumeState": "planning",
-    "attentionCode": "PLANNING_FAILED",
-    "attentionNote": "The bundled validator command was blocked twice by the Software Factory workspace policy, even after the requested retry. May I proceed using `submit_plan`'s built-in validation (after independent structural checks), or should this run remain blocked until the bundled command is allowlisted?",
-    "pendingFeedback": "Allow the validator invocation and retry",
+    "state": "planning",
+    "resumeState": null,
+    "attentionCode": null,
+    "attentionNote": null,
+    "pendingFeedback": "Allow the validator invocation and retry\n\nproceed using submit_plan",
     "planCorrectionUsed": false,
     "pull": null
   },
@@ -553,6 +553,18 @@
       "kind": "state",
       "label": "Needs attention",
       "occurredAt": "2026-12-18T16:57:28.864Z"
+    },
+    {
+      "pieceId": null,
+      "kind": "state",
+      "label": "Planning",
+      "occurredAt": "2026-12-18T17:03:41.747Z"
+    },
+    {
+      "pieceId": null,
+      "kind": "note",
+      "label": "Planning retry requested with additional context",
+      "occurredAt": "2026-12-18T17:03:41.759Z"
     }
   ]
 }
