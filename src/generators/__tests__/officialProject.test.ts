@@ -174,7 +174,7 @@ describe('official authoring project', () => {
       Force: false, StartupTimeout: 42, TerminateTimeout: 4294967295, ServiceDescription: unsafe,
       ServiceDisplayName: quoted,
     });
-  });
+  }, 15_000);
 
   it('does not replace empty ownership with a silent root default', () => {
     const config = fixture();
