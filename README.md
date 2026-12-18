@@ -33,6 +33,43 @@ The downloaded ZIP is an **authoring project**, not a deployable Machine Configu
 | `deploy.ps1`, `McBuilder.psm1` | Shared publishing wrapper and runtime |
 | `README.md` | Platform- and mode-specific instructions |
 
+### Configuration JSON Schema
+
+The published [config.json JSON Schema](https://petarivanov-msft.github.io/azure-mc-builder/config.schema.json)
+provides editor IntelliSense and validation for hand-authored configuration files. Add its URL as the top-level
+`$schema` property:
+
+```json
+{
+  "$schema": "https://petarivanov-msft.github.io/azure-mc-builder/config.schema.json",
+  "configName": "Example",
+  "platform": "Windows",
+  "mode": "Audit",
+  "version": "1.0.0",
+  "description": "",
+  "resources": []
+}
+```
+
+### Headless CLI
+
+From a checkout, run `npm ci` to install dependencies and build the CLI. The package is private and is
+not published to npm. Use Node.js 20.19+ or 22.12+ as required by the build tooling.
+
+```sh
+npx mc-builder list-templates
+npx mc-builder validate --config config.json
+npx mc-builder export --config config.json --output ./project
+npx mc-builder export --config config.json --output ./project.zip --zip
+```
+
+Validation uses the same import migration and official readiness checks as the browser. Templates are
+listed in catalog order with platform and resource count, separated by tabs. Export stages the complete
+source project before publishing it; the output path must not already exist. Remove or choose another
+path to export again. Commands return exit code 0 on success and 1 with an error on stderr on failure.
+An older configuration without project metadata receives a new policy identity when imported; save the
+exported `config.json` to preserve that identity for future exports.
+
 ## Build, Test, Publish
 
 The browser never generates a final MOF, metaconfig or policy definition. The DSC compiler and

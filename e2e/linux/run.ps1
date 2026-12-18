@@ -5,11 +5,11 @@
 
 .DESCRIPTION
     Builds e2e/linux/Containerfile (Ubuntu or Debian) or Containerfile.rpm (Azure Linux) with systemd, sshd and PowerShell, starts it privileged with
-    systemd as PID 1, and runs e2e/matrix/run-matrix.ps1 inside it as root against a matrix exported by
-    src/generators/__tests__/exportMatrix.test.ts. Works with Podman (locally) and Docker (CI).
+    systemd as PID 1, and runs e2e/matrix/run-matrix.ps1 inside it as root against a matrix exported by the Node CLI.
+    Works with Podman (locally) and Docker (CI).
 
 .EXAMPLE
-    $env:MC_MATRIX_OUT = './matrix-out'; npx vitest run src/generators/__tests__/exportMatrix.test.ts
+    npm run export-matrix -- --output ./matrix-out
     ./e2e/linux/run.ps1 -MatrixPath ./matrix-out
 #>
 [CmdletBinding()]

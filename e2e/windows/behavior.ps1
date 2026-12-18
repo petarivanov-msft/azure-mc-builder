@@ -4,7 +4,7 @@
     Checks that the Azure Update Manager settings templates report and correct the right things on Azure VMs and Arc servers.
 
 .DESCRIPTION
-    Runs on a DISPOSABLE, elevated Windows host against a matrix exported by src/generators/__tests__/exportMatrix.test.ts.
+    Runs on a DISPOSABLE, elevated Windows host against a matrix exported by the Node CLI.
     For each scenario it puts the Windows Update policy keys, the Microsoft Update service registration and a stand-in
     'himds' service (the Arc agent's service, which the Microsoft Update check uses to tell Arc from an Azure VM) into a
     known state, evaluates the real package with the real Machine Configuration agent through test.ps1, and asserts the
