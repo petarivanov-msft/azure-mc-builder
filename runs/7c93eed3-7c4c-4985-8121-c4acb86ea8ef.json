@@ -14,10 +14,10 @@
     "deviceName": "18e27b63c72d",
     "epoch": 1,
     "claimedAt": "2026-12-18T13:55:28.480Z",
-    "lastHeartbeatAt": "2026-12-18T14:18:32.740Z"
+    "lastHeartbeatAt": "2026-12-18T14:18:36.740Z"
   },
-  "snapshotVersion": 103,
-  "updatedAt": "2026-12-18T14:16:57.917Z",
+  "snapshotVersion": 109,
+  "updatedAt": "2026-12-18T14:18:35.314Z",
   "createdAt": "2026-12-18T13:55:28.480Z",
   "requester": {
     "login": "petarivanov-msft",
@@ -55,9 +55,9 @@
     }
   },
   "status": {
-    "state": "working",
-    "resumeState": null,
-    "attentionCode": null,
+    "state": "needs_attention",
+    "resumeState": "working",
+    "attentionCode": "PIECES_BLOCKED",
     "attentionNote": null,
     "pendingFeedback": null,
     "planCorrectionUsed": false,
@@ -270,7 +270,7 @@
       ],
       "dependsOn": [],
       "state": "implementing",
-      "blocker": null,
+      "blocker": "implementer_failed",
       "issueNumber": null,
       "issueId": null,
       "issueUrl": null,
@@ -288,7 +288,7 @@
       "attempts": 2,
       "retryGuidance": null,
       "closedPrs": [],
-      "updatedAt": "2026-12-18T14:17:02.110Z"
+      "updatedAt": "2026-12-18T14:18:35.309Z"
     },
     {
       "pieceId": "generator-provenance",
@@ -540,19 +540,19 @@
       "sessionId": "207d9138-d427-40a4-9a41-5bc325d3ffa4",
       "sessionUrl": null,
       "headSha": "3913f38b1970ed5416a41d7881c0b818a8fb6be1",
-      "pendingTurnId": "mention:implement:repository-cleanup:2",
-      "providerState": "in_progress",
-      "observedAt": "2026-12-18T14:18:02.412Z",
+      "pendingTurnId": null,
+      "providerState": "completed",
+      "observedAt": "2026-12-18T14:18:34.917Z",
       "readMarker": 1797603470158,
-      "turnEndedAt": null,
-      "active": true,
+      "turnEndedAt": "2026-12-18T14:18:34.917Z",
+      "active": false,
       "usageSource": "tasks_api",
       "usage": {
         "aiCredits": 43.920491,
         "premiumRequests": null
       },
       "createdAt": "2026-12-18T14:17:01.301Z",
-      "updatedAt": "2026-12-18T14:18:02.412Z"
+      "updatedAt": "2026-12-18T14:18:35.308Z"
     }
   ],
   "reviewRounds": [
@@ -692,9 +692,9 @@
         "aiCredits": 43.920491,
         "premiumRequests": null
       },
-      "observationMarker": 1797603480216,
+      "observationMarker": 1797603510687,
       "createdAt": "2026-12-18T14:17:32.404Z",
-      "updatedAt": "2026-12-18T14:18:02.412Z"
+      "updatedAt": "2026-12-18T14:18:34.918Z"
     }
   ],
   "conflictStage": null,
@@ -851,6 +851,18 @@
       "kind": "effect",
       "label": "Posted a comment",
       "occurredAt": "2026-12-18T14:17:02.105Z"
+    },
+    {
+      "pieceId": "repository-cleanup",
+      "kind": "note",
+      "label": "Copilot made no changes",
+      "occurredAt": "2026-12-18T14:18:35.309Z"
+    },
+    {
+      "pieceId": null,
+      "kind": "state",
+      "label": "Needs attention",
+      "occurredAt": "2026-12-18T14:18:35.314Z"
     }
   ]
 }
