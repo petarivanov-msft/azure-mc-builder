@@ -14,10 +14,10 @@
     "deviceName": "18e27b63c72d",
     "epoch": 1,
     "claimedAt": "2026-12-18T13:54:18.719Z",
-    "lastHeartbeatAt": "2026-12-18T13:59:28.460Z"
+    "lastHeartbeatAt": "2026-12-18T14:00:16.490Z"
   },
-  "snapshotVersion": 27,
-  "updatedAt": "2026-12-18T13:59:28.387Z",
+  "snapshotVersion": 30,
+  "updatedAt": "2026-12-18T14:00:14.768Z",
   "createdAt": "2026-12-18T13:54:18.719Z",
   "requester": {
     "login": "petarivanov-msft",
@@ -55,7 +55,7 @@
     }
   },
   "status": {
-    "state": "awaiting_approval",
+    "state": "working",
     "resumeState": null,
     "attentionCode": null,
     "attentionNote": null,
@@ -227,13 +227,156 @@
       },
       "headSha": "ef7e235cd9054c2a624f7ea6fc3df487d6e99d60",
       "outsideFiles": 0,
-      "decision": null,
+      "decision": "approve",
       "feedback": null,
-      "decidedAt": null,
+      "decidedAt": "2026-12-18T14:00:14.767Z",
       "createdAt": "2026-12-18T13:59:28.384Z"
     }
   ],
-  "pieces": [],
+  "pieces": [
+    {
+      "pieceId": "parameter-model",
+      "ordinal": 1,
+      "title": "Define parameter model and validation",
+      "scope": "Add top-level typed parameter data, backward-compatible parsing, history/persistence/clone/export behavior, and centralized validation for unique names and targets, existing supported scalar properties, matching defaults, and enum allowed values. Do not add UI or policy generation yet.",
+      "acceptanceChecks": [
+        "Old JSON without parameters imports as an empty parameter collection",
+        "Parameterized state survives store actions, local persistence, JSON round-trip, and official config.json export",
+        "Malformed names, dangling targets, duplicates, unsupported types, invalid enums, and default mismatches are rejected",
+        "Parameter targets follow resource removal and cloning without stale references"
+      ],
+      "dependsOn": [],
+      "state": "pending",
+      "blocker": null,
+      "issueNumber": null,
+      "issueId": null,
+      "issueUrl": null,
+      "prNumber": null,
+      "prUrl": null,
+      "headSha": null,
+      "headRef": null,
+      "roundsUsed": 0,
+      "openFindings": null,
+      "checks": null,
+      "checksPassed": null,
+      "checksTotal": null,
+      "checksWaitStartedAt": null,
+      "assignedAt": null,
+      "attempts": 0,
+      "retryGuidance": null,
+      "closedPrs": [],
+      "updatedAt": "2026-12-18T14:00:14.767Z"
+    },
+    {
+      "pieceId": "parameter-editor",
+      "ordinal": 2,
+      "title": "Add property parameter editor",
+      "scope": "Extend PropertyPanel with a clear per-property policy-parameter affordance and schema-aware metadata/default controls. Use model validation for inline errors, preserve undo/redo and coalesced text edits, and keep unsupported properties disabled with an explanation.",
+      "acceptanceChecks": [
+        "An eligible property can be exposed and its metadata edited in the UI",
+        "Enum properties expose allowed values and invalid choices are visible",
+        "Unsupported properties cannot be parameterized",
+        "Removing a parameter or resource is undoable and persists correctly",
+        "Export/import round-trip preserves every user-edited parameter field"
+      ],
+      "dependsOn": [
+        "parameter-model"
+      ],
+      "state": "pending",
+      "blocker": null,
+      "issueNumber": null,
+      "issueId": null,
+      "issueUrl": null,
+      "prNumber": null,
+      "prUrl": null,
+      "headSha": null,
+      "headRef": null,
+      "roundsUsed": 0,
+      "openFindings": null,
+      "checks": null,
+      "checksPassed": null,
+      "checksTotal": null,
+      "checksWaitStartedAt": null,
+      "assignedAt": null,
+      "attempts": 0,
+      "retryGuidance": null,
+      "closedPrs": [],
+      "updatedAt": "2026-12-18T14:00:14.767Z"
+    },
+    {
+      "pieceId": "policy-integration",
+      "ordinal": 3,
+      "title": "Generate policy parameters and guidance",
+      "scope": "Project validated configuration parameters into the official cmdlet's hashtable shape, add Parameter to the New-GuestConfigurationPolicy splat only when non-empty, preserve hash and targeting checks, and generate README PolicyParameterObject examples for configured overrides plus existing Arc/remediation parameters.",
+      "acceptanceChecks": [
+        "New-McPolicy passes exactly the validated non-empty parameter list to the official cmdlet",
+        "Projects without custom parameters retain prior cmdlet invocation behavior",
+        "Generated policy content hash remains bound to the validated package",
+        "Generated README contains one safe assignment override example for each parameter",
+        "Mock runtime contracts cover both parameterized and fixed projects"
+      ],
+      "dependsOn": [
+        "parameter-model"
+      ],
+      "state": "pending",
+      "blocker": null,
+      "issueNumber": null,
+      "issueId": null,
+      "issueUrl": null,
+      "prNumber": null,
+      "prUrl": null,
+      "headSha": null,
+      "headRef": null,
+      "roundsUsed": 0,
+      "openFindings": null,
+      "checks": null,
+      "checksPassed": null,
+      "checksTotal": null,
+      "checksWaitStartedAt": null,
+      "assignedAt": null,
+      "attempts": 0,
+      "retryGuidance": null,
+      "closedPrs": [],
+      "updatedAt": "2026-12-18T14:00:14.767Z"
+    },
+    {
+      "pieceId": "matrix-qualification",
+      "ordinal": 4,
+      "title": "Qualify parameterized official output",
+      "scope": "Add at least one realistic parameterized export-matrix project and extend policy-check to assert parameter presence, metadata, allowed values, and defaults in official output while confirming fixed projects remain fixed. Native evaluation checks only the compile-time default; do not claim local override application.",
+      "acceptanceChecks": [
+        "A matrix project exposes representative scalar and enum parameters",
+        "Generated definition checks map every config parameter to a policy parameter",
+        "Generated defaults and allowed values agree with config and compiled values",
+        "Non-parameterized projects do not gain accidental custom parameters",
+        "Real package evaluation succeeds with the compile-time default on native CI"
+      ],
+      "dependsOn": [
+        "parameter-editor",
+        "policy-integration"
+      ],
+      "state": "pending",
+      "blocker": null,
+      "issueNumber": null,
+      "issueId": null,
+      "issueUrl": null,
+      "prNumber": null,
+      "prUrl": null,
+      "headSha": null,
+      "headRef": null,
+      "roundsUsed": 0,
+      "openFindings": null,
+      "checks": null,
+      "checksPassed": null,
+      "checksTotal": null,
+      "checksWaitStartedAt": null,
+      "assignedAt": null,
+      "attempts": 0,
+      "retryGuidance": null,
+      "closedPrs": [],
+      "updatedAt": "2026-12-18T14:00:14.767Z"
+    }
+  ],
   "sessions": [
     {
       "id": "16f71fd4-18a4-4bbd-9a5e-8a5311c92da7",
@@ -294,6 +437,18 @@
       "attempts": 1,
       "reservedAt": "2026-12-18T13:54:20.069Z",
       "updatedAt": "2026-12-18T13:54:21.237Z"
+    },
+    {
+      "id": "9402c9c7-02e1-4b1f-b94e-ff2d5485ce36",
+      "pieceId": null,
+      "kind": "post_comment",
+      "subject": "comment:decision:1",
+      "state": "in_flight",
+      "providerRef": null,
+      "problemCode": null,
+      "attempts": 1,
+      "reservedAt": "2026-12-18T14:00:16.358Z",
+      "updatedAt": "2026-12-18T14:00:16.360Z"
     }
   ],
   "activity": [
@@ -308,6 +463,12 @@
       "kind": "state",
       "label": "Awaiting approval",
       "occurredAt": "2026-12-18T13:59:28.387Z"
+    },
+    {
+      "pieceId": null,
+      "kind": "state",
+      "label": "Working",
+      "occurredAt": "2026-12-18T14:00:14.768Z"
     }
   ]
 }
