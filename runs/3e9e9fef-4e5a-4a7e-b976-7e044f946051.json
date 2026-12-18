@@ -14,10 +14,10 @@
     "deviceName": "18e27b63c72d",
     "epoch": 1,
     "claimedAt": "2026-12-18T13:54:18.719Z",
-    "lastHeartbeatAt": "2026-12-18T14:38:04.957Z"
+    "lastHeartbeatAt": "2026-12-18T15:08:23.510Z"
   },
-  "snapshotVersion": 194,
-  "updatedAt": "2026-12-18T14:37:35.366Z",
+  "snapshotVersion": 200,
+  "updatedAt": "2026-12-18T15:08:22.872Z",
   "createdAt": "2026-12-18T13:54:18.719Z",
   "requester": {
     "login": "petarivanov-msft",
@@ -55,9 +55,9 @@
     }
   },
   "status": {
-    "state": "working",
-    "resumeState": null,
-    "attentionCode": null,
+    "state": "needs_attention",
+    "resumeState": "working",
+    "attentionCode": "PIECES_BLOCKED",
     "attentionNote": null,
     "pendingFeedback": null,
     "planCorrectionUsed": false,
@@ -247,7 +247,7 @@
       ],
       "dependsOn": [],
       "state": "in_review",
-      "blocker": null,
+      "blocker": "workflow_approval",
       "issueNumber": null,
       "issueId": null,
       "issueUrl": null,
@@ -258,14 +258,14 @@
       "roundsUsed": 1,
       "openFindings": null,
       "checks": "awaiting_approval",
-      "checksPassed": 3,
-      "checksTotal": 3,
+      "checksPassed": 4,
+      "checksTotal": 4,
       "checksWaitStartedAt": null,
       "assignedAt": "2026-12-18T14:00:20.361Z",
       "attempts": 1,
       "retryGuidance": null,
       "closedPrs": [],
-      "updatedAt": "2026-12-18T14:30:57.923Z"
+      "updatedAt": "2026-12-18T15:08:22.867Z"
     },
     {
       "pieceId": "parameter-editor",
@@ -601,15 +601,15 @@
       },
       "commentId": null,
       "followUpRef": null,
-      "apiReviewStatus": "pending",
+      "apiReviewStatus": "skipped",
       "apiReviewHeadSha": "3f606afafa02bee9db56d95530bbd4499aa2a72b",
       "apiReviewProviderRef": "RR_kwDORuqUA87_C4jV",
       "apiReviewRequestedAt": "2026-12-18T14:38:03.070Z",
-      "apiReviewCompletedAt": null,
-      "apiReviewReason": null,
+      "apiReviewCompletedAt": "2026-12-18T15:08:20.729Z",
+      "apiReviewReason": "TIMEOUT",
       "apiReviewFindingCount": null,
       "createdAt": "2026-12-18T14:31:28.983Z",
-      "updatedAt": "2026-12-18T14:38:04.048Z"
+      "updatedAt": "2026-12-18T15:08:20.730Z"
     }
   ],
   "costCheckpoints": [
@@ -797,6 +797,18 @@
       "attempts": 1,
       "reservedAt": "2026-12-18T14:38:03.071Z",
       "updatedAt": "2026-12-18T14:38:04.047Z"
+    },
+    {
+      "id": "10577b1f-01e0-4d4d-a119-2cf0494c418b",
+      "pieceId": "parameter-model",
+      "kind": "approve_workflow_run",
+      "subject": "approve:50317038740:3f606afafa02bee9db56d95530bbd4499aa2a72b",
+      "state": "failed",
+      "providerRef": null,
+      "problemCode": "ACCESS_DENIED",
+      "attempts": 1,
+      "reservedAt": "2026-12-18T15:08:22.028Z",
+      "updatedAt": "2026-12-18T15:08:22.284Z"
     }
   ],
   "activity": [
@@ -859,6 +871,24 @@
       "kind": "note",
       "label": "Copilot API review: scheduled",
       "occurredAt": "2026-12-18T14:38:04.049Z"
+    },
+    {
+      "pieceId": "parameter-model",
+      "kind": "note",
+      "label": "Copilot remediation: skipped",
+      "occurredAt": "2026-12-18T15:08:20.730Z"
+    },
+    {
+      "pieceId": "parameter-model",
+      "kind": "note",
+      "label": "Copilot API review: skipped (TIMEOUT); continuing to merge readiness.",
+      "occurredAt": "2026-12-18T15:08:20.730Z"
+    },
+    {
+      "pieceId": null,
+      "kind": "state",
+      "label": "Needs attention",
+      "occurredAt": "2026-12-18T15:08:22.872Z"
     }
   ]
 }
