@@ -14,9 +14,9 @@
     "deviceName": "18e27b63c72d",
     "epoch": 1,
     "claimedAt": "2026-12-18T13:55:22.360Z",
-    "lastHeartbeatAt": "2026-12-18T16:11:38.533Z"
+    "lastHeartbeatAt": "2026-12-18T16:12:14.536Z"
   },
-  "snapshotVersion": 243,
+  "snapshotVersion": 246,
   "updatedAt": "2026-12-18T16:11:36.587Z",
   "createdAt": "2026-12-18T13:55:22.360Z",
   "requester": {
@@ -576,6 +576,27 @@
       },
       "createdAt": "2026-12-18T16:02:55.733Z",
       "updatedAt": "2026-12-18T16:11:36.586Z"
+    },
+    {
+      "id": "e8f367e1-3bcd-4711-b801-47e15d47e126",
+      "pieceId": "node-cli",
+      "role": "reviewer",
+      "workMode": "github_managed",
+      "model": "auto",
+      "reasoningEffort": null,
+      "sessionId": null,
+      "sessionUrl": null,
+      "headSha": "bb2bc836fa20b438b87b582dcaae9e1591c1b275",
+      "pendingTurnId": "mention:review:node-cli:1",
+      "providerState": null,
+      "observedAt": null,
+      "readMarker": null,
+      "turnEndedAt": null,
+      "active": true,
+      "usageSource": null,
+      "usage": null,
+      "createdAt": "2026-12-18T16:12:11.192Z",
+      "updatedAt": "2026-12-18T16:12:11.192Z"
     }
   ],
   "reviewRounds": [
@@ -627,6 +648,26 @@
       "apiReviewFindingCount": null,
       "createdAt": "2026-12-18T14:08:22.769Z",
       "updatedAt": "2026-12-18T14:58:00.796Z"
+    },
+    {
+      "pieceId": "node-cli",
+      "attempt": 1,
+      "headSha": "bb2bc836fa20b438b87b582dcaae9e1591c1b275",
+      "reviewerSession": "e8f367e1-3bcd-4711-b801-47e15d47e126",
+      "state": "reviewing",
+      "counted": false,
+      "verdict": null,
+      "commentId": null,
+      "followUpRef": null,
+      "apiReviewStatus": null,
+      "apiReviewHeadSha": null,
+      "apiReviewProviderRef": null,
+      "apiReviewRequestedAt": null,
+      "apiReviewCompletedAt": null,
+      "apiReviewReason": null,
+      "apiReviewFindingCount": null,
+      "createdAt": "2026-12-18T16:12:12.742Z",
+      "updatedAt": "2026-12-18T16:12:12.742Z"
     },
     {
       "pieceId": "schema-version",
@@ -1043,6 +1084,18 @@
       "attempts": 1,
       "reservedAt": "2026-12-18T16:02:55.734Z",
       "updatedAt": "2026-12-18T16:02:56.461Z"
+    },
+    {
+      "id": "ee4481e5-1dda-40c5-a2f8-ca744e35449e",
+      "pieceId": "node-cli",
+      "kind": "post_comment",
+      "subject": "mention:review:node-cli:1",
+      "state": "confirmed",
+      "providerRef": "7846123116",
+      "problemCode": null,
+      "attempts": 1,
+      "reservedAt": "2026-12-18T16:12:11.193Z",
+      "updatedAt": "2026-12-18T16:12:12.740Z"
     }
   ],
   "activity": [
@@ -1183,6 +1236,12 @@
       "kind": "effect",
       "label": "Posted a comment",
       "occurredAt": "2026-12-18T16:02:56.461Z"
+    },
+    {
+      "pieceId": "node-cli",
+      "kind": "effect",
+      "label": "Posted a comment",
+      "occurredAt": "2026-12-18T16:12:12.741Z"
     }
   ]
 }
