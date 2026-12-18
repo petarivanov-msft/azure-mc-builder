@@ -14,9 +14,9 @@
     "deviceName": "18e27b63c72d",
     "epoch": 1,
     "claimedAt": "2026-12-18T14:37:43.596Z",
-    "lastHeartbeatAt": "2026-12-18T14:51:35.206Z"
+    "lastHeartbeatAt": "2026-12-18T14:52:05.208Z"
   },
-  "snapshotVersion": 66,
+  "snapshotVersion": 69,
   "updatedAt": "2026-12-18T14:51:33.798Z",
   "createdAt": "2026-12-18T14:37:43.596Z",
   "requester": {
@@ -448,9 +448,51 @@
       },
       "createdAt": "2026-12-18T14:44:19.145Z",
       "updatedAt": "2026-12-18T14:51:33.798Z"
+    },
+    {
+      "id": "4f762cd2-d3f4-4504-9abc-8bb0f615ee31",
+      "pieceId": "analyzer-baseline",
+      "role": "reviewer",
+      "workMode": "github_managed",
+      "model": "auto",
+      "reasoningEffort": null,
+      "sessionId": null,
+      "sessionUrl": null,
+      "headSha": "bd4f6e1d08adcc7119d00b4311a1f0395b21935c",
+      "pendingTurnId": "mention:review:analyzer-baseline:1",
+      "providerState": null,
+      "observedAt": null,
+      "readMarker": null,
+      "turnEndedAt": null,
+      "active": true,
+      "usageSource": null,
+      "usage": null,
+      "createdAt": "2026-12-18T14:52:03.972Z",
+      "updatedAt": "2026-12-18T14:52:03.972Z"
     }
   ],
-  "reviewRounds": [],
+  "reviewRounds": [
+    {
+      "pieceId": "analyzer-baseline",
+      "attempt": 1,
+      "headSha": "bd4f6e1d08adcc7119d00b4311a1f0395b21935c",
+      "reviewerSession": "4f762cd2-d3f4-4504-9abc-8bb0f615ee31",
+      "state": "reviewing",
+      "counted": false,
+      "verdict": null,
+      "commentId": null,
+      "followUpRef": null,
+      "apiReviewStatus": null,
+      "apiReviewHeadSha": null,
+      "apiReviewProviderRef": null,
+      "apiReviewRequestedAt": null,
+      "apiReviewCompletedAt": null,
+      "apiReviewReason": null,
+      "apiReviewFindingCount": null,
+      "createdAt": "2026-12-18T14:52:04.731Z",
+      "updatedAt": "2026-12-18T14:52:04.731Z"
+    }
+  ],
   "costCheckpoints": [
     {
       "stage": "planning",
@@ -525,6 +567,18 @@
       "attempts": 1,
       "reservedAt": "2026-12-18T14:44:19.149Z",
       "updatedAt": "2026-12-18T14:44:19.875Z"
+    },
+    {
+      "id": "3f380347-254a-486e-a2d0-d580468e1d0b",
+      "pieceId": "analyzer-baseline",
+      "kind": "post_comment",
+      "subject": "mention:review:analyzer-baseline:1",
+      "state": "confirmed",
+      "providerRef": "7843988900",
+      "problemCode": null,
+      "attempts": 1,
+      "reservedAt": "2026-12-18T14:52:03.975Z",
+      "updatedAt": "2026-12-18T14:52:04.725Z"
     }
   ],
   "activity": [
@@ -557,6 +611,12 @@
       "kind": "effect",
       "label": "Posted a comment",
       "occurredAt": "2026-12-18T14:44:19.877Z"
+    },
+    {
+      "pieceId": "analyzer-baseline",
+      "kind": "effect",
+      "label": "Posted a comment",
+      "occurredAt": "2026-12-18T14:52:04.727Z"
     }
   ]
 }
