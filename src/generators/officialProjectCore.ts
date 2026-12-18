@@ -3,6 +3,7 @@ import { schemasByName } from '../schemas';
 import { getPropertyValue, isMissingProperty, withResourceDefaults } from '../utils/configuration';
 import { generatePs1 } from './ps1Generator';
 import { validateConfig } from '../utils/resourceValidation';
+import { CONFIG_SCHEMA_URL } from '../utils/configurationSchema';
 
 export interface OfficialProjectAssets {
   readonly generatorVersion: string;
@@ -79,7 +80,12 @@ export function getOfficialProjectFiles(input: ConfigurationState, assets: Offic
     return [schema.moduleName, { name: schema.moduleName, version: schema.moduleVersion }];
   })).values()];
   return {
-    'config.json': JSON.stringify({ ...config, dependencies }, null, 2),
+    'config.json': JSON.stringify({
+      ...config,
+      $schema: CONFIG_SCHEMA_URL,
+      generatorVersion: assets.generatorVersion,
+      dependencies,
+    }, null, 2),
     'toolchain.lock.json': JSON.stringify(assets.toolchainLock, null, 2),
     'Configuration.ps1': generatePs1({ ...config, configName: releaseName }),
     'McBuilder.psm1': assets.scripts.runtime,

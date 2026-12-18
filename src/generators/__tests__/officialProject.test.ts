@@ -117,7 +117,10 @@ describe('official authoring project', () => {
     const archive = await JSZip.loadAsync(await (await generateOfficialProject(config)).arrayBuffer());
     expect(await archive.file('McBuilder.psm1')!.async('string')).toBe(files['McBuilder.psm1']);
     expect(JSON.parse(await archive.file('config.json')!.async('string')).project.policyId).toBe(config.project!.policyId);
-    expect(JSON.parse(getOfficialProjectFiles(config)['config.json']).project.policyId).toBe(config.project!.policyId);
+    const exportedConfig = JSON.parse(getOfficialProjectFiles(config)['config.json']);
+    expect(exportedConfig.project.policyId).toBe(config.project!.policyId);
+    expect(exportedConfig.$schema).toBe('https://petarivanov-msft.github.io/azure-mc-builder/config.schema.json');
+    expect(exportedConfig.generatorVersion).toBe(viteOfficialProjectAssets.generatorVersion);
   });
 
   it('migrates old identity once and round-trips the identity across imports', () => {
