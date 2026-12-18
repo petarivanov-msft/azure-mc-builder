@@ -14,10 +14,10 @@
     "deviceName": "18e27b63c72d",
     "epoch": 1,
     "claimedAt": "2026-12-18T13:55:22.360Z",
-    "lastHeartbeatAt": "2026-12-18T16:16:42.573Z"
+    "lastHeartbeatAt": "2026-12-18T16:16:46.571Z"
   },
-  "snapshotVersion": 262,
-  "updatedAt": "2026-12-18T16:11:36.587Z",
+  "snapshotVersion": 267,
+  "updatedAt": "2026-12-18T16:16:44.209Z",
   "createdAt": "2026-12-18T13:55:22.360Z",
   "requester": {
     "login": "petarivanov-msft",
@@ -64,7 +64,7 @@
     "pull": {
       "number": 81,
       "url": "https://github.com/petarivanov-msft/azure-mc-builder/pull/81",
-      "headSha": "bb2bc836fa20b438b87b582dcaae9e1591c1b275",
+      "headSha": "9584e9c39e912b5960f41113f0feb16a914ae624",
       "draft": true
     }
   },
@@ -588,19 +588,19 @@
       "sessionId": "449390d6-8c68-47f1-b3a4-6cfd55170000",
       "sessionUrl": null,
       "headSha": "bb2bc836fa20b438b87b582dcaae9e1591c1b275",
-      "pendingTurnId": "mention:review:node-cli:1",
-      "providerState": "in_progress",
-      "observedAt": "2026-12-18T16:16:10.802Z",
+      "pendingTurnId": null,
+      "providerState": "completed",
+      "observedAt": "2026-12-18T16:16:43.552Z",
       "readMarker": 1797610384899,
-      "turnEndedAt": null,
-      "active": true,
+      "turnEndedAt": "2026-12-18T16:16:43.552Z",
+      "active": false,
       "usageSource": "tasks_api",
       "usage": {
         "aiCredits": 14.80058715,
         "premiumRequests": null
       },
       "createdAt": "2026-12-18T16:12:11.192Z",
-      "updatedAt": "2026-12-18T16:16:10.802Z"
+      "updatedAt": "2026-12-18T16:16:44.208Z"
     }
   ],
   "reviewRounds": [
@@ -658,9 +658,43 @@
       "attempt": 1,
       "headSha": "bb2bc836fa20b438b87b582dcaae9e1591c1b275",
       "reviewerSession": "e8f367e1-3bcd-4711-b801-47e15d47e126",
-      "state": "reviewing",
+      "state": "posted",
       "counted": false,
-      "verdict": null,
+      "verdict": {
+        "schemaVersion": 2,
+        "pieceId": "node-cli",
+        "round": 1,
+        "headSha": "bb2bc836fa20b438b87b582dcaae9e1591c1b275",
+        "verdict": "approve",
+        "criteriaChecks": [
+          {
+            "index": 1,
+            "status": "pass",
+            "evidence": "src/node/cli.ts parses configuration with parseConfiguration and calls validateOfficialConfig; cli.test.ts covers valid input and structural and official validation failures."
+          },
+          {
+            "index": 2,
+            "status": "pass",
+            "evidence": "The export command writes every generated file to a directory after staging; cli.test.ts verifies the complete directory and error behavior for invalid input and existing destinations."
+          },
+          {
+            "index": 3,
+            "status": "pass",
+            "evidence": "cli.test.ts extracts the CLI and browser ZIPs and compares entry names and bytes with the generated file map; Linux directory export is also checked against browser output."
+          },
+          {
+            "index": 4,
+            "status": "pass",
+            "evidence": "list-templates uses the shared catalog; cli.test.ts verifies stable output, catalog order, platform, and resource count."
+          },
+          {
+            "index": 5,
+            "status": "pass",
+            "evidence": "The built CLI runs as Node from a temporary working directory and from a temporary package installation without browser state or Vitest; targeted tests and production build pass."
+          }
+        ],
+        "findings": []
+      },
       "commentId": null,
       "followUpRef": null,
       "apiReviewStatus": null,
@@ -671,7 +705,7 @@
       "apiReviewReason": null,
       "apiReviewFindingCount": null,
       "createdAt": "2026-12-18T16:12:12.742Z",
-      "updatedAt": "2026-12-18T16:12:12.742Z"
+      "updatedAt": "2026-12-18T16:16:44.209Z"
     },
     {
       "pieceId": "schema-version",
@@ -930,9 +964,9 @@
         "aiCredits": 14.80058715,
         "premiumRequests": null
       },
-      "observationMarker": 1797610566534,
+      "observationMarker": 1797610596944,
       "createdAt": "2026-12-18T16:12:37.089Z",
-      "updatedAt": "2026-12-18T16:16:10.803Z"
+      "updatedAt": "2026-12-18T16:16:43.553Z"
     }
   ],
   "conflictStage": null,
