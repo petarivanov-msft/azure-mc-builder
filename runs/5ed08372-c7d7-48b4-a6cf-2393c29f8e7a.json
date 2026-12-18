@@ -14,10 +14,10 @@
     "deviceName": "18e27b63c72d",
     "epoch": 1,
     "claimedAt": "2026-12-18T15:53:26.011Z",
-    "lastHeartbeatAt": "2026-12-18T17:21:40.258Z"
+    "lastHeartbeatAt": "2026-12-18T17:34:24.574Z"
   },
-  "snapshotVersion": 165,
-  "updatedAt": "2026-12-18T17:21:34.203Z",
+  "snapshotVersion": 197,
+  "updatedAt": "2026-12-18T17:34:23.933Z",
   "createdAt": "2026-12-18T15:53:26.011Z",
   "requester": {
     "login": "petarivanov-msft",
@@ -55,10 +55,10 @@
     }
   },
   "status": {
-    "state": "working",
-    "resumeState": null,
-    "attentionCode": null,
-    "attentionNote": null,
+    "state": "needs_attention",
+    "resumeState": "working",
+    "attentionCode": "PIECES_BLOCKED",
+    "attentionNote": "The implementation and scoped checks pass, but I’m blocked on required verification: `pwsh` is not installed, and Software Factory policy rejects both bundled `/app/...` scripts before execution. Can you provide a workspace-authorized `pwsh` runtime and allow the `check-scope.mjs` / `stage-evidence.mjs` invocations (or confirm they should remain reported as environment-blocked)?\nChoices:\n1. Provide/enable required runtimes and scripts\n2. Keep the current blockers and accept documented best-effort verification\n3. Run the remaining verification externally",
     "pendingFeedback": null,
     "planCorrectionUsed": false,
     "pull": {
@@ -287,7 +287,7 @@
       ],
       "dependsOn": [],
       "state": "implementing",
-      "blocker": null,
+      "blocker": "implementer_failed",
       "issueNumber": null,
       "issueId": null,
       "issueUrl": null,
@@ -305,7 +305,7 @@
       "attempts": 2,
       "retryGuidance": null,
       "closedPrs": [],
-      "updatedAt": "2026-12-18T17:21:39.216Z"
+      "updatedAt": "2026-12-18T17:34:23.930Z"
     },
     {
       "pieceId": "fluent-feedback-downloads",
@@ -613,16 +613,19 @@
       "sessionId": "033de11d-c028-47ff-9b4b-ad97571ea5e2",
       "sessionUrl": null,
       "headSha": "55e2dd70508923d9ef656ef07ce610ecc0dabfdb",
-      "pendingTurnId": "implement_piece",
-      "providerState": "in_progress",
-      "observedAt": "2026-12-18T17:21:40.001Z",
+      "pendingTurnId": null,
+      "providerState": "failed",
+      "observedAt": "2026-12-18T17:34:22.567Z",
       "readMarker": null,
-      "turnEndedAt": null,
-      "active": true,
-      "usageSource": null,
-      "usage": null,
+      "turnEndedAt": "2026-12-18T17:34:22.567Z",
+      "active": false,
+      "usageSource": "sdk",
+      "usage": {
+        "aiCredits": 24.54654,
+        "premiumRequests": 1
+      },
       "createdAt": "2026-12-18T17:21:39.215Z",
-      "updatedAt": "2026-12-18T17:21:40.002Z"
+      "updatedAt": "2026-12-18T17:34:23.930Z"
     }
   ],
   "reviewRounds": [],
@@ -711,6 +714,23 @@
       "observationMarker": 1797614460883,
       "createdAt": "2026-12-18T17:21:00.885Z",
       "updatedAt": "2026-12-18T17:21:00.885Z"
+    },
+    {
+      "stage": "implementation",
+      "runSessionId": "3ee03837-80b8-41e2-87cf-b1f257cbd0af",
+      "source": "sdk",
+      "sourceId": "033de11d-c028-47ff-9b4b-ad97571ea5e2",
+      "usage": {
+        "aiCredits": 24.54654,
+        "premiumRequests": 1
+      },
+      "sourceCoverage": {
+        "aiCredits": 24.54654,
+        "premiumRequests": 1
+      },
+      "observationMarker": 1797615262567,
+      "createdAt": "2026-12-18T17:34:22.569Z",
+      "updatedAt": "2026-12-18T17:34:22.569Z"
     }
   ],
   "conflictStage": null,
@@ -742,174 +762,6 @@
     }
   ],
   "activity": [
-    {
-      "pieceId": null,
-      "kind": "state",
-      "label": "Needs attention",
-      "occurredAt": "2026-12-18T15:57:39.564Z"
-    },
-    {
-      "pieceId": null,
-      "kind": "state",
-      "label": "Planning",
-      "occurredAt": "2026-12-18T16:32:50.150Z"
-    },
-    {
-      "pieceId": null,
-      "kind": "turn_started",
-      "label": "Turn started",
-      "occurredAt": "2026-12-18T16:32:59.384Z"
-    },
-    {
-      "pieceId": null,
-      "kind": "tool",
-      "label": "Used a tool",
-      "occurredAt": "2026-12-18T16:33:03.052Z"
-    },
-    {
-      "pieceId": null,
-      "kind": "tool",
-      "label": "Searched",
-      "occurredAt": "2026-12-18T16:33:12.810Z"
-    },
-    {
-      "pieceId": null,
-      "kind": "tool",
-      "label": "Used a tool",
-      "occurredAt": "2026-12-18T16:33:22.721Z"
-    },
-    {
-      "pieceId": null,
-      "kind": "tool",
-      "label": "Searched",
-      "occurredAt": "2026-12-18T16:33:34.567Z"
-    },
-    {
-      "pieceId": null,
-      "kind": "tool",
-      "label": "Used a tool",
-      "occurredAt": "2026-12-18T16:33:34.611Z"
-    },
-    {
-      "pieceId": null,
-      "kind": "tool",
-      "label": "Searched",
-      "occurredAt": "2026-12-18T16:33:34.613Z"
-    },
-    {
-      "pieceId": null,
-      "kind": "tool",
-      "label": "Used a tool",
-      "occurredAt": "2026-12-18T16:33:55.934Z"
-    },
-    {
-      "pieceId": null,
-      "kind": "tool",
-      "label": "Searched",
-      "occurredAt": "2026-12-18T16:33:55.938Z"
-    },
-    {
-      "pieceId": null,
-      "kind": "tool",
-      "label": "Ran a command",
-      "occurredAt": "2026-12-18T16:33:56.008Z"
-    },
-    {
-      "pieceId": null,
-      "kind": "tool",
-      "label": "Used a tool",
-      "occurredAt": "2026-12-18T16:34:36.578Z"
-    },
-    {
-      "pieceId": null,
-      "kind": "tool",
-      "label": "Searched",
-      "occurredAt": "2026-12-18T16:34:36.580Z"
-    },
-    {
-      "pieceId": null,
-      "kind": "tool",
-      "label": "Ran a command",
-      "occurredAt": "2026-12-18T16:34:36.582Z"
-    },
-    {
-      "pieceId": null,
-      "kind": "tool",
-      "label": "Searched",
-      "occurredAt": "2026-12-18T16:35:11.895Z"
-    },
-    {
-      "pieceId": null,
-      "kind": "tool",
-      "label": "Used a tool",
-      "occurredAt": "2026-12-18T16:35:11.897Z"
-    },
-    {
-      "pieceId": null,
-      "kind": "tool",
-      "label": "Edited files",
-      "occurredAt": "2026-12-18T16:36:45.225Z"
-    },
-    {
-      "pieceId": null,
-      "kind": "tool",
-      "label": "Ran a command",
-      "occurredAt": "2026-12-18T16:36:48.718Z"
-    },
-    {
-      "pieceId": null,
-      "kind": "tool",
-      "label": "Used a tool",
-      "occurredAt": "2026-12-18T16:37:01.755Z"
-    },
-    {
-      "pieceId": null,
-      "kind": "tool",
-      "label": "Ran a command",
-      "occurredAt": "2026-12-18T16:37:01.756Z"
-    },
-    {
-      "pieceId": null,
-      "kind": "tool",
-      "label": "Used a tool",
-      "occurredAt": "2026-12-18T16:37:23.106Z"
-    },
-    {
-      "pieceId": null,
-      "kind": "note",
-      "label": "Waiting for requester input",
-      "occurredAt": "2026-12-18T16:37:23.109Z"
-    },
-    {
-      "pieceId": null,
-      "kind": "state",
-      "label": "Needs attention",
-      "occurredAt": "2026-12-18T16:37:26.976Z"
-    },
-    {
-      "pieceId": null,
-      "kind": "state",
-      "label": "Planning",
-      "occurredAt": "2026-12-18T16:52:31.526Z"
-    },
-    {
-      "pieceId": null,
-      "kind": "note",
-      "label": "Planning retry requested with additional context",
-      "occurredAt": "2026-12-18T16:52:31.526Z"
-    },
-    {
-      "pieceId": null,
-      "kind": "turn_started",
-      "label": "Turn started",
-      "occurredAt": "2026-12-18T16:52:41.082Z"
-    },
-    {
-      "pieceId": null,
-      "kind": "tool",
-      "label": "Used a tool",
-      "occurredAt": "2026-12-18T16:52:44.955Z"
-    },
     {
       "pieceId": null,
       "kind": "tool",
@@ -1341,6 +1193,174 @@
       "kind": "state",
       "label": "Working",
       "occurredAt": "2026-12-18T17:21:34.203Z"
+    },
+    {
+      "pieceId": "schema-driven-editors",
+      "kind": "turn_started",
+      "label": "Turn started",
+      "occurredAt": "2026-12-18T17:21:42.018Z"
+    },
+    {
+      "pieceId": "schema-driven-editors",
+      "kind": "tool",
+      "label": "Used a tool",
+      "occurredAt": "2026-12-18T17:21:49.365Z"
+    },
+    {
+      "pieceId": "schema-driven-editors",
+      "kind": "note",
+      "label": "Inspecting scoped files and establishing a clean implementation baseline",
+      "occurredAt": "2026-12-18T17:21:56.001Z"
+    },
+    {
+      "pieceId": "schema-driven-editors",
+      "kind": "tool",
+      "label": "Ran a command",
+      "occurredAt": "2026-12-18T17:22:03.314Z"
+    },
+    {
+      "pieceId": "schema-driven-editors",
+      "kind": "tool",
+      "label": "Used a tool",
+      "occurredAt": "2026-12-18T17:22:12.712Z"
+    },
+    {
+      "pieceId": "schema-driven-editors",
+      "kind": "tool",
+      "label": "Ran a command",
+      "occurredAt": "2026-12-18T17:22:28.600Z"
+    },
+    {
+      "pieceId": "schema-driven-editors",
+      "kind": "tool",
+      "label": "Used a tool",
+      "occurredAt": "2026-12-18T17:25:33.980Z"
+    },
+    {
+      "pieceId": "schema-driven-editors",
+      "kind": "tool",
+      "label": "Ran a command",
+      "occurredAt": "2026-12-18T17:25:38.854Z"
+    },
+    {
+      "pieceId": "schema-driven-editors",
+      "kind": "tool",
+      "label": "Searched",
+      "occurredAt": "2026-12-18T17:26:02.721Z"
+    },
+    {
+      "pieceId": "schema-driven-editors",
+      "kind": "tool",
+      "label": "Used a tool",
+      "occurredAt": "2026-12-18T17:26:02.722Z"
+    },
+    {
+      "pieceId": "schema-driven-editors",
+      "kind": "tool",
+      "label": "Ran a command",
+      "occurredAt": "2026-12-18T17:26:08.830Z"
+    },
+    {
+      "pieceId": "schema-driven-editors",
+      "kind": "tool",
+      "label": "Used a tool",
+      "occurredAt": "2026-12-18T17:27:52.117Z"
+    },
+    {
+      "pieceId": "schema-driven-editors",
+      "kind": "note",
+      "label": "Implementing schema-driven editor metadata and focused regression coverage",
+      "occurredAt": "2026-12-18T17:27:52.118Z"
+    },
+    {
+      "pieceId": "schema-driven-editors",
+      "kind": "tool",
+      "label": "Searched",
+      "occurredAt": "2026-12-18T17:27:54.833Z"
+    },
+    {
+      "pieceId": "schema-driven-editors",
+      "kind": "tool",
+      "label": "Edited files",
+      "occurredAt": "2026-12-18T17:28:15.631Z"
+    },
+    {
+      "pieceId": "schema-driven-editors",
+      "kind": "tool",
+      "label": "Used a tool",
+      "occurredAt": "2026-12-18T17:28:22.122Z"
+    },
+    {
+      "pieceId": "schema-driven-editors",
+      "kind": "tool",
+      "label": "Ran a command",
+      "occurredAt": "2026-12-18T17:28:27.300Z"
+    },
+    {
+      "pieceId": "schema-driven-editors",
+      "kind": "tool",
+      "label": "Searched",
+      "occurredAt": "2026-12-18T17:31:16.687Z"
+    },
+    {
+      "pieceId": "schema-driven-editors",
+      "kind": "tool",
+      "label": "Ran a command",
+      "occurredAt": "2026-12-18T17:31:30.445Z"
+    },
+    {
+      "pieceId": "schema-driven-editors",
+      "kind": "tool",
+      "label": "Edited files",
+      "occurredAt": "2026-12-18T17:31:35.216Z"
+    },
+    {
+      "pieceId": "schema-driven-editors",
+      "kind": "tool",
+      "label": "Ran a command",
+      "occurredAt": "2026-12-18T17:31:38.397Z"
+    },
+    {
+      "pieceId": "schema-driven-editors",
+      "kind": "tool",
+      "label": "Used a tool",
+      "occurredAt": "2026-12-18T17:33:56.736Z"
+    },
+    {
+      "pieceId": "schema-driven-editors",
+      "kind": "tool",
+      "label": "Ran a command",
+      "occurredAt": "2026-12-18T17:33:56.737Z"
+    },
+    {
+      "pieceId": "schema-driven-editors",
+      "kind": "tool",
+      "label": "Edited files",
+      "occurredAt": "2026-12-18T17:34:01.290Z"
+    },
+    {
+      "pieceId": "schema-driven-editors",
+      "kind": "tool",
+      "label": "Used a tool",
+      "occurredAt": "2026-12-18T17:34:15.807Z"
+    },
+    {
+      "pieceId": "schema-driven-editors",
+      "kind": "note",
+      "label": "Waiting for requester input",
+      "occurredAt": "2026-12-18T17:34:22.504Z"
+    },
+    {
+      "pieceId": "schema-driven-editors",
+      "kind": "note",
+      "label": "The implementation and scoped checks pass, but I’m blocked on required verification: `pwsh` is not installed, and Software Factory policy rejects both bundled `/app/...` scripts before execution. Can ",
+      "occurredAt": "2026-12-18T17:34:23.930Z"
+    },
+    {
+      "pieceId": null,
+      "kind": "state",
+      "label": "Needs attention",
+      "occurredAt": "2026-12-18T17:34:23.933Z"
     }
   ]
 }
