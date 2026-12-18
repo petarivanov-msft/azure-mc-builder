@@ -14,10 +14,10 @@
     "deviceName": "18e27b63c72d",
     "epoch": 1,
     "claimedAt": "2026-12-18T13:55:22.360Z",
-    "lastHeartbeatAt": "2026-12-18T17:18:58.224Z"
+    "lastHeartbeatAt": "2026-12-18T17:20:02.243Z"
   },
-  "snapshotVersion": 342,
-  "updatedAt": "2026-12-18T17:15:22.610Z",
+  "snapshotVersion": 349,
+  "updatedAt": "2026-12-18T17:20:02.146Z",
   "createdAt": "2026-12-18T13:55:22.360Z",
   "requester": {
     "login": "petarivanov-msft",
@@ -64,7 +64,7 @@
     "pull": {
       "number": 81,
       "url": "https://github.com/petarivanov-msft/azure-mc-builder/pull/81",
-      "headSha": "f27c5eab7c3f734cf9feb7e48987fa849f3c58a6",
+      "headSha": "ca98baf3fe4c8ac440345fc90a1ffe7320b5f3e9",
       "draft": true
     }
   },
@@ -638,19 +638,19 @@
       "sessionId": "f42c9e39-60d4-4f69-9940-d2697ccc9007",
       "sessionUrl": null,
       "headSha": "f27c5eab7c3f734cf9feb7e48987fa849f3c58a6",
-      "pendingTurnId": "mention:review:cli-matrix-ci:1",
-      "providerState": "in_progress",
-      "observedAt": "2026-12-18T17:18:57.440Z",
+      "pendingTurnId": null,
+      "providerState": "completed",
+      "observedAt": "2026-12-18T17:20:01.466Z",
       "readMarker": 1797614198977,
-      "turnEndedAt": null,
-      "active": true,
+      "turnEndedAt": "2026-12-18T17:20:01.466Z",
+      "active": false,
       "usageSource": "tasks_api",
       "usage": {
-        "aiCredits": 5.96769075,
+        "aiCredits": 6.71233955,
         "premiumRequests": null
       },
       "createdAt": "2026-12-18T17:15:52.349Z",
-      "updatedAt": "2026-12-18T17:18:57.440Z"
+      "updatedAt": "2026-12-18T17:20:02.146Z"
     }
   ],
   "reviewRounds": [
@@ -659,9 +659,38 @@
       "attempt": 1,
       "headSha": "f27c5eab7c3f734cf9feb7e48987fa849f3c58a6",
       "reviewerSession": "616b8a57-06a6-4676-81fd-b025e0f3fc74",
-      "state": "reviewing",
+      "state": "posted",
       "counted": false,
-      "verdict": null,
+      "verdict": {
+        "schemaVersion": 2,
+        "pieceId": "cli-matrix-ci",
+        "round": 1,
+        "headSha": "f27c5eab7c3f734cf9feb7e48987fa849f3c58a6",
+        "verdict": "approve",
+        "criteriaChecks": [
+          {
+            "index": 1,
+            "status": "pass",
+            "evidence": ".github/workflows/ci.yml runs npm run export-matrix to produce artifacts. The Vitest test now verifies CLI output parity rather than writing CI artifacts."
+          },
+          {
+            "index": 2,
+            "status": "pass",
+            "evidence": "The CLI produces projects/<name>/ and manifest.json with name, kind, platform, mode, resources, dependencies, and needs. The matrix test verifies manifest entries correspond to project directories."
+          },
+          {
+            "index": 3,
+            "status": "pass",
+            "evidence": "exportMatrix.test.ts compares names and bytes from the Vite generator for every exported matrix configuration. The matrix and integration tests passed: 64 tests."
+          },
+          {
+            "index": 4,
+            "status": "pass",
+            "evidence": "The CI workflow retains the site-download and live-check jobs. The reviewed SHA's CI run was action_required with zero jobs; focused local matrix export and parity checks passed."
+          }
+        ],
+        "findings": []
+      },
       "commentId": null,
       "followUpRef": null,
       "apiReviewStatus": null,
@@ -672,7 +701,7 @@
       "apiReviewReason": null,
       "apiReviewFindingCount": null,
       "createdAt": "2026-12-18T17:15:53.851Z",
-      "updatedAt": "2026-12-18T17:15:53.851Z"
+      "updatedAt": "2026-12-18T17:20:02.147Z"
     },
     {
       "pieceId": "core-vite-adapter",
@@ -1061,16 +1090,16 @@
       "source": "tasks_api",
       "sourceId": "f42c9e39-60d4-4f69-9940-d2697ccc9007",
       "usage": {
-        "aiCredits": 1.5428787499999999,
+        "aiCredits": 2.28752755,
         "premiumRequests": null
       },
       "sourceCoverage": {
-        "aiCredits": 5.96769075,
+        "aiCredits": 6.71233955,
         "premiumRequests": null
       },
-      "observationMarker": 1797614332778,
+      "observationMarker": 1797614397242,
       "createdAt": "2026-12-18T17:16:23.446Z",
-      "updatedAt": "2026-12-18T17:18:57.441Z"
+      "updatedAt": "2026-12-18T17:20:01.467Z"
     }
   ],
   "conflictStage": null,
