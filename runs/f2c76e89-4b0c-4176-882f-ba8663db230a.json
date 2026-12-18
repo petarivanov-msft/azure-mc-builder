@@ -14,9 +14,9 @@
     "deviceName": "18e27b63c72d",
     "epoch": 1,
     "claimedAt": "2026-12-18T17:19:06.570Z",
-    "lastHeartbeatAt": "2026-12-18T17:25:02.288Z"
+    "lastHeartbeatAt": "2026-12-18T17:25:08.288Z"
   },
-  "snapshotVersion": 50,
+  "snapshotVersion": 55,
   "updatedAt": "2026-12-18T17:25:01.599Z",
   "createdAt": "2026-12-18T17:19:06.570Z",
   "requester": {
@@ -226,7 +226,7 @@
         "The implementation PR contains the pre-change job graph and approximate baseline durations."
       ],
       "dependsOn": [],
-      "state": "pending",
+      "state": "implementing",
       "blocker": null,
       "issueNumber": null,
       "issueId": null,
@@ -241,11 +241,11 @@
       "checksPassed": null,
       "checksTotal": null,
       "checksWaitStartedAt": null,
-      "assignedAt": "2026-12-18T17:24:21.033Z",
-      "attempts": 1,
-      "retryGuidance": "Allow edits to `.github/workflows/ci.yml` only",
+      "assignedAt": "2026-12-18T17:25:06.882Z",
+      "attempts": 2,
+      "retryGuidance": null,
       "closedPrs": [],
-      "updatedAt": "2026-12-18T17:25:01.598Z"
+      "updatedAt": "2026-12-18T17:25:06.883Z"
     },
     {
       "pieceId": "route-os-jobs",
@@ -406,6 +406,28 @@
       },
       "createdAt": "2026-12-18T17:24:21.034Z",
       "updatedAt": "2026-12-18T17:24:40.923Z"
+    },
+    {
+      "id": "a72f808e-ec42-4555-9fde-e2c07b8d8e94",
+      "pieceId": "detect-changes",
+      "role": "implementer",
+      "workMode": "factory_managed",
+      "model": "mai-code-2",
+      "modelSource": "configured",
+      "reasoningEffort": null,
+      "sessionId": "dd92ad66-1c09-43af-b708-c12bdda497a4",
+      "sessionUrl": null,
+      "headSha": "2e262f7ff4b48d66414b8b4fa983ffad7cbe3d09",
+      "pendingTurnId": "implement_piece",
+      "providerState": "in_progress",
+      "observedAt": "2026-12-18T17:25:07.643Z",
+      "readMarker": null,
+      "turnEndedAt": null,
+      "active": true,
+      "usageSource": null,
+      "usage": null,
+      "createdAt": "2026-12-18T17:25:06.882Z",
+      "updatedAt": "2026-12-18T17:25:07.644Z"
     }
   ],
   "reviewRounds": [],
