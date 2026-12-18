@@ -14,10 +14,10 @@
     "deviceName": "18e27b63c72d",
     "epoch": 1,
     "claimedAt": "2026-12-18T13:54:06.970Z",
-    "lastHeartbeatAt": "2026-12-18T17:44:56.707Z"
+    "lastHeartbeatAt": "2026-12-18T17:45:00.707Z"
   },
-  "snapshotVersion": 643,
-  "updatedAt": "2026-12-18T17:41:23.377Z",
+  "snapshotVersion": 648,
+  "updatedAt": "2026-12-18T17:44:58.080Z",
   "createdAt": "2026-12-18T13:54:06.970Z",
   "requester": {
     "login": "petarivanov-msft",
@@ -64,7 +64,7 @@
     "pull": {
       "number": 79,
       "url": "https://github.com/petarivanov-msft/azure-mc-builder/pull/79",
-      "headSha": "3ca9024dcbba008185433d5f4b0d3e52a4bb3749",
+      "headSha": "c5c23d1405331bb53cf67a3d271b3d35ff5a25d6",
       "draft": true
     }
   },
@@ -962,19 +962,19 @@
       "sessionId": "d3d52318-3732-46be-ae9c-9a8208103c2e",
       "sessionUrl": null,
       "headSha": "3ca9024dcbba008185433d5f4b0d3e52a4bb3749",
-      "pendingTurnId": "mention:review:template-safety:1",
-      "providerState": "in_progress",
-      "observedAt": "2026-12-18T17:44:27.536Z",
+      "pendingTurnId": null,
+      "providerState": "completed",
+      "observedAt": "2026-12-18T17:44:57.411Z",
       "readMarker": 1797615758080,
-      "turnEndedAt": null,
-      "active": true,
+      "turnEndedAt": "2026-12-18T17:44:57.411Z",
+      "active": false,
       "usageSource": "tasks_api",
       "usage": {
-        "aiCredits": 185.97921835,
+        "aiCredits": 186.8172146,
         "premiumRequests": null
       },
       "createdAt": "2026-12-18T17:41:52.679Z",
-      "updatedAt": "2026-12-18T17:44:27.536Z"
+      "updatedAt": "2026-12-18T17:44:58.079Z"
     }
   ],
   "reviewRounds": [
@@ -1401,9 +1401,71 @@
       "attempt": 1,
       "headSha": "3ca9024dcbba008185433d5f4b0d3e52a4bb3749",
       "reviewerSession": "1e57b6df-500e-4de0-95a5-8dbc1a0aac21",
-      "state": "reviewing",
+      "state": "posted",
       "counted": false,
-      "verdict": null,
+      "verdict": {
+        "schemaVersion": 2,
+        "pieceId": "template-safety",
+        "round": 1,
+        "headSha": "3ca9024dcbba008185433d5f4b0d3e52a4bb3749",
+        "verdict": "changes_requested",
+        "criteriaChecks": [
+          {
+            "index": 1,
+            "status": "fail",
+            "evidence": "DisableRootLogin, DisablePasswordAuth and LimitAuthTries remain nxFileLine checks against only /etc/ssh/sshd_config; Include and Match effective values are not evaluated."
+          },
+          {
+            "index": 2,
+            "status": "fail",
+            "evidence": "The default remediation no longer changes forwarding or strict rp_filter, but the documented manual rollback has no regression or disposable-host test, and three sysctl settings remain automatically enforced."
+          },
+          {
+            "index": 3,
+            "status": "fail",
+            "evidence": "CIS claims and Network Security wording are improved, but the docs do not state expected stock-host outcomes for each template; stock absence is noted only for selected values and named firewall rules."
+          },
+          {
+            "index": 4,
+            "status": "fail",
+            "evidence": "The sysctl checks now share checkSysctl, but LinuxScriptBasedAudit and LinuxUserSecurity still duplicate TestScript and GetScript conditions and can report divergent compliance and reasons."
+          }
+        ],
+        "findings": [
+          {
+            "severity": "high",
+            "criterionIndex": 1,
+            "path": "src/templates/linuxSshHardening.ts",
+            "line": 35,
+            "summary": "The SSH security resources still inspect literal lines in the main config. An insecure included drop-in or Match override can leave a resource falsely compliant, while secure included settings can be falsely non-compliant.",
+            "suggestion": "Replace the three line checks with fail-closed effective sshd configuration evaluation, including documented Match connection parameters. Add behavior cases for compliant and drifted Include overrides on supported Linux families."
+          },
+          {
+            "severity": "medium",
+            "criterionIndex": 2,
+            "path": "src/generators/__tests__/linuxTemplates.test.ts",
+            "line": 74,
+            "summary": "Tests cover sysctl persistence mechanics but do not exercise the documented rollback procedure or verify that restored runtime and persistent values survive remediation removal.",
+            "suggestion": "Add a disposable-host rollback test that records prior values, applies remediation, removes the assignment, restores the configuration and runtime values, and verifies the result. Keep rollback steps aligned with the test."
+          },
+          {
+            "severity": "medium",
+            "criterionIndex": 3,
+            "path": "docs/TEMPLATES.md",
+            "line": 1,
+            "summary": "The document does not give expected stock-host outcomes for each template. It notes absent registry values and named firewall rules, but users cannot see which other templates are expected to pass or fail on stock images.",
+            "suggestion": "Add a stock-host expectation for every template, backed by the existing behavior tests where applicable, and ensure the Network Security rule-presence semantics remain explicit."
+          },
+          {
+            "severity": "medium",
+            "criterionIndex": 4,
+            "path": "src/templates/linuxScriptBasedAudit.ts",
+            "line": 23,
+            "summary": "TestScript and GetScript independently implement each Linux audit condition; for example, firewall, world-writable-file, time-sync, empty-password and swap checks duplicate their decision logic.",
+            "suggestion": "Factor each check into a shared PowerShell source builder that returns the same compliance result used by TestScript and the reason used by GetScript. Apply the same pattern to the duplicated UID check in linuxUserSecurity.ts."
+          }
+        ]
+      },
       "commentId": null,
       "followUpRef": null,
       "apiReviewStatus": null,
@@ -1414,7 +1476,7 @@
       "apiReviewReason": null,
       "apiReviewFindingCount": null,
       "createdAt": "2026-12-18T17:41:53.465Z",
-      "updatedAt": "2026-12-18T17:41:53.465Z"
+      "updatedAt": "2026-12-18T17:44:58.081Z"
     }
   ],
   "costCheckpoints": [
@@ -1696,16 +1758,16 @@
       "source": "tasks_api",
       "sourceId": "d3d52318-3732-46be-ae9c-9a8208103c2e",
       "usage": {
-        "aiCredits": 3.6525793499999963,
+        "aiCredits": 4.4905756,
         "premiumRequests": null
       },
       "sourceCoverage": {
-        "aiCredits": 185.97921835,
+        "aiCredits": 186.8172146,
         "premiumRequests": null
       },
-      "observationMarker": 1797615863988,
+      "observationMarker": 1797615894515,
       "createdAt": "2026-12-18T17:42:23.956Z",
-      "updatedAt": "2026-12-18T17:44:27.536Z"
+      "updatedAt": "2026-12-18T17:44:57.412Z"
     }
   ],
   "conflictStage": null,
