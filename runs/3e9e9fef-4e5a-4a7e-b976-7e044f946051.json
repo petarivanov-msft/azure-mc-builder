@@ -14,10 +14,10 @@
     "deviceName": "18e27b63c72d",
     "epoch": 1,
     "claimedAt": "2026-12-18T13:54:18.719Z",
-    "lastHeartbeatAt": "2026-12-18T15:47:01.873Z"
+    "lastHeartbeatAt": "2026-12-18T15:47:05.873Z"
   },
-  "snapshotVersion": 265,
-  "updatedAt": "2026-12-18T15:42:25.484Z",
+  "snapshotVersion": 270,
+  "updatedAt": "2026-12-18T15:47:03.455Z",
   "createdAt": "2026-12-18T13:54:18.719Z",
   "requester": {
     "login": "petarivanov-msft",
@@ -64,7 +64,7 @@
     "pull": {
       "number": 80,
       "url": "https://github.com/petarivanov-msft/azure-mc-builder/pull/80",
-      "headSha": "1f4ad40ce64c6f39dcacf60829c71ad9f7a527f3",
+      "headSha": "06d856bbd38ee10710fc5f7db56adcd7bcb305f0",
       "draft": true
     }
   },
@@ -538,19 +538,19 @@
       "sessionId": "5c918d79-0cdd-41c7-b24b-cd794d2f2584",
       "sessionUrl": null,
       "headSha": "1f4ad40ce64c6f39dcacf60829c71ad9f7a527f3",
-      "pendingTurnId": "mention:review:parameter-editor:1",
-      "providerState": "in_progress",
-      "observedAt": "2026-12-18T15:46:32.534Z",
+      "pendingTurnId": null,
+      "providerState": "completed",
+      "observedAt": "2026-12-18T15:47:02.750Z",
       "readMarker": 1797608613990,
-      "turnEndedAt": null,
-      "active": true,
+      "turnEndedAt": "2026-12-18T15:47:02.749Z",
+      "active": false,
       "usageSource": "tasks_api",
       "usage": {
         "aiCredits": 39.1144693,
         "premiumRequests": null
       },
       "createdAt": "2026-12-18T15:42:55.613Z",
-      "updatedAt": "2026-12-18T15:46:32.534Z"
+      "updatedAt": "2026-12-18T15:47:03.454Z"
     }
   ],
   "reviewRounds": [
@@ -559,9 +559,68 @@
       "attempt": 1,
       "headSha": "1f4ad40ce64c6f39dcacf60829c71ad9f7a527f3",
       "reviewerSession": "eb794985-daf9-4b20-9734-fc66a061edfc",
-      "state": "reviewing",
+      "state": "posted",
       "counted": false,
-      "verdict": null,
+      "verdict": {
+        "schemaVersion": 2,
+        "pieceId": "parameter-editor",
+        "round": 1,
+        "headSha": "1f4ad40ce64c6f39dcacf60829c71ad9f7a527f3",
+        "verdict": "changes_requested",
+        "criteriaChecks": [
+          {
+            "index": 1,
+            "status": "fail",
+            "evidence": "Editing metadata calls upsertParameter, which overwrites the resource property with the parameter default even when an imported mismatch should remain visible."
+          },
+          {
+            "index": 2,
+            "status": "pass",
+            "evidence": "PropertyPanel renders schema enum options and allowed values, and displays centralized parameter validation errors inline."
+          },
+          {
+            "index": 3,
+            "status": "pass",
+            "evidence": "The expose checkbox uses the shared supported-property predicate and explains disabled properties."
+          },
+          {
+            "index": 4,
+            "status": "fail",
+            "evidence": "Removal persists and is undoable, but AppLayout memoizes validation without parameters, leaving an invalid removed parameter's errors and download state stale."
+          },
+          {
+            "index": 5,
+            "status": "fail",
+            "evidence": "Store JSON and ZIP preserve fields, but the Project preview constructs its config without parameters and copies an empty collection."
+          }
+        ],
+        "findings": [
+          {
+            "severity": "medium",
+            "criterionIndex": 1,
+            "path": "src/components/PropertyPanel.tsx",
+            "line": 170,
+            "summary": "Editing parameter metadata can silently overwrite the compiled resource property when an imported parameter default does not match it.",
+            "suggestion": "Separate metadata-only edits from property/default updates. Preserve the resource value and mismatch validation until the user explicitly changes the property or default."
+          },
+          {
+            "severity": "medium",
+            "criterionIndex": 4,
+            "path": "src/components/AppLayout.tsx",
+            "line": 29,
+            "summary": "Removing an invalid parameter does not refresh the global validation or re-enable download because the memo dependencies omit parameters and removal does not replace resources.",
+            "suggestion": "Include the parameter collection in the validation memo dependencies and official validation input, and cover removal of an invalid parameter in the UI."
+          },
+          {
+            "severity": "medium",
+            "criterionIndex": 5,
+            "path": "src/components/OutputPreview.tsx",
+            "line": 27,
+            "summary": "The Project preview and its copy action generate config.json without the edited parameters, so copying and importing that project loses all declarations.",
+            "suggestion": "Pass store parameters to getOfficialProjectFiles and include them in the preview memo dependencies; verify copied output round-trips."
+          }
+        ]
+      },
       "commentId": null,
       "followUpRef": null,
       "apiReviewStatus": null,
@@ -572,7 +631,7 @@
       "apiReviewReason": null,
       "apiReviewFindingCount": null,
       "createdAt": "2026-12-18T15:42:56.434Z",
-      "updatedAt": "2026-12-18T15:42:56.434Z"
+      "updatedAt": "2026-12-18T15:47:03.456Z"
     },
     {
       "pieceId": "parameter-model",
@@ -798,9 +857,9 @@
         "aiCredits": 39.1144693,
         "premiumRequests": null
       },
-      "observationMarker": 1797608789112,
+      "observationMarker": 1797608819590,
       "createdAt": "2026-12-18T15:43:26.992Z",
-      "updatedAt": "2026-12-18T15:46:32.535Z"
+      "updatedAt": "2026-12-18T15:47:02.750Z"
     }
   ],
   "conflictStage": null,
