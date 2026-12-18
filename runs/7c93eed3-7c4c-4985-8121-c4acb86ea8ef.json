@@ -14,9 +14,9 @@
     "deviceName": "18e27b63c72d",
     "epoch": 1,
     "claimedAt": "2026-12-18T13:55:28.480Z",
-    "lastHeartbeatAt": "2026-12-18T14:35:12.928Z"
+    "lastHeartbeatAt": "2026-12-18T14:36:42.936Z"
   },
-  "snapshotVersion": 144,
+  "snapshotVersion": 148,
   "updatedAt": "2026-12-18T14:34:41.962Z",
   "createdAt": "2026-12-18T13:55:28.480Z",
   "requester": {
@@ -584,21 +584,25 @@
       "pieceId": "generator-provenance",
       "role": "reviewer",
       "workMode": "github_managed",
-      "model": "auto",
+      "model": "mai-code-2",
+      "modelSource": "provider",
       "reasoningEffort": null,
-      "sessionId": null,
+      "sessionId": "207d9138-d427-40a4-9a41-5bc325d3ffa4",
       "sessionUrl": null,
       "headSha": "b1145fb070c6829f7b4a772b46a0749c49bcafef",
       "pendingTurnId": "mention:review:generator-provenance:1",
-      "providerState": null,
-      "observedAt": null,
-      "readMarker": null,
+      "providerState": "in_progress",
+      "observedAt": "2026-12-18T14:36:13.425Z",
+      "readMarker": 1797604552214,
       "turnEndedAt": null,
       "active": true,
-      "usageSource": null,
-      "usage": null,
+      "usageSource": "tasks_api",
+      "usage": {
+        "aiCredits": 65.4237105,
+        "premiumRequests": null
+      },
       "createdAt": "2026-12-18T14:35:11.933Z",
-      "updatedAt": "2026-12-18T14:35:11.933Z"
+      "updatedAt": "2026-12-18T14:36:13.425Z"
     }
   ],
   "reviewRounds": [
@@ -778,6 +782,23 @@
       "observationMarker": 1797604479201,
       "createdAt": "2026-12-18T14:28:34.876Z",
       "updatedAt": "2026-12-18T14:34:41.465Z"
+    },
+    {
+      "stage": "review",
+      "runSessionId": "73295d3a-67ff-40ef-a025-70cc8c5cace5",
+      "source": "tasks_api",
+      "sourceId": "207d9138-d427-40a4-9a41-5bc325d3ffa4",
+      "usage": {
+        "aiCredits": 0,
+        "premiumRequests": null
+      },
+      "sourceCoverage": {
+        "aiCredits": 65.4237105,
+        "premiumRequests": null
+      },
+      "observationMarker": 1797604570821,
+      "createdAt": "2026-12-18T14:35:42.263Z",
+      "updatedAt": "2026-12-18T14:36:13.425Z"
     }
   ],
   "conflictStage": null,
