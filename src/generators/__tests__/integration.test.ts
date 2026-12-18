@@ -35,7 +35,8 @@ describe('saved templates and real browser downloads', () => {
     config.parameters = [{
       name: 'DesiredState', displayName: 'Desired service state',
       description: 'State used for this assignment', resourceType: 'Service',
-      resourceId: config.resources[0].instanceName, resourcePropertyName: 'State',
+      resourceId: config.resources[0].instanceName, targetResourceId: config.resources[0].id,
+      resourcePropertyName: 'State',
       defaultValue: config.resources[0].properties.State,
       allowedValues: ['Running', 'Stopped', 'Ignore'],
     }];

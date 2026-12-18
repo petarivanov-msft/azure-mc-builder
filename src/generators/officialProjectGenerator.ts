@@ -60,8 +60,14 @@ export function validateOfficialConfig(config: ConfigurationState): void {
 }
 
 export function getOfficialProjectFiles(input: ConfigurationState): Record<string, string> {
-  const config = { ...input, resources: input.resources.map(withResourceDefaults),
-    parameters: input.parameters?.map(parameter => structuredClone(parameter)) ?? [],
+  const resources = input.resources.map(withResourceDefaults);
+  const config = { ...input, resources,
+    parameters: input.parameters?.map(parameter => {
+      if (parameter.targetResourceId !== undefined) return structuredClone(parameter);
+      const target = resources.find(resource => resource.schemaName === parameter.resourceType &&
+        resource.instanceName === parameter.resourceId);
+      return target ? { ...structuredClone(parameter), targetResourceId: target.id } : structuredClone(parameter);
+    }) ?? [],
     project: input.project && { schemaVersion: input.project.schemaVersion, policyId: input.project.policyId,
       definitionName: input.project.definitionName, includeArc: input.project.includeArc } };
   validateOfficialConfig(config);

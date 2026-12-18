@@ -133,11 +133,13 @@ export const useConfigStore = create<AppState>((set, get) => {
       const schema = schemasByName[r.schemaName];
       return schema && schema.platform === platform;
     });
-    const retainedTargets = new Set(resources.map(r => `${r.schemaName}:${r.instanceName}`));
+    const retainedIds = new Set(resources.map(r => r.id));
     set(s => ({
       platform, resources, selectedResourceId: null,
-      parameters: (s.parameters ?? []).filter(parameter =>
-        retainedTargets.has(`${parameter.resourceType}:${parameter.resourceId}`)),
+      parameters: (s.parameters ?? []).filter(parameter => parameter.targetResourceId
+        ? retainedIds.has(parameter.targetResourceId)
+        : resources.some(resource => resource.schemaName === parameter.resourceType &&
+          resource.instanceName === parameter.resourceId)),
     }));
     saveToStorage(extractConfig(get()));
   },
@@ -199,8 +201,9 @@ export const useConfigStore = create<AppState>((set, get) => {
         })),
       parameters: (s.parameters ?? []).filter(parameter => {
         const resource = s.resources.find(candidate => candidate.id === id);
-        return !resource || parameter.resourceType !== resource.schemaName ||
-          parameter.resourceId !== resource.instanceName;
+        return !resource || (parameter.targetResourceId
+          ? parameter.targetResourceId !== resource.id
+          : parameter.resourceType !== resource.schemaName || parameter.resourceId !== resource.instanceName);
       }),
       selectedResourceId: s.selectedResourceId === id ? null : s.selectedResourceId,
     }));
@@ -216,8 +219,9 @@ export const useConfigStore = create<AppState>((set, get) => {
           r.id === id ? { ...r, properties: { ...r.properties, [property]: value } } : r
         ),
         parameters: (s.parameters ?? []).map(parameter =>
-          resource && parameter.resourceType === resource.schemaName &&
-          parameter.resourceId === resource.instanceName &&
+          resource && (parameter.targetResourceId === resource.id ||
+            (!parameter.targetResourceId && parameter.resourceType === resource.schemaName &&
+              parameter.resourceId === resource.instanceName)) &&
           parameter.resourcePropertyName === property
             ? { ...parameter, defaultValue: value }
             : parameter),
@@ -235,8 +239,9 @@ export const useConfigStore = create<AppState>((set, get) => {
           r.id === id ? { ...r, instanceName: name } : r
         ),
         parameters: (s.parameters ?? []).map(parameter =>
-          resource && parameter.resourceType === resource.schemaName &&
-          parameter.resourceId === resource.instanceName
+          resource && (parameter.targetResourceId === resource.id ||
+            (!parameter.targetResourceId && parameter.resourceType === resource.schemaName &&
+              parameter.resourceId === resource.instanceName))
             ? { ...parameter, resourceId: name }
             : parameter),
       };
@@ -257,13 +262,21 @@ export const useConfigStore = create<AppState>((set, get) => {
   upsertParameter: (parameter: PolicyParameter) => {
     pushHistory(`parameter:${parameter.resourceType}:${parameter.resourceId}:${parameter.resourcePropertyName}`);
     set(s => {
-      const resource = s.resources.find(candidate =>
-        candidate.schemaName === parameter.resourceType && candidate.instanceName === parameter.resourceId);
+      const resource = parameter.targetResourceId
+        ? s.resources.find(candidate => candidate.id === parameter.targetResourceId)
+        : s.resources.find(candidate =>
+          candidate.schemaName === parameter.resourceType && candidate.instanceName === parameter.resourceId);
+      const targetResourceId = parameter.targetResourceId ?? resource?.id;
+      const normalized = targetResourceId && resource ? {
+        ...parameter, targetResourceId, resourceType: resource.schemaName, resourceId: resource.instanceName,
+      } : parameter;
       const parameters = (s.parameters ?? []).filter(candidate =>
-        candidate.resourceType !== parameter.resourceType || candidate.resourceId !== parameter.resourceId ||
-        candidate.resourcePropertyName !== parameter.resourcePropertyName);
+        !((targetResourceId
+          ? candidate.targetResourceId === targetResourceId
+          : candidate.resourceType === normalized.resourceType && candidate.resourceId === normalized.resourceId) &&
+          candidate.resourcePropertyName === normalized.resourcePropertyName));
       return {
-        parameters: [...parameters, structuredClone(parameter)],
+        parameters: [...parameters, structuredClone(normalized)],
         resources: resource ? s.resources.map(candidate =>
           candidate === resource
             ? { ...candidate, properties: {
@@ -275,11 +288,11 @@ export const useConfigStore = create<AppState>((set, get) => {
     saveToStorage(extractConfig(get()));
   },
 
-  removeParameter: (resourceType: string, resourceId: string, resourcePropertyName: string) => {
+  removeParameter: (targetResourceId: string, resourcePropertyName: string) => {
     pushHistory();
     set(s => ({
       parameters: (s.parameters ?? []).filter(parameter =>
-        parameter.resourceType !== resourceType || parameter.resourceId !== resourceId ||
+        parameter.targetResourceId !== targetResourceId ||
         parameter.resourcePropertyName !== resourcePropertyName),
     }));
     saveToStorage(extractConfig(get()));

@@ -7,8 +7,16 @@ export const GC_UNSUPPORTED_CLASSES = new Set([
   'MSFT_RoleResource', 'MSFT_GroupResource',
 ]);
 
-export function isPolicyParameterSupportedProperty(property: PropertySchema): boolean {
-  return property.type === 'string' || property.type === 'boolean' || property.type === 'integer';
+const POLICY_PARAMETER_EXCLUDED_PROPERTIES: Record<string, Set<string>> = {
+  Script: new Set(['GetScript', 'TestScript', 'SetScript']),
+  nxScript: new Set(['GetScript', 'TestScript', 'SetScript']),
+  User: new Set(['Password']),
+  nxUser: new Set(['Password']),
+};
+
+export function isPolicyParameterSupportedProperty(resourceType: string, property: PropertySchema): boolean {
+  return (property.type === 'string' || property.type === 'boolean' || property.type === 'integer') &&
+    !POLICY_PARAMETER_EXCLUDED_PROPERTIES[resourceType]?.has(property.name);
 }
 
 export function getPolicyParameterValidationErrors(config: ConfigurationState): ValidationError[] {
@@ -17,8 +25,10 @@ export function getPolicyParameterValidationErrors(config: ConfigurationState): 
   for (const parameter of config.parameters ?? []) {
     const target = `${parameter.resourceType}:${parameter.resourceId}:${parameter.resourcePropertyName}`;
     const field = parameter.resourcePropertyName;
-    const resource = config.resources.find(candidate =>
-      candidate.schemaName === parameter.resourceType && candidate.instanceName === parameter.resourceId);
+    const resource = parameter.targetResourceId
+      ? config.resources.find(candidate => candidate.id === parameter.targetResourceId)
+      : config.resources.find(candidate =>
+        candidate.schemaName === parameter.resourceType && candidate.instanceName === parameter.resourceId);
     if (!IDENTIFIER_PATTERN.test(parameter.name)) {
       errors.push({ level: 'error', resourceId: resource?.id, field,
         message: `Policy parameter name "${parameter.name}" must be a valid identifier.` });
@@ -47,6 +57,11 @@ export function getPolicyParameterValidationErrors(config: ConfigurationState): 
         message: `Policy parameter "${parameter.name}" targets unknown resource "${parameter.resourceType}:${parameter.resourceId}".` });
       continue;
     }
+    if (resource.schemaName !== parameter.resourceType || resource.instanceName !== parameter.resourceId) {
+      errors.push({ level: 'error', resourceId: resource.id, field,
+        message: `Policy parameter "${parameter.name}" target metadata does not match resource "${resource.instanceName}".` });
+      continue;
+    }
     const schema = schemasByName[resource.schemaName];
     const property = schema?.properties.find(candidate => candidate.name === parameter.resourcePropertyName);
     if (!property) {
@@ -54,9 +69,9 @@ export function getPolicyParameterValidationErrors(config: ConfigurationState): 
         message: `Policy parameter "${parameter.name}" targets unknown property "${parameter.resourcePropertyName}".` });
       continue;
     }
-    if (!isPolicyParameterSupportedProperty(property)) {
+    if (!isPolicyParameterSupportedProperty(resource.schemaName, property)) {
       errors.push({ level: 'error', resourceId: resource.id, field,
-        message: `Property "${parameter.resourcePropertyName}" has unsupported policy parameter type "${property.type}".` });
+        message: `Property "${parameter.resourcePropertyName}" is an unsupported policy parameter property with type "${property.type}".` });
       continue;
     }
     const valueValid = property.type === 'string' ? typeof parameter.defaultValue === 'string' :

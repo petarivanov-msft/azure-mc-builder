@@ -102,7 +102,7 @@ describe('import, defaults and validation', () => {
   });
   const serviceParameter = (): PolicyParameter => ({
     name: 'DesiredState', displayName: 'Desired service state', description: 'State used for this assignment',
-    resourceType: 'Service', resourceId: 'Svc', resourcePropertyName: 'State',
+    resourceType: 'Service', resourceId: 'Svc', targetResourceId: '1', resourcePropertyName: 'State',
     defaultValue: 'Running', allowedValues: ['Running', 'Stopped', 'Ignore'],
   });
 
@@ -142,6 +142,10 @@ describe('import, defaults and validation', () => {
     expect(useConfigStore.getState().resources[0].properties.State).toBe('Stopped');
     useConfigStore.getState().redo();
     expect(useConfigStore.getState().parameters[0].defaultValue).toBe('Running');
+    useConfigStore.getState().removeParameter('1', 'State');
+    expect(useConfigStore.getState().parameters).toEqual([]);
+    useConfigStore.getState().undo();
+    expect(useConfigStore.getState().parameters[0].defaultValue).toBe('Running');
   });
 
   it('updates parameter targets on rename and cleans them up with resource removal', () => {
@@ -160,6 +164,28 @@ describe('import, defaults and validation', () => {
     expect(useConfigStore.getState().parameters).toEqual([]);
     useConfigStore.getState().undo();
     expect(useConfigStore.getState().parameters[0].resourceId).toBe('RenamedSvc');
+  });
+
+  it('keeps parameter targets stable through temporary duplicate resource names', () => {
+    useConfigStore.getState().importJSON(JSON.stringify({
+      ...config, resources: [
+        { id: '1', schemaName: 'Service', instanceName: 'Svc1',
+          properties: { Name: 'Spooler', State: 'Running' }, dependsOn: [] },
+        { id: '2', schemaName: 'Service', instanceName: 'Svc2',
+          properties: { Name: 'WinRM', State: 'Stopped' }, dependsOn: [] },
+      ],
+      parameters: [
+        { ...serviceParameter(), resourceId: 'Svc1' },
+        { ...serviceParameter(), name: 'SecondState', resourceId: 'Svc2', targetResourceId: '2',
+          defaultValue: 'Stopped' },
+      ],
+    }));
+    useConfigStore.getState().updateResourceInstanceName('1', 'Svc2');
+    useConfigStore.getState().updateResourceInstanceName('2', 'RenamedSvc2');
+    expect(useConfigStore.getState().parameters.map(parameter => parameter.resourceId))
+      .toEqual(['Svc2', 'RenamedSvc2']);
+    expect(useConfigStore.getState().parameters.map(parameter => parameter.targetResourceId))
+      .toEqual(['1', '2']);
   });
 
   it('reports semantic parameter errors for interactive validation', () => {
@@ -204,6 +230,8 @@ describe('import, defaults and validation', () => {
       resourceId: 'Svc', resourcePropertyName: 'State', defaultValue: 'Running' },
     { name: 'State', displayName: 'State', description: 'State', resourceType: 'Service',
       resourceId: 'Svc', resourcePropertyName: 'State', defaultValue: 'Running', allowedValues: ['Running', 1] },
+    { name: 'State', displayName: 'State', description: 'State', resourceType: 'Service',
+      resourceId: 'Svc', targetResourceId: 1, resourcePropertyName: 'State', defaultValue: 'Running' },
   ])('rejects malformed imported parameters without changing state', parameter => {
     const before = useConfigStore.getState().getSnapshot();
     expect(() => useConfigStore.getState().importJSON(JSON.stringify({

@@ -50,6 +50,7 @@ export interface PolicyParameter {
   description: string;
   resourceType: string;
   resourceId: string;
+  targetResourceId?: string;
   resourcePropertyName: string;
   defaultValue: unknown;
   allowedValues?: string[];
@@ -96,7 +97,7 @@ export interface AppState extends ConfigurationState {
   updateResourceInstanceName: (id: string, name: string) => void;
   updateResourceDependsOn: (id: string, deps: string[]) => void;
   upsertParameter: (parameter: PolicyParameter) => void;
-  removeParameter: (resourceType: string, resourceId: string, resourcePropertyName: string) => void;
+  removeParameter: (targetResourceId: string, resourcePropertyName: string) => void;
   reorderResource: (fromIndex: number, toIndex: number) => void;
   selectResource: (id: string | null) => void;
   cloneResource: (id: string) => void;

@@ -9,6 +9,7 @@ import { tmpdir } from 'node:os';
 import { join, resolve } from 'node:path';
 import { spawnSync } from 'node:child_process';
 import { generatePs1 } from '../ps1Generator';
+import { schemaConfig } from './fixtures';
 import type { PolicyParameter } from '../../types';
 
 function fixture(): ConfigurationState {
@@ -22,7 +23,7 @@ function registryParameter(overrides: Partial<PolicyParameter> = {}): PolicyPara
   return {
     name: 'RegistryValueType', displayName: 'Registry value type',
     description: 'Registry value type for this assignment', resourceType: 'Registry',
-    resourceId: 'Marker', resourcePropertyName: 'ValueType', defaultValue: 'String',
+    resourceId: 'Marker', targetResourceId: '1', resourcePropertyName: 'ValueType', defaultValue: 'String',
     allowedValues: ['String', 'Binary', 'Dword', 'Qword', 'MultiString', 'ExpandString'],
     ...overrides,
   };
@@ -50,12 +51,15 @@ describe('official authoring project', () => {
         config.parameters = [registryParameter(), registryParameter({ name: 'SecondType' })];
       }],
       ['targets unknown resource', config => {
-        config.parameters = [registryParameter({ resourceId: 'Missing' })];
+        config.parameters = [registryParameter({ resourceId: 'Missing', targetResourceId: 'missing' })];
+      }],
+      ['targets unknown resource', config => {
+        config.parameters = [registryParameter({ targetResourceId: 'deleted-id' })];
       }],
       ['targets unknown property', config => {
         config.parameters = [registryParameter({ resourcePropertyName: 'Missing', allowedValues: undefined })];
       }],
-      ['unsupported policy parameter type', config => {
+      ['unsupported policy parameter property', config => {
         config.parameters = [registryParameter({ resourcePropertyName: 'ValueData', defaultValue: ['verified'],
           allowedValues: undefined })];
       }],
@@ -68,6 +72,26 @@ describe('official authoring project', () => {
       ['cannot define allowed values for a non-enum', config => {
         config.parameters = [registryParameter({ resourcePropertyName: 'Force', defaultValue: false,
           allowedValues: ['false'] })];
+      }],
+      ['unsupported policy parameter property', config => {
+        config.resources = schemaConfig('Script').resources;
+        config.platform = 'Windows';
+        const resource = config.resources[0];
+        config.parameters = [{
+          ...registryParameter({ resourcePropertyName: 'TestScript', defaultValue: resource.properties.TestScript,
+            allowedValues: undefined }),
+          resourceType: 'Script', resourceId: resource.instanceName, targetResourceId: resource.id,
+        }];
+      }],
+      ['unsupported policy parameter property', config => {
+        config.resources = schemaConfig('User').resources;
+        config.platform = 'Windows';
+        const resource = config.resources[0];
+        resource.properties.Password = 'secret';
+        config.parameters = [{
+          ...registryParameter({ resourcePropertyName: 'Password', defaultValue: 'secret', allowedValues: undefined }),
+          resourceType: 'User', resourceId: resource.instanceName, targetResourceId: resource.id,
+        }];
       }],
     ];
     for (const [message, mutate] of invalid) {

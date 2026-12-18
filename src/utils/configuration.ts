@@ -82,10 +82,11 @@ export function parseConfiguration(json: string): ConfigurationState {
     if (!Array.isArray(raw.parameters)) throw new Error('parameters must be an array');
     parameters = raw.parameters.map((parameter: unknown, index: number) => {
       if (!isRecord(parameter)) throw new Error(`parameters[${index}] must be an object`);
-      const { name, displayName, description, resourceType, resourceId, resourcePropertyName,
+      const { name, displayName, description, resourceType, resourceId, targetResourceId, resourcePropertyName,
         defaultValue, allowedValues } = parameter;
       if (typeof name !== 'string' || typeof displayName !== 'string' || typeof description !== 'string' ||
           typeof resourceType !== 'string' || typeof resourceId !== 'string' ||
+          (targetResourceId !== undefined && typeof targetResourceId !== 'string') ||
           typeof resourcePropertyName !== 'string' || !Object.hasOwn(parameter, 'defaultValue')) {
         throw new Error(`parameters[${index}] has invalid fields`);
       }
@@ -95,6 +96,7 @@ export function parseConfiguration(json: string): ConfigurationState {
       }
       return {
         name, displayName, description, resourceType, resourceId, resourcePropertyName, defaultValue,
+        ...(targetResourceId === undefined ? {} : { targetResourceId }),
         ...(allowedValues === undefined ? {} : { allowedValues: [...allowedValues] }),
       };
     });
@@ -125,6 +127,12 @@ export function parseConfiguration(json: string): ConfigurationState {
       throw new Error(`resources[${index}].dependsOn must be an array of strings`);
     }
     return withResourceDefaults({ id, schemaName, instanceName, properties, dependsOn });
+  });
+  parameters = parameters.map(parameter => {
+    if (parameter.targetResourceId) return parameter;
+    const resource = resources.find(candidate =>
+      candidate.schemaName === parameter.resourceType && candidate.instanceName === parameter.resourceId);
+    return resource ? { ...parameter, targetResourceId: resource.id } : parameter;
   });
   return {
     configName: raw.configName,
