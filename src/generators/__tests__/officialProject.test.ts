@@ -4,11 +4,12 @@ import { getOfficialProjectFiles, generateOfficialProject, validateOfficialConfi
 import { createProjectSettings, parseConfiguration } from '../../utils/configuration';
 import { useConfigStore } from '../../store/configStore';
 import type { ConfigurationState } from '../../types';
-import { mkdtempSync, writeFileSync, rmSync } from 'node:fs';
+import { mkdirSync, mkdtempSync, writeFileSync, rmSync } from 'node:fs';
 import { tmpdir } from 'node:os';
 import { join, resolve } from 'node:path';
 import { spawnSync } from 'node:child_process';
 import { generatePs1 } from '../ps1Generator';
+import lock from '../../../scripts/toolchain.lock.json';
 
 function fixture(): ConfigurationState {
   return { configName: 'OfficialTest', platform: 'Windows', mode: 'Audit', version: '1.2.3',
@@ -18,6 +19,11 @@ function fixture(): ConfigurationState {
 }
 
 describe('official authoring project', () => {
+  it('documents the locked authoring tool versions', () => {
+    const readme = getOfficialProjectFiles(fixture())['README.md'];
+    expect(readme).toContain(`GuestConfiguration ${lock.guestConfiguration}`);
+    expect(readme).toContain(`PSDesiredStateConfiguration ${lock.compiler.Windows} (Windows) / ${lock.compiler.Linux} (Linux)`);
+  });
   it.each(['Mode', 'Owner', 'Group'])('requires explicit nxFile %s only for file-creation remediation', field => {
     const config = fixture();
     config.platform = 'Linux';
@@ -70,6 +76,28 @@ describe('official authoring project', () => {
       expect(result.stdout).toContain('Official runtime contract checks passed');
     } finally { rmSync(dir, { recursive: true, force: true }); }
   }, 130_000);
+  it.each([
+    { packageAccess: 'read-only SAS (6 day(s))', sasExpiresAt: new Date(Date.now() + 24 * 60 * 60 * 1000).toISOString(), status: 'Expiring' },
+    { packageAccess: 'read-only SAS (6 day(s))', sasExpiresAt: new Date(Date.now() + 10 * 24 * 60 * 60 * 1000).toISOString(), status: 'Valid' },
+    { packageAccess: 'user-assigned managed identity', sasExpiresAt: null, status: 'NoExpiry' },
+  ])('reports deployment access expiry for $status deployments', deployment => {
+    const dir = mkdtempSync(join(tmpdir(), 'mc-deployment-status-'));
+    try {
+      mkdirSync(join(dir, 'output'));
+      writeFileSync(join(dir, 'output', 'deployment.json'), JSON.stringify({
+        packageAccess: deployment.packageAccess, sasExpiresAt: deployment.sasExpiresAt,
+        definitionId: '/subscriptions/test/policyDefinitions/test',
+      }));
+      const result = spawnSync('pwsh', ['-NoProfile', '-NonInteractive', '-File',
+        resolve('scripts', 'deployment-status.ps1'), '-ProjectPath', dir, '-WarningDays', '2'],
+      { encoding: 'utf8', timeout: 30_000, windowsHide: true });
+      expect(result.error).toBeUndefined();
+      expect(result.status, `${result.stdout}\n${result.stderr}`).toBe(0);
+      const jsonLine = result.stdout.trim().split(/\r?\n/).at(-1)!;
+      expect(JSON.parse(jsonLine).status).toBe(deployment.status);
+      if (deployment.status === 'Expiring') expect(result.stdout).toMatch(/Redeploy the same validated package/);
+    } finally { rmSync(dir, { recursive: true, force: true }); }
+  });
   it('exports source and shared runtime, not handwritten final artifacts', async () => {
     const config = fixture();
     const files = getOfficialProjectFiles(config);
@@ -77,12 +105,19 @@ describe('official authoring project', () => {
     expect(files['McBuilder.psm1']).toContain('New-GuestConfigurationPolicy @parameters');
     expect(files['McBuilder.psm1']).toContain('IncludeVMSS = $false');
     expect(files['McBuilder.psm1']).not.toContain('Remove-AzPolicyDefinition');
+    expect(files['deployment-status.ps1']).toContain('sasExpiresAt');
     expect(files['toolchain.lock.json']).toContain('4.12.0');
     expect(files).not.toHaveProperty('policy.json');
     expect(Object.keys(files).some(n => n.endsWith('.mof') || n.endsWith('.metaconfig.json'))).toBe(false);
     const archive = await JSZip.loadAsync(await (await generateOfficialProject(config)).arrayBuffer());
     expect(await archive.file('McBuilder.psm1')!.async('string')).toBe(files['McBuilder.psm1']);
     expect(JSON.parse(await archive.file('config.json')!.async('string')).project.policyId).toBe(config.project!.policyId);
+    expect(JSON.parse(await archive.file('config.json')!.async('string')).generator).toMatchObject({
+      name: 'Azure Machine Configuration Builder',
+      version: expect.any(String),
+      commit: expect.stringMatching(/^[0-9a-f]{40}$/),
+    });
+    expect(files['README.md']).toContain(JSON.parse(files['config.json']).generator.commit);
     expect(JSON.parse(getOfficialProjectFiles(config)['config.json']).project.policyId).toBe(config.project!.policyId);
   });
 

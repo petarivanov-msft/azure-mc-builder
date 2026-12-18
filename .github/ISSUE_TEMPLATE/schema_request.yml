@@ -1,0 +1,23 @@
+name: Schema or resource request
+description: Request support for a DSC resource or a catalog correction.
+body:
+  - type: input
+    id: resource
+    attributes:
+      label: Resource name and module
+      placeholder: ModuleName/ResourceName
+    validations:
+      required: true
+  - type: input
+    id: version
+    attributes:
+      label: Exact module version
+    validations:
+      required: true
+  - type: textarea
+    id: evidence
+    attributes:
+      label: Documentation or native compiler evidence
+      description: Link to the resource schema and provide validation details.
+    validations:
+      required: true

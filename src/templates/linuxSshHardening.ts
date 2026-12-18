@@ -1,7 +1,23 @@
 import { ConfigurationState } from '../types';
 import { v4 as uuidv4 } from 'uuid';
+import { auditCheck } from './linuxAuditCheck';
 
 const SERVICE_ACTIVE = `(systemctl is-active $unit 2>/dev/null) -eq 'active'`;
+
+function effectiveSetting(key: string, expected: string, instance: string) {
+  const read = `$ok = $false; $why = 'sshd is not available'; ` +
+    `if (Get-Command sshd -ErrorAction SilentlyContinue) { ` +
+    `$output = @(sshd -T -ddd -C 'user=root,host=localhost,addr=127.0.0.1,laddr=127.0.0.1,lport=22' 2>&1 | ForEach-Object { "$_" }); ` +
+    `if ($LASTEXITCODE -ne 0) { $why = 'sshd -T failed; effective SSH configuration cannot be verified' } else { ` +
+    `if (-not ($output -match '^debug2: parse_server_config_depth: config ')) { $why = 'sshd did not provide configuration parsing diagnostics; Match rules cannot be ruled out' } ` +
+    `elseif ($output -match "^debug3: checking syntax for 'Match\\s") { $why = 'sshd configuration contains Match rules; other connection contexts require manual review' } else { ` +
+    `$lines = @($output | Where-Object { $_ -match '^${key}\\s+' }); ` +
+    `if ($lines.Count -ne 1 -or $lines[0] -notmatch '^${key}\\s+\\S+\\s*$') { $why = 'sshd -T did not return exactly one valid ${key} value' } else { ` +
+    `$actual = ($lines[0] -split '\\s+')[1]; $ok = ($actual -eq '${expected}'); ` +
+    `$why = "${key} is $actual for the documented connection context (expected ${expected})" } } } }`;
+  return auditCheck(read, `LinuxSSHHardening:${instance}:EffectiveSetting`,
+    "throw 'Audit only — review the effective SSH configuration manually'");
+}
 
 /**
  * The SSH daemon is ssh.service on Debian/Ubuntu (sshd is only an alias, which nxService does not count as
@@ -24,7 +40,7 @@ export const linuxSshHardening: ConfigurationState = {
   platform: 'Linux',
   mode: 'Audit',
   version: '1.0.0',
-  description: 'SSH hardening: disable root login, disable password auth, limit auth tries, secure permissions, ensure the SSH service is running and enabled',
+  description: 'Audits effective SSH settings and fails closed when Match rules require manual review.',
   resources: [
     {
       id: uuidv4(), schemaName: 'nxFile', instanceName: 'SSHConfigPerms',
@@ -32,18 +48,18 @@ export const linuxSshHardening: ConfigurationState = {
       dependsOn: [],
     },
     {
-      id: uuidv4(), schemaName: 'nxFileLine', instanceName: 'DisableRootLogin',
-      properties: { FilePath: '/etc/ssh/sshd_config', ContainsLine: 'PermitRootLogin no', DoesNotContainPattern: '^PermitRootLogin\\s+yes' },
+      id: uuidv4(), schemaName: 'nxScript', instanceName: 'DisableRootLogin',
+      properties: effectiveSetting('permitrootlogin', 'no', 'DisableRootLogin'),
       dependsOn: [],
     },
     {
-      id: uuidv4(), schemaName: 'nxFileLine', instanceName: 'DisablePasswordAuth',
-      properties: { FilePath: '/etc/ssh/sshd_config', ContainsLine: 'PasswordAuthentication no', DoesNotContainPattern: '^PasswordAuthentication\\s+yes' },
+      id: uuidv4(), schemaName: 'nxScript', instanceName: 'DisablePasswordAuth',
+      properties: effectiveSetting('passwordauthentication', 'no', 'DisablePasswordAuth'),
       dependsOn: [],
     },
     {
-      id: uuidv4(), schemaName: 'nxFileLine', instanceName: 'LimitAuthTries',
-      properties: { FilePath: '/etc/ssh/sshd_config', ContainsLine: 'MaxAuthTries 4', DoesNotContainPattern: '^MaxAuthTries\\s+[5-9]' },
+      id: uuidv4(), schemaName: 'nxScript', instanceName: 'LimitAuthTries',
+      properties: effectiveSetting('maxauthtries', '4', 'LimitAuthTries'),
       dependsOn: [],
     },
     {

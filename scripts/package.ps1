@@ -1,4 +1,4 @@
-#Requires -Version 7.2
+#Requires -Version 7.6
 [CmdletBinding()]
 param([string]$ProjectPath = $PSScriptRoot, [switch]$RestoreTools, [string]$Repository)
 $ErrorActionPreference = 'Stop'

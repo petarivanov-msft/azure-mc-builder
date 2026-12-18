@@ -22,30 +22,57 @@ jobs:
   # Stage 1: fast checks. Everything below waits for these.
   build-and-test:
     name: Build and Unit Tests
-    runs-on: ubuntu-latest
+    runs-on: ubuntu-24.04
     steps:
-      - uses: actions/checkout@v6
-      - uses: actions/setup-node@v6
+      - uses: actions/checkout@d23441a48e516b6c34aea4fa41551a30e30af803 # v6
+      - uses: actions/setup-node@249970729cb0ef3589644e2896645e5dc5ba9c38 # v6
         with:
           node-version: 22
           cache: npm
       - run: npm ci
+      - run: node scripts/check-supply-chain.mjs
+      - name: Audit production dependencies
+        run: npm audit --omit=dev --audit-level=high
+      - name: Report full dependency audit
+        run: npm audit
+        continue-on-error: true
+      - name: Run PowerShell static analysis
+        shell: pwsh
+        run: |
+          Install-Module PSScriptAnalyzer -RequiredVersion 1.25.0 -Scope CurrentUser -Force
+          ./scripts/test-powershell-analysis.ps1
+      - name: Check supported PowerShell floor
+        shell: pwsh
+        run: |
+          $minimum = [version]'7.6'
+          if ($PSVersionTable.PSVersion -lt $minimum) {
+            throw "PowerShell $minimum or newer is required; runner has $($PSVersionTable.PSVersion)."
+          }
+          Write-Host "Testing supported PowerShell $($PSVersionTable.PSVersion)."
+      - name: Test toolchain drift reporting
+        shell: pwsh
+        run: ./e2e/test-toolchain-drift.ps1
+      - name: Test sandbox cleanup
+        shell: pwsh
+        run: ./e2e/test-sandbox-cleanup.ps1
       - run: npm run lint
       - name: Run unit tests
         shell: bash
         run: set -o pipefail; npx vitest run --reporter=verbose 2>&1 | tee test-output.txt
+      - name: Check documentation consistency
+        run: npm run docs:check
       - run: npm run build
-      - uses: actions/upload-artifact@v4
+      - uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02 # v4
         with:
           name: dist
           path: dist/
           retention-days: 5
       # The exact files that pass the checks below are the ones that get deployed.
-      - uses: actions/upload-pages-artifact@v5
+      - uses: actions/upload-pages-artifact@184611a949513b20f61dfa428290541c8711cfdf # v5
         if: env.DEPLOY == 'true'
         with:
           path: dist
-      - uses: actions/upload-artifact@v4
+      - uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02 # v4
         if: always()
         with:
           name: unit-test-output
@@ -56,11 +83,11 @@ jobs:
   # the same projects.
   export-matrix:
     name: Export Projects
-    runs-on: ubuntu-latest
+    runs-on: ubuntu-24.04
     needs: build-and-test
     steps:
-      - uses: actions/checkout@v6
-      - uses: actions/setup-node@v6
+      - uses: actions/checkout@d23441a48e516b6c34aea4fa41551a30e30af803 # v6
+      - uses: actions/setup-node@249970729cb0ef3589644e2896645e5dc5ba9c38 # v6
         with:
           node-version: 22
           cache: npm
@@ -69,7 +96,7 @@ jobs:
         env:
           MC_MATRIX_OUT: ${{ runner.temp }}/matrix
         run: npx vitest run src/generators/__tests__/exportMatrix.test.ts
-      - uses: actions/upload-artifact@v4
+      - uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02 # v4
         with:
           name: matrix
           path: ${{ runner.temp }}/matrix
@@ -85,10 +112,10 @@ jobs:
     strategy:
       fail-fast: false
       matrix:
-        os: [windows-latest, ubuntu-22.04]
+        os: [windows-2025, ubuntu-22.04]
     steps:
-      - uses: actions/checkout@v6
-      - uses: actions/setup-node@v6
+      - uses: actions/checkout@d23441a48e516b6c34aea4fa41551a30e30af803 # v6
+      - uses: actions/setup-node@249970729cb0ef3589644e2896645e5dc5ba9c38 # v6
         with:
           node-version: 22
           cache: npm
@@ -100,10 +127,14 @@ jobs:
           $env:MC_NATIVE_RUNTIME = '1'
           $env:MC_NATIVE_REMEDIATE = '1'
           $env:MC_ARTIFACT_DIR = Join-Path $env:RUNNER_TEMP 'mc-official-artifacts'
-          & .\scripts\restore.ps1 -CachePath (Join-Path $env:RUNNER_TEMP 'mc-official-modules')
+          $catalog = Join-Path $env:RUNNER_TEMP 'catalog.json'
+          $env:MC_CATALOG_OUT = $catalog
+          npx vitest run src/generators/__tests__/catalogConformance.test.ts
+          if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
+          & .\scripts\restore.ps1 -CachePath (Join-Path $env:RUNNER_TEMP 'mc-official-modules') -CatalogPath $catalog
           npx vitest run src/generators/__tests__/nativeCompiler.test.ts src/generators/__tests__/nativeRuntime.test.ts --no-file-parallelism
           if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
-      - uses: actions/upload-artifact@v4
+      - uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02 # v4
         if: always()
         with:
           name: official-authoring-${{ matrix.os }}
@@ -112,7 +143,7 @@ jobs:
 
   matrix-windows:
     name: Windows Projects (${{ matrix.shard.name }})
-    runs-on: windows-latest
+    runs-on: windows-2025
     needs: export-matrix
     timeout-minutes: 60
     strategy:
@@ -122,8 +153,8 @@ jobs:
           - { name: templates, kind: 'template,variant' }
           - { name: resources, kind: 'resource' }
     steps:
-      - uses: actions/checkout@v6
-      - uses: actions/download-artifact@v4
+      - uses: actions/checkout@d23441a48e516b6c34aea4fa41551a30e30af803 # v6
+      - uses: actions/download-artifact@d3f86a106a0bac45b974a628896c90dbdf5c8093 # v4
         with:
           name: matrix
           path: ${{ runner.temp }}/matrix
@@ -136,7 +167,7 @@ jobs:
           ./e2e/matrix/run-matrix.ps1 -MatrixPath (Join-Path $env:RUNNER_TEMP 'matrix') -Kind '${{ matrix.shard.kind }}' `
             -IncludeRemediation -ResultPath (Join-Path $results 'results-Windows-${{ matrix.shard.name }}.json')
           exit $LASTEXITCODE
-      - uses: actions/upload-artifact@v4
+      - uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02 # v4
         if: always()
         with:
           name: results-windows-${{ matrix.shard.name }}
@@ -147,12 +178,12 @@ jobs:
   # Manager settings templates flip between compliant and non-compliant, and correct, with the real Machine Configuration agent.
   behavior-windows:
     name: Windows Template Behavior
-    runs-on: windows-latest
+    runs-on: windows-2025
     needs: export-matrix
     timeout-minutes: 30
     steps:
-      - uses: actions/checkout@v6
-      - uses: actions/download-artifact@v4
+      - uses: actions/checkout@d23441a48e516b6c34aea4fa41551a30e30af803 # v6
+      - uses: actions/download-artifact@d3f86a106a0bac45b974a628896c90dbdf5c8093 # v4
         with:
           name: matrix
           path: ${{ runner.temp }}/matrix
@@ -163,7 +194,7 @@ jobs:
           $results = Join-Path $env:RUNNER_TEMP 'results'
           ./e2e/windows/behavior.ps1 -MatrixPath (Join-Path $env:RUNNER_TEMP 'matrix') -ResultPath (Join-Path $results 'behavior-Windows.json')
           exit $LASTEXITCODE
-      - uses: actions/upload-artifact@v4
+      - uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02 # v4
         if: always()
         with:
           name: results-windows-behavior
@@ -180,13 +211,13 @@ jobs:
       fail-fast: false
       matrix:
         distro:
-          - { name: ubuntu-22.04, image: 'mcr.microsoft.com/powershell:ubuntu-22.04' }
-          - { name: ubuntu-24.04, image: 'mcr.microsoft.com/powershell:ubuntu-24.04' }
-          - { name: debian-12, image: 'mcr.microsoft.com/powershell:debian-12' }
-          - { name: azurelinux-3.0, image: 'mcr.microsoft.com/powershell:azurelinux-3.0' }
+          - { name: ubuntu-22.04, image: 'mcr.microsoft.com/powershell:ubuntu-22.04@sha256:a3affe99603400235501b8da8be5f9e40152d4db6557f698a91da0280f9e1469' }
+          - { name: ubuntu-24.04, image: 'mcr.microsoft.com/powershell:ubuntu-24.04@sha256:042240d57ec9e47e511033b92625a8d95875ee5860af3015992c248b58a8be81' }
+          - { name: debian-12, image: 'mcr.microsoft.com/powershell:debian-12@sha256:7ab5bd5ca6f95a3351fa0c6a1205237d57048c94542355aab55519a0861a9b25' }
+          - { name: azurelinux-3.0, image: 'mcr.microsoft.com/powershell:azurelinux-3.0@sha256:74b9b9d43da4d04c349bd358dd2db14ee01f0ab17769e402cf0ae4bd9fdd2f2b' }
     steps:
-      - uses: actions/checkout@v6
-      - uses: actions/download-artifact@v4
+      - uses: actions/checkout@d23441a48e516b6c34aea4fa41551a30e30af803 # v6
+      - uses: actions/download-artifact@d3f86a106a0bac45b974a628896c90dbdf5c8093 # v4
         with:
           name: matrix
           path: ${{ runner.temp }}/matrix
@@ -197,7 +228,7 @@ jobs:
             -Base '${{ matrix.distro.image }}' -Image 'mc-linux-${{ matrix.distro.name }}' `
             -IncludeRemediation -FailOnSkip -Behavior
           exit $LASTEXITCODE
-      - uses: actions/upload-artifact@v4
+      - uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02 # v4
         if: always()
         with:
           name: results-linux-${{ matrix.distro.name }}
@@ -216,23 +247,22 @@ jobs:
       fail-fast: false
       matrix:
         include:
-          - { os: windows-latest, template: 'Windows Security Baseline (CIS)' }
+          - { os: windows-2025, template: 'Windows Security Baseline (CIS)' }
           - { os: ubuntu-22.04, template: 'Linux SSH Hardening' }
     steps:
-      - uses: actions/checkout@v6
-      - uses: actions/setup-node@v6
+      - uses: actions/checkout@d23441a48e516b6c34aea4fa41551a30e30af803 # v6
+      - uses: actions/setup-node@249970729cb0ef3589644e2896645e5dc5ba9c38 # v6
         with:
           node-version: 22
           cache: npm
       - run: npm ci
-      - uses: actions/download-artifact@v4
+      - uses: actions/download-artifact@d3f86a106a0bac45b974a628896c90dbdf5c8093 # v4
         with:
           name: dist
           path: dist
       - name: Install the test browser
         shell: pwsh
         run: |
-          npm install --no-save --no-audit --no-fund playwright
           if ($IsLinux) { npx playwright install --with-deps chromium } else { npx playwright install chromium }
       - name: Download from the built site, package and test
         shell: pwsh
@@ -250,14 +280,14 @@ jobs:
   # The single required check: green only when every job above passed. Deployment waits for it.
   summary:
     name: CI Result
-    runs-on: ubuntu-latest
+    runs-on: ubuntu-24.04
     needs: [build-and-test, export-matrix, official-authoring, matrix-windows, behavior-windows, matrix-linux, site-download]
     if: always()
     permissions:
       pull-requests: write
     steps:
       - name: Report
-        uses: actions/github-script@v9
+        uses: actions/github-script@3a2844b7e9c422d3c10d287c895573f7108da1b3 # v9
         env:
           NEEDS: ${{ toJSON(needs) }}
         with:
@@ -297,7 +327,7 @@ jobs:
 
   deploy:
     name: Deploy to GitHub Pages
-    runs-on: ubuntu-latest
+    runs-on: ubuntu-24.04
     needs: summary
     if: ${{ (github.event_name == 'push' || github.event_name == 'workflow_dispatch') && github.ref == 'refs/heads/main' }}
     permissions:
@@ -314,7 +344,7 @@ jobs:
       page_url: ${{ steps.deployment.outputs.page_url }}
     steps:
       - id: deployment
-        uses: actions/deploy-pages@v5
+        uses: actions/deploy-pages@368f82528645a54fb793d4d04e342629a3f51346 # v5
 
   # After deployment: the live site must serve this build, and the ZIP it produces must still package and validate.
   live-check:
@@ -323,13 +353,13 @@ jobs:
     needs: deploy
     timeout-minutes: 30
     steps:
-      - uses: actions/checkout@v6
-      - uses: actions/setup-node@v6
+      - uses: actions/checkout@d23441a48e516b6c34aea4fa41551a30e30af803 # v6
+      - uses: actions/setup-node@249970729cb0ef3589644e2896645e5dc5ba9c38 # v6
         with:
           node-version: 22
           cache: npm
       - run: npm ci
-      - uses: actions/download-artifact@v4
+      - uses: actions/download-artifact@d3f86a106a0bac45b974a628896c90dbdf5c8093 # v4
         with:
           name: dist
           path: dist
@@ -350,7 +380,6 @@ jobs:
       - name: Install the test browser
         shell: pwsh
         run: |
-          npm install --no-save --no-audit --no-fund playwright
           npx playwright install --with-deps chromium
       - name: Download from the live site, package and test
         shell: pwsh

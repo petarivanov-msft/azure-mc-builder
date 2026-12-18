@@ -18,6 +18,13 @@ function persistSysctl(key: string, value: string): string {
     `else { Add-Content $file '${key} = ${value}' }`;
 }
 
+function checkSysctl(key: string, value: string, instance: string, describe: boolean): string {
+  const check = `$val = ''; if (Get-Command sysctl -ErrorAction SilentlyContinue) { $val = [string](sysctl -n ${key} 2>/dev/null); if ($LASTEXITCODE -ne 0) { $val = '' }; $val = $val.Trim() }; $compliant = ($val -eq '${value}'); `;
+  return check + (describe
+    ? `$msg = if ($compliant) { '${key} is correctly set to ${value}' } else { "${key} is set to $val (expected ${value})" }; return @{ Reasons = @([Reason]@{ Code = 'LinuxSysctlRemediation:${instance}:Sysctl'; Phrase = $msg }) }`
+    : 'return $compliant');
+}
+
 /**
  * Linux Script-Based Remediation — demonstrates nxScript in AuditAndSet mode.
  *
@@ -34,22 +41,13 @@ export const linuxScriptRemediation: ConfigurationState = {
   platform: 'Linux',
   mode: 'AuditAndSet',
   version: '1.0.0',
-  description: 'Audit and remediate Linux kernel sysctl parameters — IP forwarding, SYN cookies, ICMP redirects, reverse path filtering, core dumps',
+  description: 'Remediation changes and persists kernel settings, including network behavior. Scope and test on disposable hosts first; see the template documentation for rollback. IP forwarding and strict reverse-path filtering are not changed.',
   resources: [
-    {
-      id: uuidv4(), schemaName: 'nxScript', instanceName: 'DisableIPv4Forwarding',
-      properties: {
-        TestScript: "$val = (sysctl -n net.ipv4.ip_forward 2>/dev/null).Trim(); return ($val -eq '0')",
-        GetScript: "$val = (sysctl -n net.ipv4.ip_forward 2>/dev/null).Trim(); if ($val -eq '0') { $msg = 'net.ipv4.ip_forward is correctly set to 0' } else { $msg = \"net.ipv4.ip_forward is set to $val (expected 0)\" }; return @{ Reasons = @([Reason]@{ Code = 'LinuxSysctlRemediation:DisableIPv4Forwarding:Sysctl'; Phrase = $msg }) }",
-        SetScript: persistSysctl('net.ipv4.ip_forward', '0'),
-      },
-      dependsOn: [],
-    },
     {
       id: uuidv4(), schemaName: 'nxScript', instanceName: 'EnableSYNCookies',
       properties: {
-        TestScript: "$val = (sysctl -n net.ipv4.tcp_syncookies 2>/dev/null).Trim(); return ($val -eq '1')",
-        GetScript: "$val = (sysctl -n net.ipv4.tcp_syncookies 2>/dev/null).Trim(); if ($val -eq '1') { $msg = 'net.ipv4.tcp_syncookies is correctly set to 1' } else { $msg = \"net.ipv4.tcp_syncookies is set to $val (expected 1)\" }; return @{ Reasons = @([Reason]@{ Code = 'LinuxSysctlRemediation:EnableSYNCookies:Sysctl'; Phrase = $msg }) }",
+        TestScript: checkSysctl('net.ipv4.tcp_syncookies', '1', 'EnableSYNCookies', false),
+        GetScript: checkSysctl('net.ipv4.tcp_syncookies', '1', 'EnableSYNCookies', true),
         SetScript: persistSysctl('net.ipv4.tcp_syncookies', '1'),
       },
       dependsOn: [],
@@ -57,26 +55,17 @@ export const linuxScriptRemediation: ConfigurationState = {
     {
       id: uuidv4(), schemaName: 'nxScript', instanceName: 'DisableICMPRedirects',
       properties: {
-        TestScript: "$val = (sysctl -n net.ipv4.conf.all.accept_redirects 2>/dev/null).Trim(); return ($val -eq '0')",
-        GetScript: "$val = (sysctl -n net.ipv4.conf.all.accept_redirects 2>/dev/null).Trim(); if ($val -eq '0') { $msg = 'net.ipv4.conf.all.accept_redirects is correctly set to 0' } else { $msg = \"net.ipv4.conf.all.accept_redirects is set to $val (expected 0)\" }; return @{ Reasons = @([Reason]@{ Code = 'LinuxSysctlRemediation:DisableICMPRedirects:Sysctl'; Phrase = $msg }) }",
+        TestScript: checkSysctl('net.ipv4.conf.all.accept_redirects', '0', 'DisableICMPRedirects', false),
+        GetScript: checkSysctl('net.ipv4.conf.all.accept_redirects', '0', 'DisableICMPRedirects', true),
         SetScript: persistSysctl('net.ipv4.conf.all.accept_redirects', '0'),
-      },
-      dependsOn: [],
-    },
-    {
-      id: uuidv4(), schemaName: 'nxScript', instanceName: 'EnableReversePathFiltering',
-      properties: {
-        TestScript: "$val = (sysctl -n net.ipv4.conf.all.rp_filter 2>/dev/null).Trim(); return ($val -eq '1')",
-        GetScript: "$val = (sysctl -n net.ipv4.conf.all.rp_filter 2>/dev/null).Trim(); if ($val -eq '1') { $msg = 'net.ipv4.conf.all.rp_filter is correctly set to 1' } else { $msg = \"net.ipv4.conf.all.rp_filter is set to $val (expected 1)\" }; return @{ Reasons = @([Reason]@{ Code = 'LinuxSysctlRemediation:EnableReversePathFiltering:Sysctl'; Phrase = $msg }) }",
-        SetScript: persistSysctl('net.ipv4.conf.all.rp_filter', '1'),
       },
       dependsOn: [],
     },
     {
       id: uuidv4(), schemaName: 'nxScript', instanceName: 'DisableCoreDumps',
       properties: {
-        TestScript: "$val = (sysctl -n fs.suid_dumpable 2>/dev/null).Trim(); return ($val -eq '0')",
-        GetScript: "$val = (sysctl -n fs.suid_dumpable 2>/dev/null).Trim(); if ($val -eq '0') { $msg = 'fs.suid_dumpable is correctly set to 0 (core dumps disabled for setuid)' } else { $msg = \"fs.suid_dumpable is set to $val (expected 0)\" }; return @{ Reasons = @([Reason]@{ Code = 'LinuxSysctlRemediation:DisableCoreDumps:Sysctl'; Phrase = $msg }) }",
+        TestScript: checkSysctl('fs.suid_dumpable', '0', 'DisableCoreDumps', false),
+        GetScript: checkSysctl('fs.suid_dumpable', '0', 'DisableCoreDumps', true),
         SetScript: persistSysctl('fs.suid_dumpable', '0'),
       },
       dependsOn: [],

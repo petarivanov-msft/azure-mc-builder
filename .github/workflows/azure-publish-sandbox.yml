@@ -1,0 +1,157 @@
+name: Azure Publisher Sandbox
+
+on:
+  schedule:
+    - cron: '0 2 * * 0'
+  workflow_dispatch:
+
+permissions:
+  contents: read
+  id-token: write
+
+concurrency:
+  group: azure-publish-sandbox
+  cancel-in-progress: false
+
+jobs:
+  publish:
+    name: OIDC publish, republish and cleanup
+    if: >-
+      ${{
+        vars.MC_AZURE_SANDBOX_CLIENT_ID != '' &&
+        vars.MC_AZURE_SANDBOX_TENANT_ID != '' &&
+        vars.MC_AZURE_SANDBOX_SUBSCRIPTION_ID != '' &&
+        vars.MC_AZURE_SANDBOX_STORAGE_ACCOUNT != ''
+      }}
+    runs-on: ubuntu-22.04
+    timeout-minutes: 45
+    env:
+      MC_NATIVE_RUNTIME: '1'
+      MC_NATIVE_REMEDIATE: '1'
+      MC_SANDBOX_CONTAINER: mc-sandbox-${{ github.run_id }}-${{ github.run_attempt }}
+    steps:
+      - uses: actions/checkout@d23441a48e516b6c34aea4fa41551a30e30af803 # v6
+      - name: Set artifact directory
+        shell: pwsh
+        run: '"MC_ARTIFACT_DIR=$env:RUNNER_TEMP/mc-azure-publish" | Out-File -FilePath $env:GITHUB_ENV -Encoding utf8 -Append'
+      - uses: actions/setup-node@249970729cb0ef3589644e2896645e5dc5ba9c38 # v6
+        with:
+          node-version: 22
+          cache: npm
+      - run: npm ci
+      - name: Build and validate a disposable Linux package
+        run: npx vitest run src/generators/__tests__/nativeRuntime.test.ts --no-file-parallelism
+      - id: azure_login
+        uses: azure/login@v2.4.0 # immutable release tag; Azure/login access is SAML-restricted here
+        with:
+          client-id: ${{ vars.MC_AZURE_SANDBOX_CLIENT_ID }}
+          tenant-id: ${{ vars.MC_AZURE_SANDBOX_TENANT_ID }}
+          subscription-id: ${{ vars.MC_AZURE_SANDBOX_SUBSCRIPTION_ID }}
+      - name: Create isolated sandbox container
+        shell: pwsh
+        env:
+          SUBSCRIPTION_ID: ${{ vars.MC_AZURE_SANDBOX_SUBSCRIPTION_ID }}
+          STORAGE_ACCOUNT: ${{ vars.MC_AZURE_SANDBOX_STORAGE_ACCOUNT }}
+        run: |
+          $result = az storage container create --account-name $env:STORAGE_ACCOUNT --name $env:MC_SANDBOX_CONTAINER `
+            --public-access off --auth-mode login --subscription $env:SUBSCRIPTION_ID --only-show-errors --output json
+          if ($LASTEXITCODE -ne 0 -or -not ($result | ConvertFrom-Json).created) { throw 'Sandbox container was not newly created; refusing to use it.' }
+          Set-Content -LiteralPath (Join-Path $env:MC_ARTIFACT_DIR '.sandbox-container-created') -Value '1'
+      - name: Prove the release-change guard
+        shell: pwsh
+        env:
+          TENANT_ID: ${{ vars.MC_AZURE_SANDBOX_TENANT_ID }}
+          SUBSCRIPTION_ID: ${{ vars.MC_AZURE_SANDBOX_SUBSCRIPTION_ID }}
+          STORAGE_ACCOUNT: ${{ vars.MC_AZURE_SANDBOX_STORAGE_ACCOUNT }}
+        run: |
+          $project = Join-Path $env:MC_ARTIFACT_DIR 'MCVerifyLinuxAudit'
+          $config = Get-Content -LiteralPath (Join-Path $project 'config.json') -Raw | ConvertFrom-Json
+          $definitions = az policy definition list --subscription $env:SUBSCRIPTION_ID --only-show-errors --output json
+          if ($LASTEXITCODE -ne 0) { throw 'Could not verify the sandbox policy name is unused.' }
+          if (@(($definitions | ConvertFrom-Json) | Where-Object name -EQ $config.project.definitionName).Count) { throw 'Sandbox policy name already exists; refusing to overwrite it.' }
+          Set-Content -LiteralPath (Join-Path $env:MC_ARTIFACT_DIR '.sandbox-policy-created') -Value '1'
+          $rules = '{"if":{"field":"type","equals":"Microsoft.Compute/virtualMachines"},"then":{"effect":"audit"}}'
+          $metadata = '{"guestConfiguration":{"name":"MCPreviousSandboxRelease"}}'
+          az policy definition create --name $config.project.definitionName --subscription $env:SUBSCRIPTION_ID `
+            --rules $rules --metadata $metadata --mode All --only-show-errors --output none
+          if ($LASTEXITCODE -ne 0) { throw 'Could not create the isolated release-guard probe definition.' }
+          $deploy = Join-Path $project 'deploy.ps1'
+          $refused = $false
+          try {
+            & $deploy -ProjectPath $project -TenantId $env:TENANT_ID `
+              -SubscriptionId $env:SUBSCRIPTION_ID -StorageAccountName $env:STORAGE_ACCOUNT `
+              -ContainerName $env:MC_SANDBOX_CONTAINER -UseAzureCli -RestoreTools -Confirm:$false
+          } catch {
+            $refused = $_.Exception.Message -match 'Review and retire old corrective assignments'
+            if (-not $refused) { throw }
+          }
+          if (-not $refused) { throw 'Publisher did not refuse the sandbox release change.' }
+          az policy definition delete --name $config.project.definitionName --subscription $env:SUBSCRIPTION_ID --only-show-errors --output none
+          if ($LASTEXITCODE -ne 0) { throw 'Could not remove the isolated release-guard probe definition.' }
+      - name: Publish and republish the validated package
+        shell: pwsh
+        env:
+          TENANT_ID: ${{ vars.MC_AZURE_SANDBOX_TENANT_ID }}
+          SUBSCRIPTION_ID: ${{ vars.MC_AZURE_SANDBOX_SUBSCRIPTION_ID }}
+          STORAGE_ACCOUNT: ${{ vars.MC_AZURE_SANDBOX_STORAGE_ACCOUNT }}
+        run: |
+          $project = Join-Path $env:MC_ARTIFACT_DIR 'MCVerifyLinuxAudit'
+          $deploy = Join-Path $project 'deploy.ps1'
+          & $deploy -ProjectPath $project -TenantId $env:TENANT_ID -SubscriptionId $env:SUBSCRIPTION_ID `
+            -StorageAccountName $env:STORAGE_ACCOUNT -ContainerName $env:MC_SANDBOX_CONTAINER -UseAzureCli -RestoreTools -Confirm:$false
+          $deploymentPath = Join-Path $project 'output/deployment.json'
+          $first = Get-Content -LiteralPath $deploymentPath -Raw | ConvertFrom-Json
+          & $deploy -ProjectPath $project -TenantId $env:TENANT_ID -SubscriptionId $env:SUBSCRIPTION_ID `
+            -StorageAccountName $env:STORAGE_ACCOUNT -ContainerName $env:MC_SANDBOX_CONTAINER -UseAzureCli -RestoreTools -Confirm:$false
+          $second = Get-Content -LiteralPath $deploymentPath -Raw | ConvertFrom-Json
+          if ($first.definitionId -cne $second.definitionId) { throw 'Republish changed the policy definition ID.' }
+      - name: Remove sandbox policy definition and package
+        if: always() && steps.azure_login.outcome == 'success'
+        shell: pwsh
+        env:
+          SUBSCRIPTION_ID: ${{ vars.MC_AZURE_SANDBOX_SUBSCRIPTION_ID }}
+          STORAGE_ACCOUNT: ${{ vars.MC_AZURE_SANDBOX_STORAGE_ACCOUNT }}
+        run: |
+          $project = Join-Path $env:MC_ARTIFACT_DIR 'MCVerifyLinuxAudit'
+          $configPath = Join-Path $project 'config.json'
+          $buildPath = Join-Path $project 'output/build.json'
+          if ((Test-Path -LiteralPath $configPath) -and (Test-Path -LiteralPath (Join-Path $env:MC_ARTIFACT_DIR '.sandbox-policy-created'))) {
+            $config = Get-Content -LiteralPath $configPath -Raw | ConvertFrom-Json
+            $definitions = az policy definition list --subscription $env:SUBSCRIPTION_ID --only-show-errors --output json
+            if ($LASTEXITCODE -ne 0) { throw 'Could not inspect the sandbox policy definition during cleanup.' }
+            if (@(($definitions | ConvertFrom-Json) | Where-Object name -EQ $config.project.definitionName).Count) {
+              az policy definition delete --name $config.project.definitionName --subscription $env:SUBSCRIPTION_ID --only-show-errors --output none
+              if ($LASTEXITCODE -ne 0) { throw 'Could not remove the sandbox policy definition.' }
+            }
+            Remove-Item -LiteralPath (Join-Path $env:MC_ARTIFACT_DIR '.sandbox-policy-created') -Force
+          }
+          if (Test-Path -LiteralPath (Join-Path $env:MC_ARTIFACT_DIR '.sandbox-container-created')) {
+            $blobName = if (Test-Path -LiteralPath $buildPath) {
+              $build = Get-Content -LiteralPath $buildPath -Raw | ConvertFrom-Json
+              "$($build.releaseName)-$($build.packageHash.ToLowerInvariant()).zip"
+            } else { '' }
+            $blobs = az storage blob list --account-name $env:STORAGE_ACCOUNT --container-name $env:MC_SANDBOX_CONTAINER `
+              --auth-mode login --subscription $env:SUBSCRIPTION_ID --only-show-errors --output json
+            if ($LASTEXITCODE -ne 0) { throw 'Could not inspect the sandbox container contents during cleanup.' }
+            $blobs = @($blobs | ConvertFrom-Json)
+            if (@($blobs | Where-Object { $_.name -cne $blobName }).Count) { throw 'Sandbox container contains unexpected blobs; refusing deletion.' }
+            if ($blobs.Count) {
+              az storage blob delete --account-name $env:STORAGE_ACCOUNT --container-name $env:MC_SANDBOX_CONTAINER `
+                --name $blobName --auth-mode login --subscription $env:SUBSCRIPTION_ID --only-show-errors --output none
+              if ($LASTEXITCODE -ne 0) { throw 'Could not remove the sandbox package blob.' }
+            }
+            az storage container delete --account-name $env:STORAGE_ACCOUNT --name $env:MC_SANDBOX_CONTAINER `
+              --auth-mode login --subscription $env:SUBSCRIPTION_ID --only-show-errors --output none
+            if ($LASTEXITCODE -ne 0) { throw 'Could not remove the empty sandbox container.' }
+          }
+      - name: Save redacted sandbox evidence
+        if: always()
+        uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02 # v4
+        with:
+          name: azure-publish-sandbox
+          path: |
+            ${{ runner.temp }}/mc-azure-publish/MCVerifyLinuxAudit/output/deployment.json
+            ${{ runner.temp }}/mc-azure-publish/MCVerifyLinuxAudit/output/deployment.log
+            ${{ runner.temp }}/mc-azure-publish/MCVerifyLinuxAudit/output/validation.json
+          if-no-files-found: ignore
+          retention-days: 7

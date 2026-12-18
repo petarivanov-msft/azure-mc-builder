@@ -39,6 +39,22 @@ Container-scoped data access alone does not include the account-level delegation
 Provision the storage account and permissions separately. The scripts do not create accounts, grant themselves roles,
 or support a Shared Key fallback. Tenant and subscription must be explicit.
 
+For package retrieval with a user-assigned managed identity, provision **Storage Blob Data Reader** on the package
+container and attach that identity to each target machine. Pass its resource ID using `-ManagedIdentityResourceId`.
+The publisher does not grant the role; this mode writes a plain HTTPS blob URI into the policy instead of a SAS.
+`-UseSystemAssignedIdentity` is also available when the target assignment identity and storage permissions are
+configured for it.
+
+To publish the policy definition at a management group, use `-ManagementGroupId <id>`. The subscription is still
+required for storage access and Azure context validation, and the caller needs Resource Policy Contributor at the
+selected management-group scope.
+
+The optional weekly/manual Azure publisher qualification workflow uses OIDC and is skipped until these repository
+Actions variables are configured: `MC_AZURE_SANDBOX_CLIENT_ID`, `MC_AZURE_SANDBOX_TENANT_ID`,
+`MC_AZURE_SANDBOX_SUBSCRIPTION_ID`, and `MC_AZURE_SANDBOX_STORAGE_ACCOUNT`. Configure the federated credential
+for this repository and grant only the documented storage and policy permissions; the workflow never creates
+roles or stores Azure credentials.
+
 ### For the managed identity (auto-handled by built-in policies)
 
 The MC agent on VMs needs a system-assigned managed identity to pull packages and report compliance. The built-in initiative handles this, but if you're setting it up manually:

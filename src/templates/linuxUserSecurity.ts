@@ -1,6 +1,9 @@
 import { ConfigurationState } from '../types';
 import { v4 as uuidv4 } from 'uuid';
 import { sensitiveFile } from './linuxSensitiveFile';
+import { auditCheck } from './linuxAuditCheck';
+
+const uidCheck = `try { $lines = @(Get-Content -LiteralPath '/etc/passwd' -ErrorAction Stop); $users = @($lines | ForEach-Object { $f = $_ -split ':'; if ($f.Count -gt 2 -and $f[2] -eq '0' -and $f[0] -ne 'root') { $f[0] } }); $ok = ($users.Count -eq 0); $why = if ($ok) { 'Only root has UID 0' } else { "Non-root UID 0 accounts found: $($users -join ', ')" } } catch { $ok = $false; $why = "/etc/passwd cannot be read, so UID 0 accounts cannot be checked: $($_.Exception.Message)" }`;
 
 /** Linux User Security — user/group hardening with nxScript */
 export const linuxUserSecurity: ConfigurationState = {
@@ -21,11 +24,8 @@ export const linuxUserSecurity: ConfigurationState = {
     { id: uuidv4(), schemaName: 'nxFileLine', instanceName: 'PasswordMaxDays',
       properties: { FilePath: '/etc/login.defs', ContainsLine: 'PASS_MAX_DAYS 365', DoesNotContainPattern: '^PASS_MAX_DAYS\\s+99999' }, dependsOn: [] },
     { id: uuidv4(), schemaName: 'nxScript', instanceName: 'NoUidZeroBesideRoot',
-      properties: {
-      TestScript: "try { $lines = @(Get-Content -LiteralPath '/etc/passwd' -ErrorAction Stop) } catch { return $false }; $users = @($lines | ForEach-Object { $f = $_ -split ':'; if ($f.Count -gt 2 -and $f[2] -eq '0' -and $f[0] -ne 'root') { $f[0] } }); return ($users.Count -eq 0)",
-      GetScript: "try { $lines = @(Get-Content -LiteralPath '/etc/passwd' -ErrorAction Stop); $users = @($lines | ForEach-Object { $f = $_ -split ':'; if ($f.Count -gt 2 -and $f[2] -eq '0' -and $f[0] -ne 'root') { $f[0] } }); $msg = if ($users.Count -eq 0) { 'Only root has UID 0' } else { \"Non-root UID 0 accounts found: $($users -join ', ')\" } } catch { $msg = \"/etc/passwd cannot be read, so UID 0 accounts cannot be checked: $($_.Exception.Message)\" }; return @{ Reasons = @([Reason]@{ Code = 'LinuxUserSecurity:NoUidZeroBesideRoot:UIDCheck'; Phrase = $msg }) }",
-        SetScript: "throw 'Audit only — remove non-root UID 0 accounts manually'",
-      },
+      properties: auditCheck(uidCheck, 'LinuxUserSecurity:NoUidZeroBesideRoot:UIDCheck',
+        "throw 'Audit only — remove non-root UID 0 accounts manually'"),
       dependsOn: [],
     },
   ],

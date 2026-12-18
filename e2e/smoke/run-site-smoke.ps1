@@ -1,4 +1,4 @@
-#Requires -Version 7.2
+#Requires -Version 7.6
 <#
 .SYNOPSIS
     Downloads a template from a running copy of the site and runs the first two commands a user runs on it.

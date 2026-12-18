@@ -104,9 +104,11 @@ are exposed. Fixed values stay in the compiled MOF; the builder does not duplica
 
 ### Why does the deployment SAS expire after six days?
 
-Publishing uses Microsoft Entra ID and a user delegation SAS. Re-run deployment before the printed expiry,
-without rebuilding the validated package. Shared-key-disabled storage works on this path; Shared Key deployment
-is not supported. See [permissions](PERMISSIONS.md).
+By default, publishing uses Microsoft Entra ID and a user delegation SAS. Re-run deployment before the printed
+expiry, without rebuilding the validated package. For long-lived package access, deploy with a managed identity
+that has Storage Blob Data Reader on the container; this stores a plain blob URI instead of a SAS in the policy.
+Check the saved expiry with `pwsh ./deployment-status.ps1 -WarningDays 2`.
+Shared-key-disabled storage works; Shared Key deployment is not supported. See [permissions](PERMISSIONS.md).
 
 ### Can I still import older configurations?
 
@@ -169,7 +171,9 @@ The Machine Configuration agent writes to `C:\ProgramData\GuestConfig` on Window
 **Run as administrator** (or use `sudo pwsh` on Linux) on a trusted test host and rerun `test.ps1 -AcknowledgeExecution`.
 ### Package creation fails with "Found a dependency on PSDesiredStateConfiguration"
 
-The `GuestConfiguration` module doesn't allow resources from `PSDesiredStateConfiguration`. Use `PSDscResources` instead — it's a drop-in replacement. This builder already uses `PSDscResources` for all Windows resources.
+The `GuestConfiguration` module doesn't allow resources from `PSDesiredStateConfiguration`. This builder uses the
+pinned `PSDscResources` 2.12.0.0 package for compatibility, but that module is archived and unsupported by its
+maintainer; it is not a generally supported drop-in replacement. Review this risk and monitor for a qualified successor.
 
 ### Compliance shows "Not started" after 30+ minutes
 

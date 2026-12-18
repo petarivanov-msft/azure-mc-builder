@@ -1,4 +1,4 @@
-import type { ConfigurationState, ConfigMode, PropertySchema, ResourceInstance } from '../types';
+import type { ConfigurationState, ConfigMode, PropertySchema, ResourceInstance, ValidationError } from '../types';
 import { schemasByName } from '../schemas';
 import { v4 as uuidv4, validate as isUuid } from 'uuid';
 import type { ProjectSettings } from '../types';
@@ -48,12 +48,50 @@ export function isMissingProperty(value: unknown, property: PropertySchema): boo
     (Array.isArray(value) && value.length === 0);
 }
 
-export function withResourceDefaults(resource: ResourceInstance): ResourceInstance {
+export function withResourceDefaults(
+  resource: ResourceInstance,
+  onMigration?: (warning: ValidationError) => void,
+): ResourceInstance {
   if (!Object.hasOwn(schemasByName, resource.schemaName)) throw new Error(`Unknown schema "${resource.schemaName}"`);
   const properties = { ...resource.properties };
+  const warn = (field: string, message: string) => onMigration?.({
+    level: 'warning',
+    code: 'migrated-property',
+    resourceId: resource.id,
+    field,
+    message,
+  });
   if (resource.schemaName === 'ScheduledTask' && typeof properties.DisallowStartIfOnBatteries === 'boolean') {
     properties.AllowStartIfOnBatteries ??= !properties.DisallowStartIfOnBatteries;
     delete properties.DisallowStartIfOnBatteries;
+  }
+  const credentialProperties: Record<string, string> = {
+    User: 'Password',
+    WindowsProcess: 'Credential',
+    ScheduledTask: 'ExecuteAsCredential',
+  };
+  const credentialProperty = credentialProperties[resource.schemaName];
+  if (credentialProperty && Object.hasOwn(properties, credentialProperty)) {
+    delete properties[credentialProperty];
+    warn(
+      credentialProperty,
+      `[${resource.instanceName}] Removed unsupported ${resource.schemaName}.${credentialProperty}; credential values cannot be safely represented in a Machine Configuration package.`,
+    );
+  }
+  if (resource.schemaName === 'SecurityOption') {
+    const renamedProperties = {
+      Network_security_Minimum_session_security_for_NTLM_SSP_based_clients:
+        'Network_security_Minimum_session_security_for_NTLM_SSP_based_including_secure_RPC_clients',
+      Network_security_Minimum_session_security_for_NTLM_SSP_based_servers:
+        'Network_security_Minimum_session_security_for_NTLM_SSP_based_including_secure_RPC_servers',
+    };
+    for (const [oldName, newName] of Object.entries(renamedProperties)) {
+      if (Object.hasOwn(properties, oldName)) {
+        properties[newName] ??= properties[oldName];
+        delete properties[oldName];
+        warn(oldName, `[${resource.instanceName}] Migrated SecurityOption.${oldName} to ${newName}.`);
+      }
+    }
   }
   for (const prop of schemasByName[resource.schemaName].properties) {
     if (properties[prop.name] === undefined && prop.defaultValue !== undefined) {
@@ -68,7 +106,10 @@ function isRecord(value: unknown): value is Record<string, unknown> {
 }
 
 /** Parse editable state without requiring all fields to be deployment-ready yet. */
-export function parseConfiguration(json: string): ConfigurationState {
+export function parseConfiguration(
+  json: string,
+  onMigration?: (warning: ValidationError) => void,
+): ConfigurationState {
   const raw: unknown = JSON.parse(json);
   if (!isRecord(raw)) throw new Error('Root must be an object');
   if (typeof raw.configName !== 'string') throw new Error('Missing or invalid configName');
@@ -102,7 +143,7 @@ export function parseConfiguration(json: string): ConfigurationState {
     if (!Array.isArray(dependsOn) || !dependsOn.every((dep): dep is string => typeof dep === 'string')) {
       throw new Error(`resources[${index}].dependsOn must be an array of strings`);
     }
-    return withResourceDefaults({ id, schemaName, instanceName, properties, dependsOn });
+    return withResourceDefaults({ id, schemaName, instanceName, properties, dependsOn }, onMigration);
   });
   return {
     configName: raw.configName,

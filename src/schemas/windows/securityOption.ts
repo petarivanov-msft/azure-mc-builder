@@ -37,11 +37,11 @@ export const securityOptionSchema: ResourceSchema = {
       ],
     },
     {
-      name: 'Network_security_Minimum_session_security_for_NTLM_SSP_based_clients', description: 'Minimum session security for NTLM SSP clients', type: 'string', required: false, isKey: false,
+      name: 'Network_security_Minimum_session_security_for_NTLM_SSP_based_including_secure_RPC_clients', description: 'Minimum session security for NTLM SSP clients', type: 'string', required: false, isKey: false,
       enumValues: ['Require NTLMv2 session security', 'Require 128-bit encryption', 'Both options'],
     },
     {
-      name: 'Network_security_Minimum_session_security_for_NTLM_SSP_based_servers', description: 'Minimum session security for NTLM SSP servers', type: 'string', required: false, isKey: false,
+      name: 'Network_security_Minimum_session_security_for_NTLM_SSP_based_including_secure_RPC_servers', description: 'Minimum session security for NTLM SSP servers', type: 'string', required: false, isKey: false,
       enumValues: ['Require NTLMv2 session security', 'Require 128-bit encryption', 'Both options'],
     },
     {

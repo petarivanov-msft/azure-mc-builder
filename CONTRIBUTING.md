@@ -14,7 +14,7 @@ npm run lint     # ESLint
 npm run build    # Production build
 ```
 
-PowerShell 7.2+ (`pwsh`) is required for `npm test`. Runtime contract tests use isolated mocks and never contact
+PowerShell 7.6+ (`pwsh`) is required for `npm test`. Runtime contract tests use isolated mocks and never contact
 Azure or install modules. Native Windows/Ubuntu CI separately exercises real compilation and controlled packages.
 
 ## Architecture Overview
@@ -74,7 +74,7 @@ Do not add a browser MOF compiler, handwritten policy templates, or a second pac
 | `src/components/` | React UI — `AppLayout.tsx` is the main shell |
 | `src/generators/` | DSC source and source-project file/ZIP generation |
 | `src/schemas/` | Windows (16) & Linux (8) DSC resource schemas |
-| `src/templates/` | 9 pre-built configuration templates |
+| `src/templates/` | 11 pre-built configuration templates |
 | `src/store/` | Zustand store with undo/redo, validation, localStorage persistence |
 | `src/types/` | TypeScript types (`ConfigurationState`, `ResourceInstance`, etc.) |
 | `scripts/` | Shared official compiler/package/test/publish runtime and toolchain lock |

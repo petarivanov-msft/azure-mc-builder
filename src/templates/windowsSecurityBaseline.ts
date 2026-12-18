@@ -1,13 +1,13 @@
 import { ConfigurationState } from '../types';
 import { v4 as uuidv4 } from 'uuid';
 
-/** Windows Security Baseline (CIS Level 1) - Registry checks */
+/** Windows Security Baseline - Registry checks */
 export const windowsSecurityBaseline: ConfigurationState = {
   configName: 'WindowsSecurityBaseline',
   platform: 'Windows',
   mode: 'Audit',
   version: '1.0.0',
-  description: 'CIS-aligned Windows security baseline: TLS hardening, Defender, Firewall, WDigest, audit logging',
+  description: 'Selected explicit Windows registry checks for TLS, Defender, Firewall, WDigest and audit logging; not a benchmark compliance assessment',
   resources: [
     { id: uuidv4(), schemaName: 'Registry', instanceName: 'DisableTLS10', properties: { Key: 'HKLM:\\SYSTEM\\CurrentControlSet\\Control\\SecurityProviders\\SCHANNEL\\Protocols\\TLS 1.0\\Server', ValueName: 'Enabled', ValueType: 'Dword', ValueData: ['0'], Ensure: 'Present' }, dependsOn: [] },
     { id: uuidv4(), schemaName: 'Registry', instanceName: 'EnableTLS12', properties: { Key: 'HKLM:\\SYSTEM\\CurrentControlSet\\Control\\SecurityProviders\\SCHANNEL\\Protocols\\TLS 1.2\\Server', ValueName: 'Enabled', ValueType: 'Dword', ValueData: ['1'], Ensure: 'Present' }, dependsOn: [] },

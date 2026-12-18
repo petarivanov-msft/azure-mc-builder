@@ -7,7 +7,7 @@ export const windowsNetworkSecurity: ConfigurationState = {
   platform: 'Windows',
   mode: 'Audit',
   version: '1.0.0',
-  description: 'Firewall rules and network hardening for Windows Server — block management ports, allow HTTPS, ensure firewall service running',
+  description: 'Checks named firewall rules and the firewall service on Windows Server; does not determine effective network exposure',
   resources: [
     { id: uuidv4(), schemaName: 'Firewall', instanceName: 'AllowHTTPS',
       properties: { Name: 'AllowHTTPS', Direction: 'Inbound', Action: 'Allow', LocalPort: ['443'], Protocol: 'TCP', Profile: ['Domain', 'Private', 'Public'], Ensure: 'Present', Enabled: 'True', DisplayName: 'Allow HTTPS Inbound' }, dependsOn: [] },

@@ -5,7 +5,21 @@ updates:
     schedule:
       interval: weekly
       day: monday
-    open-pull-requests-limit: 10
+    open-pull-requests-limit: 5
+    groups:
+      fluent:
+        patterns:
+          - "@fluentui/*"
+      react:
+        patterns:
+          - "react"
+          - "react-dom"
+          - "@types/react*"
+      development:
+        dependency-type: development
+        update-types:
+          - minor
+          - patch
     reviewers:
       - petarivanov-msft
     labels:

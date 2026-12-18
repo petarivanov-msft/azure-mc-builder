@@ -1,0 +1,21 @@
+name: Feature request
+description: Suggest an improvement to the builder.
+body:
+  - type: textarea
+    id: problem
+    attributes:
+      label: What problem should this solve?
+    validations:
+      required: true
+  - type: textarea
+    id: proposal
+    attributes:
+      label: Describe the proposed behavior
+    validations:
+      required: true
+  - type: checkboxes
+    id: constraints
+    attributes:
+      label: Architecture
+      options:
+        - label: This does not propose a second compiler, packager, or policy generator.

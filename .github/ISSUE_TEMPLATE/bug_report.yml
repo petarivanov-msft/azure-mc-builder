@@ -1,0 +1,30 @@
+name: Bug report
+description: Report a reproducible problem with the builder or generated project.
+body:
+  - type: textarea
+    id: summary
+    attributes:
+      label: What happened?
+      description: Include the expected and actual behavior.
+    validations:
+      required: true
+  - type: textarea
+    id: reproduce
+    attributes:
+      label: Steps to reproduce
+      description: List the steps and provide a minimal configuration when possible.
+    validations:
+      required: true
+  - type: input
+    id: version
+    attributes:
+      label: Builder version or generated-project commit
+    validations:
+      required: true
+  - type: textarea
+    id: environment
+    attributes:
+      label: Environment and relevant logs
+      description: Include OS, PowerShell version, resource/module versions, and sanitized error output.
+    validations:
+      required: true

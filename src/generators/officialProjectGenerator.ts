@@ -1,66 +1,28 @@
 import JSZip from 'jszip';
 import type { ConfigurationState } from '../types';
 import { schemasByName } from '../schemas';
-import { getPropertyValue, isMissingProperty, withResourceDefaults } from '../utils/configuration';
+import { withResourceDefaults } from '../utils/configuration';
 import { generatePs1 } from './ps1Generator';
-import { validateConfig } from '../utils/resourceValidation';
+import { assertValidConfiguration } from '../utils/resourceValidation';
 import runtime from '../../scripts/McBuilder.psm1?raw';
 import compiler from '../../scripts/compile.ps1?raw';
 import packager from '../../scripts/package.ps1?raw';
 import tester from '../../scripts/test.ps1?raw';
 import deployer from '../../scripts/deploy.ps1?raw';
+import deploymentStatus from '../../scripts/deployment-status.ps1?raw';
 import lock from '../../scripts/toolchain.lock.json';
+import { generatorMetadata } from '../generatorMetadata';
 
 export function validateOfficialConfig(config: ConfigurationState): void {
-  validateConfig(config);
-  if (!config.project || config.project.schemaVersion !== 2) throw new Error('Save or import the project to create its persistent policy identity.');
-  if (config.configName.length > 80 || config.description.length > 512) throw new Error('Official authoring allows a name up to 80 characters and description up to 512.');
-  if (config.version.length > 30 || config.version.split('.').some(v => Number(v) > 2147483647)) throw new Error('Version components exceed the official tool limit.');
-  if (config.resources.length === 0) throw new Error('Add at least one resource.');
-  const ids = new Set<string>(), names = new Set<string>(), keys = new Set<string>();
-  for (const resource of config.resources) {
-    const schema = schemasByName[resource.schemaName];
-    if (!schema || schema.platform !== config.platform) throw new Error(`Resource ${resource.instanceName} does not match the target platform.`);
-    if (ids.has(resource.id) || names.has(resource.instanceName.toLowerCase())) throw new Error('Resource IDs and instance names must be unique (names are case-insensitive).');
-    ids.add(resource.id); names.add(resource.instanceName.toLowerCase());
-    for (const [name, value] of Object.entries(resource.properties)) {
-      if (!schema.properties.some(p => p.name === name) && value !== undefined) throw new Error(`Unknown property ${resource.instanceName}.${name}. Re-import to migrate older property names.`);
-    }
-    for (const prop of schema.properties) {
-      const value = getPropertyValue(resource, prop);
-      if (isMissingProperty(value, prop)) {
-        if (prop.required || prop.isKey) throw new Error(`Required property ${resource.instanceName}.${prop.name} is empty.`);
-        continue;
-      }
-      const valid = prop.type === 'string' ? typeof value === 'string' :
-        prop.type === 'string[]' ? Array.isArray(value) && value.every(v => typeof v === 'string') :
-        prop.type === 'boolean' ? typeof value === 'boolean' :
-        typeof value === 'number' && Number.isSafeInteger(value) && value >= 0 && value <= 4294967295;
-      if (!valid) throw new Error(`Invalid ${prop.type} value for ${resource.instanceName}.${prop.name}.`);
-      if (resource.schemaName === 'ScheduledTask' && prop.name === 'ExecuteAsCredential') {
-        throw new Error('ScheduledTask ExecuteAsCredential requires a credential object, not plain text. Remove it and use the resource default system account.');
-      }
-      if (prop.enumValues && (Array.isArray(value) ? value : [value]).some(v => !prop.enumValues!.includes(String(v)))) {
-        throw new Error(`Invalid enum value for ${resource.instanceName}.${prop.name}.`);
-      }
-    }
-    const key = `${schema.resourceName}:${JSON.stringify(schema.properties.filter(p => p.isKey).map(p => getPropertyValue(resource, p)))}`;
-    if (keys.has(key)) throw new Error(`Duplicate resource keys for ${schema.resourceName}.`);
-    keys.add(key);
-  }
-  const visited = new Set<string>(), active = new Set<string>();
-  const visit = (id: string) => {
-    if (active.has(id)) throw new Error('Circular DependsOn chain.');
-    if (visited.has(id)) return;
-    const resource = config.resources.find(r => r.id === id);
-    if (!resource) throw new Error(`Unknown DependsOn resource: ${id}`);
-    active.add(id); resource.dependsOn.forEach(visit); active.delete(id); visited.add(id);
+  const normalized = {
+    ...config,
+    resources: config.resources.map(resource => withResourceDefaults(resource)),
   };
-  config.resources.forEach(r => visit(r.id));
+  assertValidConfiguration(normalized, { requireProject: true });
 }
 
 export function getOfficialProjectFiles(input: ConfigurationState): Record<string, string> {
-  const config = { ...input, resources: input.resources.map(withResourceDefaults),
+  const config = { ...input, resources: input.resources.map(resource => withResourceDefaults(resource)),
     project: input.project && { schemaVersion: input.project.schemaVersion, policyId: input.project.policyId,
       definitionName: input.project.definitionName, includeArc: input.project.includeArc } };
   validateOfficialConfig(config);
@@ -72,7 +34,7 @@ export function getOfficialProjectFiles(input: ConfigurationState): Record<strin
     return [schema.moduleName, { name: schema.moduleName, version: schema.moduleVersion }];
   })).values()];
   return {
-    'config.json': JSON.stringify({ ...config, dependencies }, null, 2),
+    'config.json': JSON.stringify({ ...config, generator: generatorMetadata, dependencies }, null, 2),
     'toolchain.lock.json': JSON.stringify(lock, null, 2),
     'Configuration.ps1': generatePs1({ ...config, configName: releaseName }),
     'McBuilder.psm1': runtime,
@@ -80,6 +42,7 @@ export function getOfficialProjectFiles(input: ConfigurationState): Record<strin
     'package.ps1': packager,
     'test.ps1': tester,
     'deploy.ps1': deployer,
+    'deployment-status.ps1': deploymentStatus,
     'README.md': generateOfficialReadme(config),
     '.gitignore': '.modules/\noutput/\n*.zip\n',
   };
@@ -95,15 +58,17 @@ function generateOfficialReadme(config: ConfigurationState): string {
   const id = config.project!.definitionName;
   return `# ${config.configName} - Machine Configuration source project
 
+Generated by ${generatorMetadata.name} ${generatorMetadata.version} (${generatorMetadata.commit}).
+
 This is source, not a deployable Machine Configuration package. Keep config.json for importing back into the editor.
 The exact same runtime is used by the browser export, repository wrappers and CI.
 
 ## 1. Build (does not configure this computer)
 
-Use PowerShell 7.2+ on a qualified Windows or Ubuntu authoring host, not Windows PowerShell 5.1 or macOS.
+Use PowerShell 7.6+ on a qualified Windows or Ubuntu authoring host, not Windows PowerShell 5.1 or macOS.
 Compilation of every resource is qualified in CI on its own OS; cross-OS compilation is not promised.
-The lock selects GuestConfiguration 4.12.0 and PSDesiredStateConfiguration 2.0.7 (Windows) / 3.0.0-beta1 (Linux).
-The isolated cache applies a hash-pinned one-line guard for an upstream 4.12.0 non-VMSS policy generation defect;
+The lock selects GuestConfiguration ${lock.guestConfiguration} and PSDesiredStateConfiguration ${lock.compiler.Windows} (Windows) / ${lock.compiler.Linux} (Linux).
+The isolated cache applies a hash-pinned one-line guard for an upstream non-VMSS policy generation defect;
 it does not rewrite generated policy JSON or change global modules.
 
 \`\`\`powershell
@@ -124,8 +89,8 @@ Do not edit generated metaconfig or policy formats. Change the source and rebuil
 Review source and resource modules first: Get/Test can execute arbitrary code.
 Run on a trusted **${config.platform}** test host. Copy the complete project and output directory if testing elsewhere.
 Evaluation needs an explicitly elevated shell: **Run as administrator** on Windows (the guest agent writes to C:\\ProgramData\\GuestConfig) or root on Linux.
-Windows localization errors are failures, not valid drift;
-use a qualified disposable host if resource localization fails on your workstation.
+Windows AuditPolicySubcategory evaluation depends on localized auditpol names. Evaluation of these resources
+is refused unless the Windows system locale is en-US; use an en-US Windows test host or remove those resources.
 The module cache is not part of the project input hash and can be restored on that host.
 
 \`\`\`powershell
@@ -141,19 +106,29 @@ requires rebuilding and testing again. Receipts prevent accidental stale publica
 ## 3. Publish a definition (does not assign or remediate)
 
 Provision private blob storage yourself. The publisher needs Storage Blob Data Contributor at account scope and
-Resource Policy Contributor at subscription scope. No account keys are listed, roles granted, or storage accounts created.
+Resource Policy Contributor at the selected subscription or management-group scope. No account keys are listed,
+roles granted, or storage accounts created.
 
 \`\`\`powershell
-pwsh ./deploy.ps1 -RestoreTools -TenantId 'Your-Tenant-ID' -SubscriptionId 'Your-Subscription-ID' -StorageAccountName 'YourStorageAccount'
+pwsh ./deploy.ps1 -RestoreTools -TenantId 'Your-Tenant-ID' -SubscriptionId 'Your-Subscription-ID' -StorageAccountName 'yourstorage'
 # Internal feed or mirror: add -Repository '<registered-repository-name>'
 \`\`\`
 
-Publishing uploads the tested bytes, creates an HTTPS-only read SAS (6 days), runs New-GuestConfigurationPolicy,
-checks its hash, and upserts definition **${id}**. Renew before expiry by rerunning deploy, not package.
+Publishing uploads the tested bytes, downloads and verifies the uploaded SHA256, runs New-GuestConfigurationPolicy,
+and upserts definition **${id}**. The default HTTPS-only read SAS expires in six days; renew by rerunning deploy,
+not package. Use -WhatIf to preview the operation without Azure writes.
+For long-lived access, use -ManagedIdentityResourceId with a user-assigned identity that has Storage Blob Data Reader
+on the package container and is attached to target machines; the generated definition contains no SAS credential.
+Alternatively use -UseSystemAssignedIdentity where that identity and storage permissions are configured.
+Pass -ManagementGroupId to publish the definition at management-group scope; the subscription remains required for storage.
+Check SAS lifetime before it expires with \`pwsh ./deployment-status.ps1 -WarningDays 2\`.
 Use -SkipLogin only after selecting the exact tenant/subscription. The runtime refuses a different Azure context.
 If already signed in with Azure CLI, -UseAzureCli explicitly reuses that login for storage and obtains a
 short-lived ARM token for the shared Az policy-upsert path. It never changes the CLI default subscription.
-Generated policy JSON contains a read credential: do not commit or publish the output directory.
+In SAS mode, generated policy JSON contains a read credential: do not commit or publish the output directory.
+The pinned PSDscResources 2.12.0.0 module is archived and unsupported by its maintainer. It remains pinned for
+reproducibility; its resources execute on target machines, so review their limitations and monitor for a qualified successor.
+The editor does not yet display per-module support badges.
 
 ## 4. Explicitly assign in a reviewed scope
 
@@ -171,7 +146,7 @@ Start-AzPolicyRemediation -Name 'YourRemediationName' -PolicyAssignmentId $assig
 
 VMs need the Machine Configuration extension and managed identity prerequisites.
 Arc inclusion is explicit and may incur charges. VM scale sets are excluded.
-GuestConfiguration 4.12.0 auto-remediation is a separate opt-in; false preserves the explicit first-remediation workflow.
+GuestConfiguration ${lock.guestConfiguration} auto-remediation is a separate opt-in; false preserves the explicit first-remediation workflow.
 
 ## Updates and rollback
 

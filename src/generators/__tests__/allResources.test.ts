@@ -55,7 +55,13 @@ describe('resource catalog contracts', () => {
 describe('catalog validation patterns', () => {
   it.each([
     ['MsiPackage', 'ProductId', ['{12345678-1234-1234-1234-123456789012}', '12345678-1234-1234-1234-123456789012'], ['12345', 'not-a-guid']],
-    ['Registry', 'Key', ['HKLM:\\SOFTWARE\\MyApp', 'HKCU:\\SOFTWARE\\MyApp'], ['SOFTWARE\\MyApp']],
+    ['Registry', 'Key', [
+      'HKLM:\\SOFTWARE\\MyApp',
+      'HKEY_LOCAL_MACHINE\\SOFTWARE\\MyApp',
+      'HKU:\\.DEFAULT\\Software\\MyApp',
+      'HKEY_USERS\\.DEFAULT\\Software\\MyApp',
+      'HKCR:\\CLSID\\MyApp',
+    ], ['SOFTWARE\\MyApp', 'HKEY_LOCAL_MACHINE:\\SOFTWARE\\MyApp']],
     ['ScheduledTask', 'RepeatInterval', ['00:15:00', '1:00:00'], ['fifteen minutes']],
   ] as const)('%s.%s preserves its input constraints', (resource, property, valid, invalid) => {
     const pattern = schemasByName[resource].properties.find(p => p.name === property)?.validationPattern;

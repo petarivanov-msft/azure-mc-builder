@@ -2,12 +2,30 @@
 
 A visual overview of all pre-built templates included in the Azure Machine Configuration Builder.
 
+## Expected results on stock hosts
+
+These are expectations, not certified image results: distribution, image version, installed services, domain policy and local configuration can change every outcome. Run the audit on the target image before assignment. The disposable Linux behavior suite checks the named stock account and file-permission resources, not full-template compliance.
+
+| Template | Stock-host expectation |
+|----------|------------------------|
+| Windows Security Baseline | Often non-compliant: explicitly checked registry values can be absent even when effective defaults are secure. |
+| Windows Audit Policy | May be non-compliant where stock audit subcategories differ; domain policy can change the result. |
+| Windows Network Security | Likely non-compliant when its specifically named rules are absent; rule presence does not establish effective exposure. |
+| Windows Service Monitoring | Depends on service installation, startup and state; for example Defender may be unavailable or disabled on some images. |
+| Azure Update Manager Settings - Windows (Audit) | May be non-compliant unless the machine is configured for customer-managed schedules and the selected Microsoft Update check. |
+| Azure Update Manager Settings - Windows (Audit and Correct) | Same initial checks as Audit; assignment changes settings rather than merely reporting them. |
+| Linux SSH Hardening | May be non-compliant due to stock SSH settings, permissions, service state, missing sshd or Match rules requiring manual review. |
+| Linux File Permissions | Typical Debian/Ubuntu and RHEL-family stock account-file permissions should pass; missing files or different ownership fail. |
+| Linux Script-Based Audit (nxScript) | May be non-compliant: UFW, time synchronization, swap and file contents vary, and missing tools fail their checks. |
+| Linux User & Group Security | Typical stock account and file permission checks should pass, but default `login.defs` values often differ and cause non-compliance. |
+| Linux Sysctl Remediation (nxScript) | Depends on live kernel values; assignment changes and persists any values that do not match. |
+
 ## Windows Templates
 
-### Windows Security Baseline (CIS)
+### Windows Security Baseline
 **Mode:** Audit · **Resources:** 14 · **Module:** PSDscResources
 
-CIS Level 1 aligned registry checks covering the most impactful Windows security settings.
+Selected explicit registry checks; these are not a benchmark compliance assessment. An absent value is non-compliant even if the operating system's effective default is secure.
 
 | Resource | Instance | What It Checks |
 |----------|----------|----------------|
@@ -22,16 +40,16 @@ CIS Level 1 aligned registry checks covering the most impactful Windows security
 | Registry | DomainFirewallOn | Domain profile firewall enabled |
 | Registry | PrivateFirewallOn | Private profile firewall enabled |
 | Registry | PublicFirewallOn | Public profile firewall enabled |
-| Registry | DisableAutorun | Autorun disabled |
-| Registry | AuditProcessCreation | Process creation audit enabled |
-| Registry | EnableDEP | Data Execution Prevention enforced |
+| Registry | WinRMClientNoUnencrypted | WinRM client unencrypted traffic disabled |
+| Registry | WinRMServiceNoUnencrypted | WinRM service unencrypted traffic disabled |
+| Registry | CmdLineAuditLogging | Process creation command-line audit enabled |
 
 ---
 
 ### Windows Audit Policy Baseline
 **Mode:** Audit · **Resources:** 8 · **Module:** AuditPolicyDsc
 
-CIS-aligned Windows audit policy covering critical security event categories.
+Selected Windows audit policy checks, not a benchmark compliance assessment.
 
 | Resource | Instance | What It Checks |
 |----------|----------|----------------|
@@ -40,8 +58,8 @@ CIS-aligned Windows audit policy covering critical security event categories.
 | AuditPolicySubcategory | AuditAccountManagement | Account management changes |
 | AuditPolicySubcategory | AuditPolicyChange | Policy change events |
 | AuditPolicySubcategory | AuditSystemIntegrity | System integrity events |
-| AuditPolicySubcategory | AuditPrivilegeUse | Privilege use events |
-| AuditPolicySubcategory | AuditObjectAccess | Object access events |
+| AuditPolicySubcategory | AuditSecurityGroupMgmt | Security group management events |
+| AuditPolicySubcategory | AuditProcessCreation | Process creation events |
 | AuditPolicyOption | CrashOnAuditFail | CrashOnAuditFail disabled |
 
 ---
@@ -49,7 +67,7 @@ CIS-aligned Windows audit policy covering critical security event categories.
 ### Windows Network Security
 **Mode:** Audit · **Resources:** 5 · **Modules:** NetworkingDsc, PSDscResources
 
-Firewall rules to restrict dangerous protocols on public-facing interfaces.
+Checks the presence and configuration of specific named firewall rules and the service, not effective exposure or all allow rules. The named rules may be absent on a stock host.
 
 | Resource | Instance | What It Checks |
 |----------|----------|----------------|
@@ -110,14 +128,15 @@ WSUS (the documentation says to configure it with Group Policy).
 ### Linux SSH Hardening
 **Mode:** Audit · **Resources:** 5 · **Modules:** nxtools
 
-Hardens SSH configuration based on CIS and NIST guidelines.
+Audits selected SSH configuration and service settings; it does not remediate them or establish benchmark compliance.
+The settings checks run `sshd -T -ddd -C user=root,host=localhost,addr=127.0.0.1,laddr=127.0.0.1,lport=22` and inspect OpenSSH parsing diagnostics for `Match` blocks, including in `Include` files. Any `Match` block is non-compliant and requires manual review, even if secure; missing diagnostics, a missing daemon or invalid configuration also fail closed. This conservative check does not assess other SSH security settings.
 
 | Resource | Instance | What It Checks |
 |----------|----------|----------------|
 | nxFile | SSHConfigPerms | `/etc/ssh/sshd_config` permissions (0600, root:root) |
-| nxFileLine | DisableRootLogin | `PermitRootLogin no` present in sshd_config |
-| nxFileLine | DisablePasswordAuth | `PasswordAuthentication no` present |
-| nxFileLine | LimitAuthTries | `MaxAuthTries 4` present |
+| nxScript | DisableRootLogin | Effective `PermitRootLogin no` for the specified context |
+| nxScript | DisablePasswordAuth | Effective `PasswordAuthentication no` for the specified context |
+| nxScript | LimitAuthTries | Effective `MaxAuthTries 4` for the specified context |
 | nxScript | SSHService | SSH daemon running and enabled at boot (`ssh` on Debian/Ubuntu, `sshd` on RHEL-family and Azure Linux, or `ssh.socket` on Ubuntu 24.04) |
 
 ---
@@ -144,7 +163,7 @@ Custom compliance checks using `nxScript` with the `[Reason]` class pattern for 
 | Resource | Instance | What It Checks |
 |----------|----------|----------------|
 | nxScript | CheckFirewallActive | UFW/iptables has active rules |
-| nxScript | CheckNoWorldWritableFiles | No world-writable files in system paths |
+| nxScript | CheckNoWorldWritableFiles | No world-writable regular files within depth 3 under `/usr` and `/etc`; deeper files and directories are not checked |
 | nxScript | CheckTimeSyncConfigured | NTP/chrony/systemd-timesyncd active |
 | nxScript | CheckNoEmptyPasswords | No users with empty password fields (reads `/etc/shadow` directly, no extra tools) |
 | nxScript | CheckSwapDisabled | Swap is disabled (for container/K8s hosts) |
@@ -154,7 +173,7 @@ Custom compliance checks using `nxScript` with the `[Reason]` class pattern for 
 ### Linux User & Group Security
 **Mode:** Audit · **Resources:** 6 · **Module:** nxtools
 
-User and group security checks based on CIS benchmarks.
+Selected user and group security checks, not a benchmark compliance assessment.
 
 | Resource | Instance | What It Checks |
 |----------|----------|----------------|
@@ -168,19 +187,19 @@ User and group security checks based on CIS benchmarks.
 ---
 
 ### Linux Sysctl Remediation (nxScript)
-**Mode:** AuditAndSet · **Resources:** 5 · **Module:** nxtools
+**Mode:** AuditAndSet · **Resources:** 3 · **Module:** nxtools
 
-The only remediation template — audits kernel parameters AND automatically fixes drift.
+**Warning:** Assignment automatically changes and persists kernel settings, including network behavior. Scope assignments carefully and test on disposable hosts before deployment. IP forwarding and strict reverse-path filtering are not changed by this template.
+
+Existing saved or previously exported configurations retain their original resources; inspect and remove `DisableIPv4Forwarding` and `EnableReversePathFiltering` from those projects if they are not appropriate for the host.
 
 | Resource | Instance | What It Checks / Remediates |
 |----------|----------|-----------------------------|
-| nxScript | DisableIPv4Forwarding | `net.ipv4.ip_forward = 0` |
 | nxScript | EnableSYNCookies | `net.ipv4.tcp_syncookies = 1` |
 | nxScript | DisableICMPRedirects | `net.ipv4.conf.all.accept_redirects = 0` |
-| nxScript | EnableReversePathFiltering | `net.ipv4.conf.all.rp_filter = 1` |
 | nxScript | DisableCoreDumps | `fs.suid_dumpable = 0` |
 
-> **Note:** This is the only template using `AuditAndSet` mode. The GC agent will automatically apply the correct sysctl values if they drift.
+Before assigning, securely back up `/etc/sysctl.conf` and record the current values of these three keys with `sysctl -n`. To roll back, first remove the policy assignment so it cannot reapply changes, restore the backed-up configuration after reconciling any unrelated edits, and restore each recorded runtime value with `sudo sysctl -w key=value`. Verify the effective values and persistence after reboot. This template does not automatically record previous values.
 
 ---
 

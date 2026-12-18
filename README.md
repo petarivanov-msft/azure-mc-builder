@@ -51,19 +51,30 @@ pwsh ./test.ps1 -AcknowledgeExecution
 # For AuditAndSet, use a disposable host: this changes that machine.
 # pwsh ./test.ps1 -AcknowledgeExecution -Remediate -DisposableEnvironment
 
+# Preview first; -WhatIf performs no Azure writes:
+pwsh ./deploy.ps1 -WhatIf -TenantId 'Your-Tenant-ID' -SubscriptionId 'Your-Subscription-ID' -StorageAccountName 'yourstorage'
 # Publish the verified bytes to storage and create/update a policy definition:
-pwsh ./deploy.ps1 -RestoreTools -TenantId 'Your-Tenant-ID' -SubscriptionId 'Your-Subscription-ID' -StorageAccountName 'YourStorageAccount'
+pwsh ./deploy.ps1 -RestoreTools -TenantId 'Your-Tenant-ID' -SubscriptionId 'Your-Subscription-ID' -StorageAccountName 'yourstorage'
+# Optional: publish at a management group and use a user-assigned identity for package retrieval:
+# pwsh ./deploy.ps1 -TenantId 'Your-Tenant-ID' -SubscriptionId 'Your-Subscription-ID' -StorageAccountName 'yourstorage' -ManagementGroupId 'platform' -ManagedIdentityResourceId '/subscriptions/<id>/resourceGroups/<rg>/providers/Microsoft.ManagedIdentity/userAssignedIdentities/<name>'
 # Internal feed or mirror: add -Repository '<registered-repository-name>' (also valid on package.ps1 and test.ps1)
 ```
 
-The local module cache is `.modules` (or `MC_MODULE_CACHE`). `-RestoreTools` downloads from PSGallery; if it is not registered\nor your organization uses an internal feed or mirror, pass `-Repository <name>` (or set `MC_REPOSITORY`) to `package.ps1`,\n`test.ps1` and `deploy.ps1`. Exact versions are locked, and a validation
+The local module cache is `.modules` (or `MC_MODULE_CACHE`). `-RestoreTools` downloads from PSGallery; if it is not registered
+or your organization uses an internal feed or mirror, pass `-Repository <name>` (or set `MC_REPOSITORY`) to `package.ps1`,
+`test.ps1` and `deploy.ps1`. Exact versions are locked, and a validation
 receipt is tied to the package and build inputs. **A failed Set cannot be hidden by a later compliant Get.**
 Evaluation requires an elevated shell: Administrator on Windows (the guest agent writes to `C:\ProgramData\GuestConfig`) and root on Linux.
-Windows localization errors are failures, not valid drift.
+Windows `AuditPolicySubcategory` uses localized `auditpol` names. Evaluation of these resources is refused
+unless the Windows system locale is en-US; use an en-US Windows test host or omit those resources.
 
-Provision storage and permissions first. Publishing uses Microsoft Entra ID and a read-only HTTPS SAS
+Provision storage and permissions first. By default, publishing uses Microsoft Entra ID and a read-only HTTPS SAS
 valid for at most six days, without Shared Key access. Renew before expiry by redeploying the same validated
-package. `-UseAzureCli` explicitly reuses an existing CLI login without changing its default subscription.
+package, or check its remaining lifetime with `pwsh ./scripts/deployment-status.ps1`. For SAS-free retrieval, use
+`-ManagedIdentityResourceId` with a user-assigned identity attached to target machines and granted Storage Blob
+Data Reader on the package container. `-ManagementGroupId` publishes the policy definition at a management group;
+the subscription remains required for storage. `-UseAzureCli` explicitly reuses an existing CLI login without
+changing its default subscription. Upload bytes are downloaded and SHA256-checked before definition publication.
 
 Assignment, identity grants and initial remediation are separate, explicit operations; follow the downloaded
 README. Azure VMs need the Machine Configuration extension and identity prerequisites. Arc targeting is explicit;
@@ -76,6 +87,10 @@ See [official authoring](docs/OFFICIAL-AUTHORING.md) for verification, updates, 
 ## Supported Resources
 
 ### Windows — PSDscResources v2.12.0.0
+
+`PSDscResources` is archived and unsupported by its maintainer. This exact version remains pinned for
+reproducibility; its resources execute on target machines. The Linux compiler is currently pinned to
+`PSDesiredStateConfiguration` 3.0.0-beta1. See [security notes](SECURITY.md) before relying on these modules.
 
 | Resource | What It Checks |
 |----------|---------------|
@@ -92,14 +107,14 @@ See [official authoring](docs/OFFICIAL-AUTHORING.md) for verification, updates, 
 | Resource | What It Checks |
 |----------|---------------|
 | AccountPolicy | Password and lockout policies |
-| UserRightsAssignment | User rights (41 policy types) |
+| UserRightsAssignment | User rights (45 policy types) |
 | SecurityOption | Security options (interactive logon, network security, etc.) |
 
 ### Windows — AuditPolicyDsc v1.4.0.0
 
 | Resource | What It Checks |
 |----------|---------------|
-| AuditPolicySubcategory | Windows audit policy subcategories (58 types) |
+| AuditPolicySubcategory | Windows audit policy subcategories (59 types) |
 | AuditPolicyOption | CrashOnAuditFail and FullPrivilegeAuditing |
 
 ### Windows — NetworkingDsc v9.0.0
@@ -135,7 +150,7 @@ The builder includes 11 ready-to-use templates:
 
 | Template | Platform | Mode | Resources |
 |----------|----------|------|-----------|
-| Windows Security Baseline (CIS) | Windows | Audit | 14 |
+| Windows Security Baseline | Windows | Audit | 14 |
 | Windows Audit Policy | Windows | Audit | 8 |
 | Windows Network Security | Windows | Audit | 5 |
 | Windows Service Monitoring | Windows | Audit | 3 |
@@ -145,7 +160,7 @@ The builder includes 11 ready-to-use templates:
 | Linux Script-Based Audit (nxScript) | Linux | Audit | 5 |
 | Linux User & Group Security | Linux | Audit | 6 |
 | Linux File Permissions | Linux | Audit | 4 |
-| Linux Sysctl Remediation (nxScript) | Linux | AuditAndSet | 5 |
+| Linux Sysctl Remediation (nxScript) | Linux | AuditAndSet | 3 |
 
 ## Configuration Modes
 
@@ -157,7 +172,7 @@ The builder includes 11 ready-to-use templates:
 | Document | Description |
 |----------|-------------|
 | [Architecture](docs/ARCHITECTURE.md) | How the generators work, the pipeline from UI to ZIP, schema design |
-| [Template Gallery](docs/TEMPLATES.md) | Visual overview of all 9 pre-built templates with resource details |
+| [Template Gallery](docs/TEMPLATES.md) | Visual overview of all 11 pre-built templates with resource details |
 | [Permissions Guide](docs/PERMISSIONS.md) | Azure RBAC roles and prerequisites |
 | [FAQ](docs/FAQ.md) | Common questions about authoring, deployment, and troubleshooting |
 
@@ -180,7 +195,7 @@ See [docs/PERMISSIONS.md](docs/PERMISSIONS.md) for the full guide.
 ## Prerequisites
 
 - **Azure subscription** with the permissions above
-- **PowerShell 7.2+** — run `pwsh`, not `powershell` — [install guide](https://learn.microsoft.com/powershell/scripting/install/installing-powershell)
+- **PowerShell 7.6+** — run `pwsh`, not `powershell` — [install guide](https://learn.microsoft.com/powershell/scripting/install/installing-powershell)
 - Restore the locked DSC/Az modules explicitly with `-RestoreTools` (PSGallery by default, or `-Repository` / `MC_REPOSITORY` for an approved feed or mirror); global installations are not upgraded
 - An elevated shell for `test.ps1` (Administrator on Windows, root on Linux)
 

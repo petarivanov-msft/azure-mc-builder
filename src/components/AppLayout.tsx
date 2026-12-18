@@ -15,6 +15,22 @@ import { ErrorBoundary } from './ErrorBoundary';
 import { useConfigStore } from '../store/configStore';
 import { generateBundle } from '../generators';
 import { validateOfficialConfig } from '../generators/officialProjectGenerator';
+import type { ValidationError } from '../types';
+
+export const ValidationMessages: React.FC<{ issues: ValidationError[] }> = ({ issues }) => (
+  <>
+    {issues.map((issue, index) => (
+      <MessageBar
+        key={`${issue.code ?? 'validation'}:${issue.resourceId ?? ''}:${issue.field ?? ''}:${index}`}
+        data-validation-level={issue.level}
+        intent={issue.level === 'error' ? 'error' : 'warning'}
+        style={{ flex: '1 1 auto', minWidth: '200px' }}
+      >
+        <MessageBarBody>{issue.message}</MessageBarBody>
+      </MessageBar>
+    ))}
+  </>
+);
 
 const App: React.FC = () => {
   const store = useConfigStore();
@@ -166,11 +182,7 @@ const App: React.FC = () => {
             <Badge appearance="filled" color="informative">{store.resources.length} resource{store.resources.length !== 1 ? 's' : ''}</Badge>
             {errorCount > 0 && <Badge appearance="filled" color="danger">{errorCount} error{errorCount !== 1 ? 's' : ''}</Badge>}
             {warnCount > 0 && <Badge appearance="filled" color="warning">{warnCount} warning{warnCount !== 1 ? 's' : ''}</Badge>}
-            {errors.filter(e => e.level === 'error').slice(0, 3).map((e, i) => (
-              <MessageBar key={i} intent="error" style={{ flex: '1 1 auto', minWidth: '200px' }}>
-                <MessageBarBody>{e.message}</MessageBarBody>
-              </MessageBar>
-            ))}
+            <ValidationMessages issues={errors} />
           </div>
         )}
 

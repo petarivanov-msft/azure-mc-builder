@@ -1,4 +1,4 @@
-#Requires -Version 7.2
+#Requires -Version 7.6
 Set-StrictMode -Version Latest
 $ErrorActionPreference = 'Stop'
 $script:RuntimePath = $PSCommandPath
@@ -260,6 +260,7 @@ function Build-McPackage {
                 fingerprints = Get-McFingerprints $project; releaseName = $project.Release; platform = $project.Config.platform
                 mode = $project.Config.mode; version = $project.Config.version; builtAt = [datetime]::UtcNow.ToString('o')
                 powershell = $PSVersionTable.PSVersion.ToString(); guestConfiguration = $project.Lock.guestConfiguration
+                generator = $project.Config.generator
             }
             Write-McJson (Join-Path $project.Output 'build.json') $build
             Write-Host 'Official package built. Next: explicitly test it on a trusted, matching-OS test machine before deployment.'
@@ -339,15 +340,25 @@ function Assert-McEvaluation {
                 $detail = Get-McReasonText @($resource)
                 throw "Resource evaluation failed: $($reason['code'])$(if ($detail) { " - $detail" })"
             }
-            $returnedIds = @($resources | ForEach-Object {
-                if ($_['properties']) { $_['properties']['ResourceId'] } else { $_['ResourceId'] }
-            })
-            foreach ($id in $ExpectedIds) {
-                if ($id -notin $returnedIds) { throw "Expected resource '$id' is absent from the evaluation result." }
-            }
         }
     }
+    $returnedIds = @($resources | ForEach-Object {
+        $resourceId = if ($_['properties']) { $_['properties']['ResourceId'] } else { $null }
+        if (-not $resourceId) { $resourceId = $_['ResourceId'] }
+        $resourceId
+    } | Where-Object { $null -ne $_ -and $_ -ne '' })
+    foreach ($id in $ExpectedIds) {
+        if ($id -notin $returnedIds) { throw "Expected resource '$id' is absent from the evaluation result." }
+    }
     $data
+}
+
+function Assert-McEvaluationCulture {
+    param([string]$Platform, [string]$CultureName, $Resources)
+    if ($Platform -eq 'Windows' -and $CultureName -cne 'en-US' -and
+        @($Resources | Where-Object schemaName -CEQ 'AuditPolicySubcategory').Count -gt 0) {
+        throw "Windows AuditPolicySubcategory evaluation depends on localized auditpol names and is only qualified on the en-US system locale (current: $CultureName). Run test.ps1 on an en-US Windows host or remove those resources."
+    }
 }
 
 function Test-McPackage {
@@ -363,6 +374,9 @@ function Test-McPackage {
     $project = Read-McProject $ProjectPath
     $hostPlatform = if ($IsWindows) { 'Windows' } elseif ($IsLinux) { 'Linux' } else { 'Unsupported' }
     if ($hostPlatform -cne $project.Config.platform) { throw "Test this $($project.Config.platform) package on a matching-OS test host." }
+    if ($hostPlatform -eq 'Windows') {
+        Assert-McEvaluationCulture $hostPlatform (Get-WinSystemLocale).Name $project.Config.resources
+    }
     if ($Remediate -and $project.Config.mode -cne 'AuditAndSet') { throw 'Audit packages must not be remediated.' }
     $build = Assert-McBuild $project
     $expectedIds = @($project.Config.resources | ForEach-Object { "[$($_.schemaName)]$($_.instanceName)" })
@@ -407,8 +421,15 @@ function Assert-McApplyReport {
 function New-McPolicy {
     [CmdletBinding()]
     param([Parameter(Mandatory)][string]$ProjectPath, [Parameter(Mandatory)][uri]$ContentUri,
-        [switch]$UseSystemAssignedIdentity, [switch]$RestoreTools, [string]$Repository)
+        [switch]$UseSystemAssignedIdentity, [string]$ManagedIdentityResourceId,
+        [switch]$RestoreTools, [string]$Repository)
     if ($ContentUri.Scheme -cne 'https' -and -not ($ContentUri.IsLoopback -and $ContentUri.Scheme -eq 'http')) { throw 'Package URI must use HTTPS (HTTP is allowed only for loopback tests).' }
+    if ($UseSystemAssignedIdentity -and $ManagedIdentityResourceId) {
+        throw 'Choose either -UseSystemAssignedIdentity or -ManagedIdentityResourceId, not both.'
+    }
+    if ($ManagedIdentityResourceId -and $ManagedIdentityResourceId -notmatch '^/subscriptions/[0-9a-fA-F-]{36}/resourceGroups/[^/]+/providers/Microsoft\.ManagedIdentity/userAssignedIdentities/[^/]+$') {
+        throw 'ManagedIdentityResourceId must be a user-assigned managed identity resource ID.'
+    }
     $project = Read-McProject $ProjectPath
     $build = Assert-McBuild $project -RequireValidation
     $tools = Initialize-McTools $project -RestoreTools:$RestoreTools -Repository $Repository
@@ -423,6 +444,7 @@ function New-McPolicy {
         }
         if (-not $project.Config.project.includeArc) { $parameters.ExcludeArcMachines = $true }
         if ($UseSystemAssignedIdentity) { $parameters.UseSystemAssignedIdentity = $true; $parameters.LocalContentPath = $build.Path }
+        if ($ManagedIdentityResourceId) { $parameters.ManagedIdentityResourceId = $ManagedIdentityResourceId }
         $policy = New-GuestConfigurationPolicy @parameters
         $document = Get-Content -LiteralPath $policy.Path -Raw | ConvertFrom-Json -AsHashtable
         if ($document.properties.metadata.guestConfiguration.contentHash -cne $build.Build.packageHash) {
@@ -439,15 +461,44 @@ function Invoke-McAzureCli {
     if ($output) { ($output -join "`n") | ConvertFrom-Json }
 }
 
+function Write-McPublishLog {
+    param([string]$Path, [string]$Message)
+    $line = "$([datetime]::UtcNow.ToString('o')) $Message"
+    Add-Content -LiteralPath $Path -Value $line -Encoding utf8
+    Write-Verbose $Message
+}
+
 function Publish-McPackage {
-    [CmdletBinding()]
+    [CmdletBinding(SupportsShouldProcess = $true, ConfirmImpact = 'High')]
     param([Parameter(Mandatory)][string]$ProjectPath, [Parameter(Mandatory)][guid]$TenantId,
         [Parameter(Mandatory)][guid]$SubscriptionId, [Parameter(Mandatory)][string]$StorageAccountName,
         [string]$ContainerName = 'guestconfiguration', [ValidateRange(1,6)][int]$SasExpiryDays = 6,
+        [string]$ManagementGroupId, [string]$ManagedIdentityResourceId, [switch]$UseSystemAssignedIdentity,
         [switch]$SkipLogin, [switch]$RestoreTools, [switch]$AllowReleaseUpgrade, [switch]$UseAzureCli, [string]$Repository)
+    if ($StorageAccountName -cnotmatch '^[a-z0-9]{3,24}$') { throw 'StorageAccountName must contain 3-24 lowercase letters or digits.' }
+    if ($ContainerName -cnotmatch '^[a-z0-9](?:[a-z0-9-]{1,61}[a-z0-9])$' -or $ContainerName -match '--') {
+        throw 'ContainerName must contain 3-63 lowercase letters, digits or single hyphens, and start and end with a letter or digit.'
+    }
+    if ($ManagementGroupId -and $ManagementGroupId -cnotmatch '^[A-Za-z0-9._-]{1,90}$') {
+        throw 'ManagementGroupId must be a 1-90 character Azure management group ID.'
+    }
+    if ($UseSystemAssignedIdentity -and $ManagedIdentityResourceId) {
+        throw 'Choose either -UseSystemAssignedIdentity or -ManagedIdentityResourceId, not both.'
+    }
+    if ($ManagedIdentityResourceId -and $ManagedIdentityResourceId -notmatch '^/subscriptions/[0-9a-fA-F-]{36}/resourceGroups/[^/]+/providers/Microsoft\.ManagedIdentity/userAssignedIdentities/[^/]+$') {
+        throw 'ManagedIdentityResourceId must be a user-assigned managed identity resource ID.'
+    }
+    if ($UseAzureCli -and -not (Get-Command az -ErrorAction SilentlyContinue)) {
+        throw 'Azure CLI was not found. Install az or omit -UseAzureCli to use the current Az PowerShell login.'
+    }
     $project = Read-McProject $ProjectPath
     $build = Assert-McBuild $project -RequireValidation
+    $logPath = Join-Path $project.Output 'deployment.log'
     $null = Initialize-McTools $project -RestoreTools:$RestoreTools -Azure -Repository $Repository
+    $definitionScope = if ($ManagementGroupId) { "/providers/Microsoft.Management/managementGroups/$ManagementGroupId" } else { "/subscriptions/$SubscriptionId" }
+    $identityMode = if ($ManagedIdentityResourceId) { 'user-assigned managed identity' } elseif ($UseSystemAssignedIdentity) { 'system-assigned managed identity' } else { "read-only SAS ($SasExpiryDays day(s))" }
+    Write-McPublishLog $logPath "Validated package $($project.Release), SHA256 $($build.Build.packageHash)."
+    Write-McPublishLog $logPath "Preparing publication of '$($project.Config.project.definitionName)' at '$definitionScope' using $identityMode."
     Disable-AzContextAutosave -Scope Process | Out-Null
     if ($UseAzureCli) {
         $account = Invoke-McAzureCli @('account','show','--subscription',$SubscriptionId.ToString())
@@ -466,23 +517,57 @@ function Publish-McPackage {
     if ($null -eq $context -or $context.Tenant.Id -ne $TenantId.ToString() -or $context.Subscription.Id -ne $SubscriptionId.ToString()) {
         throw 'Azure context does not match the explicitly requested tenant/subscription. No Azure writes were performed.'
     }
-    $existing = Get-AzPolicyDefinition -SubscriptionId $SubscriptionId -Custom |
+    Write-McPublishLog $logPath 'Azure tenant and subscription context verified.'
+    $existingDefinitions = if ($ManagementGroupId) {
+        Get-AzPolicyDefinition -ManagementGroupName $ManagementGroupId -Custom
+    } else {
+        Get-AzPolicyDefinition -SubscriptionId $SubscriptionId -Custom
+    }
+    $existing = $existingDefinitions |
         Where-Object { $_.Name -eq $project.Config.project.definitionName }
     if ($existing) {
-        $metadata = $existing.Metadata
-        if ($metadata.guestConfiguration -and $metadata.guestConfiguration.name -ne $project.Release -and -not $AllowReleaseUpgrade) {
+        $metadata = if ($existing -is [Collections.IDictionary]) {
+            $existing['Metadata']
+        } elseif ($existing.PSObject.Properties['Metadata']) {
+            $existing.Metadata
+        } else { $null }
+        $guestMetadata = if ($metadata -is [Collections.IDictionary]) {
+            $metadata['guestConfiguration']
+        } elseif ($metadata -and $metadata.PSObject.Properties['guestConfiguration']) {
+            $metadata.guestConfiguration
+        } else { $null }
+        $managedRelease = if ($guestMetadata -is [Collections.IDictionary]) {
+            $guestMetadata['name']
+        } elseif ($guestMetadata -and $guestMetadata.PSObject.Properties['name']) {
+            $guestMetadata.name
+        } else { $null }
+        if (-not $managedRelease) {
+            throw "A policy definition named '$($project.Config.project.definitionName)' already exists at '$definitionScope' but is not managed by this builder. Choose another definition name."
+        }
+        if ($managedRelease -ne $project.Release -and -not $AllowReleaseUpgrade) {
             throw 'This changes the guest assignment release name. Review and retire old corrective assignments before using -AllowReleaseUpgrade. The definition was not changed.'
         }
     }
     $blobName = "$($project.Release)-$($build.Build.packageHash.ToLower()).zip"
     $expiry = [datetime]::UtcNow.AddDays($SasExpiryDays)
+    $operation = "Upload '$blobName' to '$StorageAccountName/$ContainerName' and publish definition '$($project.Config.project.definitionName)' at '$definitionScope'"
+    if (-not $PSCmdlet.ShouldProcess($definitionScope, $operation)) {
+        Write-McPublishLog $logPath "Preview only: $operation."
+        return [pscustomobject]@{ status = 'WhatIf'; definitionName = $project.Config.project.definitionName
+            definitionScope = $definitionScope; blobName = $blobName; packageHash = $build.Build.packageHash }
+    }
+    Write-McPublishLog $logPath "Uploading validated package as '$blobName'."
     if ($UseAzureCli) {
         $common = @('--account-name',$StorageAccountName,'--auth-mode','login','--subscription',$SubscriptionId.ToString())
         $null = Invoke-McAzureCli (@('storage','container','create','--name',$ContainerName,'--public-access','off') + $common)
         $null = Invoke-McAzureCli (@('storage','blob','upload','--container-name',$ContainerName,'--name',$blobName,'--file',$build.Path,'--overwrite','true') + $common)
-        $uri = Invoke-McAzureCli (@('storage','blob','generate-sas','--container-name',$ContainerName,'--name',$blobName,
-            '--permissions','r','--https-only','--as-user','--full-uri','--start',([datetime]::UtcNow.AddMinutes(-5).ToString('yyyy-MM-ddTHH:mm:ssZ')),
-            '--expiry',$expiry.ToString('yyyy-MM-ddTHH:mm:ssZ')) + $common)
+        if ($UseSystemAssignedIdentity -or $ManagedIdentityResourceId) {
+            $uri = "https://$StorageAccountName.blob.$($context.Environment.StorageEndpointSuffix)/$ContainerName/$blobName"
+        } else {
+            $uri = Invoke-McAzureCli (@('storage','blob','generate-sas','--container-name',$ContainerName,'--name',$blobName,
+                '--permissions','r','--https-only','--as-user','--full-uri','--start',([datetime]::UtcNow.AddMinutes(-5).ToString('yyyy-MM-ddTHH:mm:ssZ')),
+                '--expiry',$expiry.ToString('yyyy-MM-ddTHH:mm:ssZ')) + $common)
+        }
     } else {
         $storage = New-AzStorageContext -StorageAccountName $StorageAccountName -UseConnectedAccount -Environment $context.Environment.Name
         $containers = @(Get-AzStorageContainer -Context $storage)
@@ -490,17 +575,44 @@ function Publish-McPackage {
             New-AzStorageContainer -Name $ContainerName -Context $storage -Permission Off | Out-Null
         }
         Set-AzStorageBlobContent -File $build.Path -Container $ContainerName -Blob $blobName -Context $storage -Force | Out-Null
-        $uri = New-AzStorageBlobSASToken -Container $ContainerName -Blob $blobName -Context $storage `
-            -Permission r -Protocol HttpsOnly -StartTime ([datetime]::UtcNow.AddMinutes(-5)) -ExpiryTime $expiry -FullUri
+        if ($UseSystemAssignedIdentity -or $ManagedIdentityResourceId) {
+            $uri = "https://$StorageAccountName.blob.$($context.Environment.StorageEndpointSuffix)/$ContainerName/$blobName"
+        } else {
+            $uri = New-AzStorageBlobSASToken -Container $ContainerName -Blob $blobName -Context $storage `
+                -Permission r -Protocol HttpsOnly -StartTime ([datetime]::UtcNow.AddMinutes(-5)) -ExpiryTime $expiry -FullUri
+        }
     }
-    $policy = New-McPolicy -ProjectPath $project.Root -ContentUri $uri
-    $definition = New-AzPolicyDefinition -Name $project.Config.project.definitionName `
-        -SubscriptionId $SubscriptionId -Policy (Get-Content -LiteralPath $policy.Path -Raw)
+    $verifyPath = Join-Path ([IO.Path]::GetTempPath()) "mc-publish-verify-$([guid]::NewGuid()).zip"
+    try {
+        if ($UseAzureCli) {
+            $null = Invoke-McAzureCli (@('storage','blob','download','--container-name',$ContainerName,'--name',$blobName,
+                '--file',$verifyPath,'--overwrite','true') + $common)
+        } else {
+            Get-AzStorageBlobContent -Container $ContainerName -Blob $blobName -Context $storage -Destination $verifyPath -Force | Out-Null
+        }
+        $uploadedHash = (Get-FileHash -LiteralPath $verifyPath -Algorithm SHA256).Hash
+        if ($uploadedHash -cne $build.Build.packageHash) { throw 'Uploaded package bytes do not match the validated build. The policy definition was not published.' }
+    } finally {
+        if (Test-Path -LiteralPath $verifyPath) { Remove-Item -LiteralPath $verifyPath -Force }
+    }
+    Write-McPublishLog $logPath 'Uploaded package SHA256 matches the validated build.'
+    $policyParameters = @{ ProjectPath = $project.Root; ContentUri = $uri }
+    if ($UseSystemAssignedIdentity) { $policyParameters.UseSystemAssignedIdentity = $true }
+    if ($ManagedIdentityResourceId) { $policyParameters.ManagedIdentityResourceId = $ManagedIdentityResourceId }
+    $policy = New-McPolicy @policyParameters
+    $definitionParameters = @{ Name = $project.Config.project.definitionName; Policy = (Get-Content -LiteralPath $policy.Path -Raw) }
+    if ($ManagementGroupId) { $definitionParameters.ManagementGroupName = $ManagementGroupId }
+    else { $definitionParameters.SubscriptionId = $SubscriptionId }
+    $definition = New-AzPolicyDefinition @definitionParameters
+    Write-McPublishLog $logPath "Published definition '$($project.Config.project.definitionName)' at '$definitionScope'."
     $deployment = @{ schemaVersion = 1; tenantId = $TenantId; subscriptionId = $SubscriptionId
         definitionId = $definition.Id; blobName = $blobName; storageAccount = $StorageAccountName; container = $ContainerName
-        packageHash = $build.Build.packageHash; releaseName = $project.Release; sasExpiresAt = $expiry.ToString('o') }
+        definitionScope = $definitionScope; packageHash = $build.Build.packageHash; releaseName = $project.Release
+        packageAccess = $identityMode; sasExpiresAt = $(if ($UseSystemAssignedIdentity -or $ManagedIdentityResourceId) { $null } else { $expiry.ToString('o') }) }
     Write-McJson (Join-Path $project.Output 'deployment.json') $deployment
-    Write-Warning "SAS expires $($expiry.ToString('u')). Renew by redeploying the same validated package before expiry."
+    if (-not ($UseSystemAssignedIdentity -or $ManagedIdentityResourceId)) {
+        Write-Warning "SAS expires $($expiry.ToString('u')). Renew by redeploying the same validated package before expiry."
+    }
     Write-Host 'Definition published. No policy assignment or remediation was started. Follow the README for the explicit next step.'
     [pscustomobject]$deployment
 }

@@ -32,6 +32,10 @@ not a newer transitive copy. An incompatible already-loaded Accounts module is r
 Run `package.ps1 -RestoreTools` to explicitly restore from PSGallery into `.modules`. `MC_MODULE_CACHE` can
 select a reusable cache. Module installations outside that cache are not upgraded.
 
+The weekly/manual `Toolchain Drift` workflow reports newer published versions and compares pinned and latest
+GuestConfiguration source against the compatibility-guard digests and target line. Its summary and artifact are
+signals for review only: the workflow never changes the lock or treats a changed upstream source as qualified.
+
 The restore source is selectable: `-Repository <name>` (or `MC_REPOSITORY`) on `package.ps1`, `test.ps1`, `deploy.ps1` and `restore.ps1` names a
 registered PowerShell repository, for example an internal feed or mirror. An unregistered repository fails before any download with the list of
 registered ones. Module folders are matched by parsed version, so a feed that normalizes `2.12.0.0` to `2.12.0` still satisfies the lock.
@@ -41,7 +45,11 @@ retried up to three times, after removing the incomplete folder.
 GuestConfiguration has a shared worker directory: a file lock serializes operations using the same cache.
 
 Only matching-OS compilation/evaluation is promised: Windows and Ubuntu, not macOS. The native CI jobs
-qualify every catalog resource and template, rather than testing a hand-authored MOF as a proxy for compilation.
+qualify every catalog resource and template, plus one compile-only variant with every catalog property set,
+rather than testing a hand-authored MOF as a proxy for compilation. `restore.ps1 -CatalogPath <manifest>`
+also compares the catalog with the restored module schemas and fails on missing properties, incompatible
+types, or mandatory/enum drift. Intentional UI-only enum and conversion differences are recorded with
+reasons in `src/schemas/conformance.ts`; CI still reports module properties the catalog does not expose.
 
 ## Verification and safety
 
@@ -51,8 +59,9 @@ Use a trusted matching-OS test host. Test results distinguish expected noncompli
 resource evaluation, and require a result for every expected resource.
 Evaluation requires an elevated shell and the runtime does not silently elevate: Administrator on Windows (the guest agent writes to
 `C:\ProgramData\GuestConfig`) and root on Linux. A non-elevated run fails before evaluation with an explicit message and does not write a
-validation receipt. The disposable Linux CI job explicitly uses sudo. Windows resource localization can fail on some non-en-US authoring hosts; treat this as an
-evaluation failure and use a qualified disposable host rather than accepting a noncompliant-shaped error.
+validation receipt. The disposable Linux CI job explicitly uses sudo. Windows `AuditPolicySubcategory` uses
+localized `auditpol` names and is refused when the Windows system locale is not en-US; use an en-US Windows test
+host or omit those resources.
 
 AuditAndSet publication additionally requires `test.ps1 -AcknowledgeExecution -Remediate -DisposableEnvironment`.
 That operation changes the current host and must only run in a disposable lab. It performs two remediation
@@ -80,15 +89,22 @@ runtime contracts; the **Official Authoring** CI jobs separately enable real com
 
 Official `deploy.ps1` requires TenantId, SubscriptionId and StorageAccountName. It refuses a mismatching Azure
 context. The caller must provision storage and roles; the runtime never silently creates an account or grants roles.
-It uses Entra ID storage access, an HTTPS-only read SAS valid at most six days, and no Shared Key fallback.
+It uses Entra ID storage access and no Shared Key fallback. By default, it creates an HTTPS-only read SAS valid
+at most six days. For identity-based retrieval, pass `-ManagedIdentityResourceId` (or use
+`-UseSystemAssignedIdentity` where applicable); target machines must have that identity attached and authorized
+for `Storage Blob Data Reader` on the container. `-ManagementGroupId` publishes the policy definition at a
+management group; the explicitly selected subscription is still used for storage operations.
+`-WhatIf` previews the validated package, target scope and access mode without making Azure writes.
 The optional `-UseAzureCli` reuses an existing CLI login without changing the default subscription. It checks
 the account and token tenant/subscription, uses CLI data-plane operations in user-delegation mode, and passes
 a short-lived ARM token to the same Az policy-upsert path. Tokens are held in process memory, not printed or persisted.
 
 The policy generator receives a persistent GUID, platform, mode, release version and `IncludeVMSS = $false`.
 It uses the cmdlet's returned file path and verifies its content hash against the validated package before upsert.
-SAS mode does not pass LocalContentPath; a separate programmatic `New-McPolicy -UseSystemAssignedIdentity`
-option is available for policy-generation tests/advanced use, but target identity permissions are not provisioned.
+The runtime downloads the uploaded blob to a temporary file and compares its SHA256 with the validated package
+before publishing a definition. Temporary verification files are removed whether verification succeeds or fails.
+The user-assigned identity mode writes a plain HTTPS blob URI into the policy; no SAS is generated or stored.
+Target identity permissions are never provisioned automatically.
 
 An assignment for Arc targets must explicitly include `IncludeArcMachines = 'true'` (and accept applicable charges).
 The generated instructions set `EnableAutoRemediation = 'false'` for AuditAndSet: service-side auto-remediation is
@@ -102,9 +118,17 @@ once and retain `MC-<ConfigName>` as the definition name when valid. Existing pr
 refresh, edits and exports. New configurations and templates create a fresh identity. Saved `workflow` fields
 from earlier versions are accepted and discarded; all exports use the shared authoring runtime.
 
-The native compiler exposed an invalid ScheduledTask property in the legacy catalog:
+`PSDscResources` 2.12.0.0 is archived and unsupported by its maintainer. The project keeps this exact version
+pinned for reproducible builds while no qualified successor has been selected. Its code executes on target
+machines; assess the support and security trade-off before using these resources. The editor does not currently
+show module support status.
+
+The native compiler exposed invalid properties in the legacy catalog:
 `DisallowStartIfOnBatteries` migrates to the inverse `AllowStartIfOnBatteries`, preserving intent.
-Plain-text ExecuteAsCredential is rejected because the resource requires a credential object.
+Credential-typed `User.Password`, `WindowsProcess.Credential`, and
+`ScheduledTask.ExecuteAsCredential` values are removed during import with a visible warning, because
+plain text cannot safely represent those objects and must not enter a distributable package. Legacy
+SecurityOption property names are migrated to the pinned module's `including_secure_RPC` names.
 
 Each package release uses an identifier-safe `<ConfigName>_v<Major>_<Minor>_<Patch>` name. Updating a
 definition to a new release name requires explicit `-AllowReleaseUpgrade`: review old guest assignments first

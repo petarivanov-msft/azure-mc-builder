@@ -7,6 +7,7 @@
     "dev": "vite",
     "build": "tsc -b && vite build",
     "lint": "eslint .",
+    "docs:check": "vitest run src/generators/__tests__/documentation.test.ts",
     "preview": "vite preview",
     "test": "vitest run"
   },
@@ -15,7 +16,7 @@
     "jszip": "^3.10.1",
     "react": "^19.2.5",
     "react-dom": "^19.2.5",
-    "uuid": "^13.0.0",
+    "uuid": "^13.0.2",
     "zustand": "^5.0.12"
   },
   "devDependencies": {
@@ -29,6 +30,7 @@
     "eslint-plugin-react-hooks": "^7.0.1",
     "eslint-plugin-react-refresh": "^0.5.2",
     "globals": "^17.5.0",
+    "playwright": "1.66.1",
     "typescript": "^6.0.2",
     "typescript-eslint": "^8.58.2",
     "vite": "^8.0.8",
