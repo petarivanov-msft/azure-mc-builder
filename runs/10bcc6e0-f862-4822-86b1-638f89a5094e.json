@@ -14,9 +14,9 @@
     "deviceName": "18e27b63c72d",
     "epoch": 1,
     "claimedAt": "2026-12-18T13:54:06.970Z",
-    "lastHeartbeatAt": "2026-12-18T18:23:21.041Z"
+    "lastHeartbeatAt": "2026-12-18T18:23:51.043Z"
   },
-  "snapshotVersion": 828,
+  "snapshotVersion": 835,
   "updatedAt": "2026-12-18T18:23:17.908Z",
   "createdAt": "2026-12-18T13:54:06.970Z",
   "requester": {
@@ -491,7 +491,7 @@
         "runtime-publishing",
         "template-safety"
       ],
-      "state": "in_review",
+      "state": "revising",
       "blocker": null,
       "issueNumber": null,
       "issueId": null,
@@ -500,17 +500,17 @@
       "prUrl": null,
       "headSha": null,
       "headRef": null,
-      "roundsUsed": 0,
+      "roundsUsed": 1,
       "openFindings": null,
-      "checks": null,
-      "checksPassed": null,
-      "checksTotal": null,
+      "checks": "awaiting_approval",
+      "checksPassed": 3,
+      "checksTotal": 3,
       "checksWaitStartedAt": null,
       "assignedAt": "2026-12-18T18:12:36.935Z",
       "attempts": 1,
       "retryGuidance": null,
       "closedPrs": [],
-      "updatedAt": "2026-12-18T18:19:45.771Z"
+      "updatedAt": "2026-12-18T18:23:49.876Z"
     },
     {
       "pieceId": "headless-parameters",
@@ -1125,6 +1125,27 @@
       },
       "createdAt": "2026-12-18T18:20:13.785Z",
       "updatedAt": "2026-12-18T18:23:17.908Z"
+    },
+    {
+      "id": "19887d35-6d9f-4ba9-9ce9-2e3d3ec8e494",
+      "pieceId": "repo-ci-foundations",
+      "role": "implementer",
+      "workMode": "github_managed",
+      "model": "auto",
+      "reasoningEffort": null,
+      "sessionId": null,
+      "sessionUrl": null,
+      "headSha": "d1127066331f0c7dced4aafa6da4d8d97fda8d40",
+      "pendingTurnId": "mention:fix:repo-ci-foundations:1",
+      "providerState": null,
+      "observedAt": null,
+      "readMarker": null,
+      "turnEndedAt": null,
+      "active": true,
+      "usageSource": null,
+      "usage": null,
+      "createdAt": "2026-12-18T18:23:49.059Z",
+      "updatedAt": "2026-12-18T18:23:49.059Z"
     }
   ],
   "reviewRounds": [
@@ -1314,8 +1335,8 @@
       "attempt": 1,
       "headSha": "182b4e90bc1a1abf1788875e5e5ad96a28c3ae66",
       "reviewerSession": "25e21cae-f794-4a3a-9353-44145a99958c",
-      "state": "posted",
-      "counted": false,
+      "state": "followed_up",
+      "counted": true,
       "verdict": {
         "schemaVersion": 2,
         "pieceId": "repo-ci-foundations",
@@ -1405,7 +1426,7 @@
       "apiReviewReason": null,
       "apiReviewFindingCount": null,
       "createdAt": "2026-12-18T18:20:14.776Z",
-      "updatedAt": "2026-12-18T18:23:17.909Z"
+      "updatedAt": "2026-12-18T18:23:49.876Z"
     },
     {
       "pieceId": "runtime-publishing",
@@ -2562,6 +2583,18 @@
       "attempts": 1,
       "reservedAt": "2026-12-18T18:20:13.787Z",
       "updatedAt": "2026-12-18T18:20:14.774Z"
+    },
+    {
+      "id": "361a581f-2e70-4793-a3d2-c76c84f84d4f",
+      "pieceId": "repo-ci-foundations",
+      "kind": "post_comment",
+      "subject": "mention:fix:repo-ci-foundations:1",
+      "state": "confirmed",
+      "providerRef": "7849562194",
+      "problemCode": null,
+      "attempts": 1,
+      "reservedAt": "2026-12-18T18:23:49.060Z",
+      "updatedAt": "2026-12-18T18:23:49.874Z"
     }
   ],
   "activity": [
@@ -2858,6 +2891,18 @@
       "kind": "effect",
       "label": "Posted a comment",
       "occurredAt": "2026-12-18T18:20:14.775Z"
+    },
+    {
+      "pieceId": "repo-ci-foundations",
+      "kind": "note",
+      "label": "Workflow changes need your approval on GitHub",
+      "occurredAt": "2026-12-18T18:23:44.635Z"
+    },
+    {
+      "pieceId": "repo-ci-foundations",
+      "kind": "effect",
+      "label": "Posted a comment",
+      "occurredAt": "2026-12-18T18:23:49.874Z"
     }
   ]
 }
