@@ -2,12 +2,12 @@ import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 import { useConfigStore } from '../configStore';
 import { generatePs1 } from '../../generators/ps1Generator';
 import { parseConfiguration } from '../../utils/configuration';
-import type { ConfigurationState } from '../../types';
+import type { ConfigurationState, PolicyParameter } from '../../types';
 
 const storageKey = 'azure-mc-builder-config';
 const config: ConfigurationState = {
   configName: 'StoreTest', platform: 'Windows', mode: 'Audit', version: '1.0.0',
-  description: '', resources: [],
+  description: '', resources: [], parameters: [],
 };
 
 beforeEach(() => {
@@ -18,7 +18,7 @@ beforeEach(() => {
     setItem: (key: string, value: string) => { data.set(key, value); },
     removeItem: (key: string) => { data.delete(key); },
   });
-  useConfigStore.setState({ ...config, past: [], future: [], selectedResourceId: null });
+  useConfigStore.setState({ ...config, parameters: [], past: [], future: [], selectedResourceId: null });
   useConfigStore.getState().finishEditing();
 });
 
@@ -94,6 +94,18 @@ describe('coalesced, typed history', () => {
 });
 
 describe('import, defaults and validation', () => {
+  const serviceConfig = (): ConfigurationState => ({
+    ...config, resources: [{
+      id: '1', schemaName: 'Service', instanceName: 'Svc',
+      properties: { Name: 'Spooler', State: 'Running' }, dependsOn: [],
+    }],
+  });
+  const serviceParameter = (): PolicyParameter => ({
+    name: 'DesiredState', displayName: 'Desired service state', description: 'State used for this assignment',
+    resourceType: 'Service', resourceId: 'Svc', resourcePropertyName: 'State',
+    defaultValue: 'Running', allowedValues: ['Running', 'Stopped', 'Ignore'],
+  });
+
   it('normalizes missing defaults on import and round-trips persisted state', () => {
     useConfigStore.getState().importJSON(JSON.stringify({ ...config, resources: [{
       id: '1', schemaName: 'TimeZone', instanceName: 'TZ', properties: { TimeZone: 'UTC' }, dependsOn: [],
@@ -103,6 +115,59 @@ describe('import, defaults and validation', () => {
     expect(state.validate()).toEqual([]);
     expect(generatePs1(state.getSnapshot())).toContain("IsSingleInstance = 'Yes'");
     expect(parseConfiguration(localStorage.getItem(storageKey)!)).toEqual(state.getSnapshot());
+  });
+
+  it('defaults old JSON to no parameters and preserves valid parameters through persistence', () => {
+    const old = parseConfiguration(JSON.stringify({ ...serviceConfig(), parameters: undefined }));
+    expect(old.parameters).toEqual([]);
+
+    const parameter = serviceParameter();
+    useConfigStore.getState().importJSON(JSON.stringify({ ...serviceConfig(), parameters: [parameter] }));
+    expect(useConfigStore.getState().parameters).toEqual([parameter]);
+    expect(JSON.parse(useConfigStore.getState().exportJSON()).parameters).toEqual([parameter]);
+    expect(parseConfiguration(localStorage.getItem(storageKey)!).parameters).toEqual([parameter]);
+  });
+
+  it('keeps parameter defaults, resource values and history synchronized', () => {
+    useConfigStore.getState().importJSON(JSON.stringify(serviceConfig()));
+    const parameter = { ...serviceParameter(), defaultValue: 'Stopped' };
+    useConfigStore.getState().upsertParameter(parameter);
+    expect(useConfigStore.getState().resources[0].properties.State).toBe('Stopped');
+    expect(useConfigStore.getState().parameters).toEqual([parameter]);
+
+    useConfigStore.getState().updateResourceProperty('1', 'State', 'Running');
+    expect(useConfigStore.getState().parameters[0].defaultValue).toBe('Running');
+    useConfigStore.getState().undo();
+    expect(useConfigStore.getState().parameters[0].defaultValue).toBe('Stopped');
+    expect(useConfigStore.getState().resources[0].properties.State).toBe('Stopped');
+    useConfigStore.getState().redo();
+    expect(useConfigStore.getState().parameters[0].defaultValue).toBe('Running');
+  });
+
+  it('updates parameter targets on rename and cleans them up with resource removal', () => {
+    useConfigStore.getState().importJSON(JSON.stringify({
+      ...serviceConfig(), parameters: [serviceParameter()],
+    }));
+    useConfigStore.getState().updateResourceInstanceName('1', 'RenamedSvc');
+    expect(useConfigStore.getState().parameters[0].resourceId).toBe('RenamedSvc');
+
+    useConfigStore.getState().cloneResource('1');
+    expect(useConfigStore.getState().resources).toHaveLength(2);
+    expect(useConfigStore.getState().parameters).toHaveLength(1);
+    expect(useConfigStore.getState().validate().filter(e => e.message.includes('policy parameter'))).toEqual([]);
+
+    useConfigStore.getState().removeResource('1');
+    expect(useConfigStore.getState().parameters).toEqual([]);
+    useConfigStore.getState().undo();
+    expect(useConfigStore.getState().parameters[0].resourceId).toBe('RenamedSvc');
+  });
+
+  it('reports semantic parameter errors for interactive validation', () => {
+    useConfigStore.getState().importJSON(JSON.stringify({
+      ...serviceConfig(), parameters: [{ ...serviceParameter(), defaultValue: 'Stopped' }],
+    }));
+    expect(useConfigStore.getState().validate().some(error =>
+      error.message.includes('default does not match the compiled'))).toBe(true);
   });
 
   it('allows explicitly empty Registry default-value names but not missing names', () => {
@@ -128,6 +193,22 @@ describe('import, defaults and validation', () => {
   ])('rejects malformed imported resources without changing state', resource => {
     const before = useConfigStore.getState().getSnapshot();
     expect(() => useConfigStore.getState().importJSON(JSON.stringify({ ...config, resources: [resource] }))).toThrow();
+    expect(useConfigStore.getState().getSnapshot()).toEqual(before);
+    expect(useConfigStore.getState().past).toHaveLength(0);
+  });
+
+  it.each([
+    null,
+    {},
+    { name: 1, displayName: 'State', description: 'State', resourceType: 'Service',
+      resourceId: 'Svc', resourcePropertyName: 'State', defaultValue: 'Running' },
+    { name: 'State', displayName: 'State', description: 'State', resourceType: 'Service',
+      resourceId: 'Svc', resourcePropertyName: 'State', defaultValue: 'Running', allowedValues: ['Running', 1] },
+  ])('rejects malformed imported parameters without changing state', parameter => {
+    const before = useConfigStore.getState().getSnapshot();
+    expect(() => useConfigStore.getState().importJSON(JSON.stringify({
+      ...serviceConfig(), parameters: [parameter],
+    }))).toThrow('parameter');
     expect(useConfigStore.getState().getSnapshot()).toEqual(before);
     expect(useConfigStore.getState().past).toHaveLength(0);
   });

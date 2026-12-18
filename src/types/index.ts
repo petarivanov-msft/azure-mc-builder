@@ -44,6 +44,17 @@ export interface ResourceInstance {
   dependsOn: string[]; // IDs of other ResourceInstances
 }
 
+export interface PolicyParameter {
+  name: string;
+  displayName: string;
+  description: string;
+  resourceType: string;
+  resourceId: string;
+  resourcePropertyName: string;
+  defaultValue: unknown;
+  allowedValues?: string[];
+}
+
 export interface ConfigurationState {
   project?: ProjectSettings;
   configName: string;
@@ -52,6 +63,7 @@ export interface ConfigurationState {
   version: string;
   description: string;
   resources: ResourceInstance[];
+  parameters?: PolicyParameter[];
 }
 
 export interface ValidationError {
@@ -63,6 +75,7 @@ export interface ValidationError {
 
 export interface AppState extends ConfigurationState {
   project: ProjectSettings;
+  parameters: PolicyParameter[];
   setIncludeArc: (includeArc: boolean) => void;
   // Selection
   selectedResourceId: string | null;
@@ -82,6 +95,8 @@ export interface AppState extends ConfigurationState {
   updateResourceProperty: (id: string, property: string, value: unknown) => void;
   updateResourceInstanceName: (id: string, name: string) => void;
   updateResourceDependsOn: (id: string, deps: string[]) => void;
+  upsertParameter: (parameter: PolicyParameter) => void;
+  removeParameter: (resourceType: string, resourceId: string, resourcePropertyName: string) => void;
   reorderResource: (fromIndex: number, toIndex: number) => void;
   selectResource: (id: string | null) => void;
   cloneResource: (id: string) => void;

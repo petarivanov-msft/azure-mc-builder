@@ -30,6 +30,21 @@ describe('every catalog resource through the sole authoring workflow', () => {
 });
 
 describe('saved templates and real browser downloads', () => {
+  it('round-trips policy parameters through the browser project ZIP', async () => {
+    const config = schemaConfig('Service');
+    config.parameters = [{
+      name: 'DesiredState', displayName: 'Desired service state',
+      description: 'State used for this assignment', resourceType: 'Service',
+      resourceId: config.resources[0].instanceName, resourcePropertyName: 'State',
+      defaultValue: config.resources[0].properties.State,
+      allowedValues: ['Running', 'Stopped', 'Ignore'],
+    }];
+    const zip = await JSZip.loadAsync(await (await generateBundle(config)).arrayBuffer());
+    const saved = JSON.parse(await zip.file('config.json')!.async('string'));
+    expect(saved.parameters).toEqual(config.parameters);
+    expect(parseConfiguration(JSON.stringify(saved)).parameters).toEqual(config.parameters);
+  });
+
   for (const template of templates) {
     it(`${template.name} round-trips all resources and dependencies`, async () => {
       const config = { ...template.config, project: createProjectSettings() };

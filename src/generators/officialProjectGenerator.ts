@@ -61,6 +61,7 @@ export function validateOfficialConfig(config: ConfigurationState): void {
 
 export function getOfficialProjectFiles(input: ConfigurationState): Record<string, string> {
   const config = { ...input, resources: input.resources.map(withResourceDefaults),
+    parameters: input.parameters?.map(parameter => structuredClone(parameter)) ?? [],
     project: input.project && { schemaVersion: input.project.schemaVersion, policyId: input.project.policyId,
       definitionName: input.project.definitionName, includeArc: input.project.includeArc } };
   validateOfficialConfig(config);

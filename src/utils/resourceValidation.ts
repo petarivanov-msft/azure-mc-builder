@@ -1,11 +1,94 @@
-import type { ConfigurationState } from '../types';
+import type { ConfigurationState, PropertySchema, ValidationError } from '../types';
 import { schemasByName } from '../schemas';
-import { assertValidIdentifiers, getConditionalRequiredProperties, getPropertyValue, isMissingProperty } from './configuration';
+import { assertValidIdentifiers, getConditionalRequiredProperties, getPropertyValue, IDENTIFIER_PATTERN, isMissingProperty } from './configuration';
 
 export const GC_UNSUPPORTED_CLASSES = new Set([
   'MSFT_WindowsOptionalFeature', 'MSFT_WindowsPackageCab', 'MSFT_ArchiveResource',
   'MSFT_RoleResource', 'MSFT_GroupResource',
 ]);
+
+export function isPolicyParameterSupportedProperty(property: PropertySchema): boolean {
+  return property.type === 'string' || property.type === 'boolean' || property.type === 'integer';
+}
+
+export function getPolicyParameterValidationErrors(config: ConfigurationState): ValidationError[] {
+  const errors: ValidationError[] = [];
+  const names = new Set<string>(), targets = new Set<string>();
+  for (const parameter of config.parameters ?? []) {
+    const target = `${parameter.resourceType}:${parameter.resourceId}:${parameter.resourcePropertyName}`;
+    const field = parameter.resourcePropertyName;
+    const resource = config.resources.find(candidate =>
+      candidate.schemaName === parameter.resourceType && candidate.instanceName === parameter.resourceId);
+    if (!IDENTIFIER_PATTERN.test(parameter.name)) {
+      errors.push({ level: 'error', resourceId: resource?.id, field,
+        message: `Policy parameter name "${parameter.name}" must be a valid identifier.` });
+    }
+    const normalizedName = parameter.name.toLowerCase();
+    if (names.has(normalizedName)) {
+      errors.push({ level: 'error', resourceId: resource?.id, field,
+        message: `Duplicate policy parameter name "${parameter.name}" (names are case-insensitive).` });
+    }
+    names.add(normalizedName);
+    if (!parameter.displayName.trim()) {
+      errors.push({ level: 'error', resourceId: resource?.id, field,
+        message: `Policy parameter "${parameter.name}" requires a display name.` });
+    }
+    if (!parameter.description.trim()) {
+      errors.push({ level: 'error', resourceId: resource?.id, field,
+        message: `Policy parameter "${parameter.name}" requires a description.` });
+    }
+    if (targets.has(target)) {
+      errors.push({ level: 'error', resourceId: resource?.id, field,
+        message: `Resource property "${target}" is exposed by more than one policy parameter.` });
+    }
+    targets.add(target);
+    if (!resource) {
+      errors.push({ level: 'error', field,
+        message: `Policy parameter "${parameter.name}" targets unknown resource "${parameter.resourceType}:${parameter.resourceId}".` });
+      continue;
+    }
+    const schema = schemasByName[resource.schemaName];
+    const property = schema?.properties.find(candidate => candidate.name === parameter.resourcePropertyName);
+    if (!property) {
+      errors.push({ level: 'error', resourceId: resource.id, field,
+        message: `Policy parameter "${parameter.name}" targets unknown property "${parameter.resourcePropertyName}".` });
+      continue;
+    }
+    if (!isPolicyParameterSupportedProperty(property)) {
+      errors.push({ level: 'error', resourceId: resource.id, field,
+        message: `Property "${parameter.resourcePropertyName}" has unsupported policy parameter type "${property.type}".` });
+      continue;
+    }
+    const valueValid = property.type === 'string' ? typeof parameter.defaultValue === 'string' :
+      property.type === 'boolean' ? typeof parameter.defaultValue === 'boolean' :
+      typeof parameter.defaultValue === 'number' && Number.isSafeInteger(parameter.defaultValue) &&
+        parameter.defaultValue >= 0 && parameter.defaultValue <= 4294967295;
+    if (!valueValid || isMissingProperty(parameter.defaultValue, property)) {
+      errors.push({ level: 'error', resourceId: resource.id, field,
+        message: `Policy parameter "${parameter.name}" has an invalid ${property.type} default value.` });
+    }
+    if (!Object.is(parameter.defaultValue, getPropertyValue(resource, property))) {
+      errors.push({ level: 'error', resourceId: resource.id, field,
+        message: `Policy parameter "${parameter.name}" default does not match the compiled ${parameter.resourcePropertyName} value.` });
+    }
+    if (property.enumValues) {
+      if (!parameter.allowedValues ||
+          parameter.allowedValues.length !== property.enumValues.length ||
+          parameter.allowedValues.some((value, index) => value !== property.enumValues![index])) {
+        errors.push({ level: 'error', resourceId: resource.id, field,
+          message: `Policy parameter "${parameter.name}" allowed values must match ${property.enumValues.join(', ')}.` });
+      }
+      if (!property.enumValues.includes(String(parameter.defaultValue))) {
+        errors.push({ level: 'error', resourceId: resource.id, field,
+          message: `Policy parameter "${parameter.name}" default is not an allowed value.` });
+      }
+    } else if (parameter.allowedValues !== undefined) {
+      errors.push({ level: 'error', resourceId: resource.id, field,
+        message: `Policy parameter "${parameter.name}" cannot define allowed values for a non-enum property.` });
+    }
+  }
+  return errors;
+}
 
 export function validateConfig(config: ConfigurationState): string[] {
   assertValidIdentifiers(config);
@@ -35,5 +118,7 @@ export function validateConfig(config: ConfigurationState): string[] {
       }
     }
   }
+  const parameterError = getPolicyParameterValidationErrors(config)[0];
+  if (parameterError) throw new Error(parameterError.message);
   return [];
 }

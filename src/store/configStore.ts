@@ -1,8 +1,9 @@
 import { create } from 'zustand';
 import { v4 as uuidv4 } from 'uuid';
-import { AppState, ConfigurationState, ResourceInstance, ValidationError, Platform, ConfigMode } from '../types';
+import { AppState, ConfigurationState, ResourceInstance, ValidationError, Platform, ConfigMode, PolicyParameter } from '../types';
 import { schemasByName } from '../schemas';
 import { createProjectSettings, getConditionalRequiredProperties, getPropertyValue, IDENTIFIER_PATTERN, isMissingProperty, parseConfiguration, VERSION_PATTERN, withResourceDefaults } from '../utils/configuration';
+import { getPolicyParameterValidationErrors } from '../utils/resourceValidation';
 
 const STORAGE_KEY = 'azure-mc-builder-config';
 const MAX_HISTORY = 50;
@@ -17,6 +18,7 @@ function getDefaultConfig(): ConfigurationState & { project: AppState['project']
     version: '1.0.0',
     description: '',
     resources: [],
+    parameters: [],
   };
 }
 
@@ -29,6 +31,7 @@ function extractConfig(state: AppState): ConfigurationState {
     version: state.version,
     description: state.description,
     resources: state.resources,
+    parameters: state.parameters,
   };
 }
 
@@ -102,6 +105,7 @@ export const useConfigStore = create<AppState>((set, get) => {
   return {
   ...initial,
   project: initial.project ?? createProjectSettings(`MC-${initial.configName}`),
+  parameters: initial.parameters ?? [],
   selectedResourceId: null,
   past: [],
   future: [],
@@ -129,7 +133,12 @@ export const useConfigStore = create<AppState>((set, get) => {
       const schema = schemasByName[r.schemaName];
       return schema && schema.platform === platform;
     });
-    set({ platform, resources, selectedResourceId: null });
+    const retainedTargets = new Set(resources.map(r => `${r.schemaName}:${r.instanceName}`));
+    set(s => ({
+      platform, resources, selectedResourceId: null,
+      parameters: (s.parameters ?? []).filter(parameter =>
+        retainedTargets.has(`${parameter.resourceType}:${parameter.resourceId}`)),
+    }));
     saveToStorage(extractConfig(get()));
   },
 
@@ -188,6 +197,11 @@ export const useConfigStore = create<AppState>((set, get) => {
           ...r,
           dependsOn: r.dependsOn.filter(depId => depId !== id),
         })),
+      parameters: (s.parameters ?? []).filter(parameter => {
+        const resource = s.resources.find(candidate => candidate.id === id);
+        return !resource || parameter.resourceType !== resource.schemaName ||
+          parameter.resourceId !== resource.instanceName;
+      }),
       selectedResourceId: s.selectedResourceId === id ? null : s.selectedResourceId,
     }));
     saveToStorage(extractConfig(get()));
@@ -195,21 +209,38 @@ export const useConfigStore = create<AppState>((set, get) => {
 
   updateResourceProperty: (id: string, property: string, value: unknown) => {
     pushHistory(typeof value === 'boolean' ? undefined : `property:${id}:${property}`);
-    set(s => ({
-      resources: s.resources.map(r =>
-        r.id === id ? { ...r, properties: { ...r.properties, [property]: value } } : r
-      ),
-    }));
+    set(s => {
+      const resource = s.resources.find(candidate => candidate.id === id);
+      return {
+        resources: s.resources.map(r =>
+          r.id === id ? { ...r, properties: { ...r.properties, [property]: value } } : r
+        ),
+        parameters: (s.parameters ?? []).map(parameter =>
+          resource && parameter.resourceType === resource.schemaName &&
+          parameter.resourceId === resource.instanceName &&
+          parameter.resourcePropertyName === property
+            ? { ...parameter, defaultValue: value }
+            : parameter),
+      };
+    });
     saveToStorage(extractConfig(get()));
   },
 
   updateResourceInstanceName: (id: string, name: string) => {
     pushHistory(`instanceName:${id}`);
-    set(s => ({
-      resources: s.resources.map(r =>
-        r.id === id ? { ...r, instanceName: name } : r
-      ),
-    }));
+    set(s => {
+      const resource = s.resources.find(candidate => candidate.id === id);
+      return {
+        resources: s.resources.map(r =>
+          r.id === id ? { ...r, instanceName: name } : r
+        ),
+        parameters: (s.parameters ?? []).map(parameter =>
+          resource && parameter.resourceType === resource.schemaName &&
+          parameter.resourceId === resource.instanceName
+            ? { ...parameter, resourceId: name }
+            : parameter),
+      };
+    });
     saveToStorage(extractConfig(get()));
   },
 
@@ -219,6 +250,37 @@ export const useConfigStore = create<AppState>((set, get) => {
       resources: s.resources.map(r =>
         r.id === id ? { ...r, dependsOn: deps } : r
       ),
+    }));
+    saveToStorage(extractConfig(get()));
+  },
+
+  upsertParameter: (parameter: PolicyParameter) => {
+    pushHistory(`parameter:${parameter.resourceType}:${parameter.resourceId}:${parameter.resourcePropertyName}`);
+    set(s => {
+      const resource = s.resources.find(candidate =>
+        candidate.schemaName === parameter.resourceType && candidate.instanceName === parameter.resourceId);
+      const parameters = (s.parameters ?? []).filter(candidate =>
+        candidate.resourceType !== parameter.resourceType || candidate.resourceId !== parameter.resourceId ||
+        candidate.resourcePropertyName !== parameter.resourcePropertyName);
+      return {
+        parameters: [...parameters, structuredClone(parameter)],
+        resources: resource ? s.resources.map(candidate =>
+          candidate === resource
+            ? { ...candidate, properties: {
+              ...candidate.properties, [parameter.resourcePropertyName]: structuredClone(parameter.defaultValue),
+            } }
+            : candidate) : s.resources,
+      };
+    });
+    saveToStorage(extractConfig(get()));
+  },
+
+  removeParameter: (resourceType: string, resourceId: string, resourcePropertyName: string) => {
+    pushHistory();
+    set(s => ({
+      parameters: (s.parameters ?? []).filter(parameter =>
+        parameter.resourceType !== resourceType || parameter.resourceId !== resourceId ||
+        parameter.resourcePropertyName !== resourcePropertyName),
     }));
     saveToStorage(extractConfig(get()));
   },
@@ -271,7 +333,8 @@ export const useConfigStore = create<AppState>((set, get) => {
   loadTemplate: (state: ConfigurationState) => {
     pushHistory();
     const config = { ...state, project: createProjectSettings(),
-      resources: state.resources.map(withResourceDefaults) };
+      resources: state.resources.map(withResourceDefaults),
+      parameters: state.parameters?.map(parameter => structuredClone(parameter)) ?? [] };
     set({
       ...config,
       selectedResourceId: null,
@@ -317,7 +380,8 @@ export const useConfigStore = create<AppState>((set, get) => {
     try {
       const config = parseConfiguration(json);
       pushHistory();
-      set({ ...config, project: config.project!, selectedResourceId: null });
+      set({ ...config, project: config.project!, parameters: config.parameters ?? [],
+        selectedResourceId: null });
       saveToStorage(config);
     } catch (e) {
       throw new Error(`Invalid configuration file: ${e instanceof Error ? e.message : e}`);
@@ -479,6 +543,8 @@ export const useConfigStore = create<AppState>((set, get) => {
     if (hasCycle(state.resources)) {
       errors.push({ level: 'error', message: 'Circular dependency detected in DependsOn chain' });
     }
+
+    errors.push(...getPolicyParameterValidationErrors(state));
 
     return errors;
   },

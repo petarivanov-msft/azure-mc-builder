@@ -9,6 +9,7 @@ import { tmpdir } from 'node:os';
 import { join, resolve } from 'node:path';
 import { spawnSync } from 'node:child_process';
 import { generatePs1 } from '../ps1Generator';
+import type { PolicyParameter } from '../../types';
 
 function fixture(): ConfigurationState {
   return { configName: 'OfficialTest', platform: 'Windows', mode: 'Audit', version: '1.2.3',
@@ -17,7 +18,65 @@ function fixture(): ConfigurationState {
       properties: { Key: 'HKLM:\\SOFTWARE\\MCBuilderVerification', ValueName: 'Marker', ValueData: ['verified'], ValueType: 'String' }, dependsOn: [] }] };
 }
 
+function registryParameter(overrides: Partial<PolicyParameter> = {}): PolicyParameter {
+  return {
+    name: 'RegistryValueType', displayName: 'Registry value type',
+    description: 'Registry value type for this assignment', resourceType: 'Registry',
+    resourceId: 'Marker', resourcePropertyName: 'ValueType', defaultValue: 'String',
+    allowedValues: ['String', 'Binary', 'Dword', 'Qword', 'MultiString', 'ExpandString'],
+    ...overrides,
+  };
+}
+
 describe('official authoring project', () => {
+  it('exports and imports the parameter model without changing the compiled default', async () => {
+    const config = { ...fixture(), parameters: [registryParameter()] };
+    const files = getOfficialProjectFiles(config);
+    expect(JSON.parse(files['config.json']).parameters).toEqual(config.parameters);
+    expect(files['Configuration.ps1']).toContain("ValueType = 'String'");
+    const archive = await JSZip.loadAsync(await (await generateOfficialProject(config)).arrayBuffer());
+    const imported = parseConfiguration(await archive.file('config.json')!.async('string'));
+    expect(imported.parameters).toEqual(config.parameters);
+  });
+
+  it('validates parameter names, targets, supported types, defaults and enums', () => {
+    const invalid: Array<[string, (config: ConfigurationState) => void]> = [
+      ['valid identifier', config => { config.parameters = [registryParameter({ name: 'bad-name' })]; }],
+      ['Duplicate policy parameter name', config => {
+        config.parameters = [registryParameter(), registryParameter({ name: 'registryvaluetype', resourcePropertyName: 'Ensure', defaultValue: 'Present',
+          allowedValues: ['Present', 'Absent'] })];
+      }],
+      ['more than one policy parameter', config => {
+        config.parameters = [registryParameter(), registryParameter({ name: 'SecondType' })];
+      }],
+      ['targets unknown resource', config => {
+        config.parameters = [registryParameter({ resourceId: 'Missing' })];
+      }],
+      ['targets unknown property', config => {
+        config.parameters = [registryParameter({ resourcePropertyName: 'Missing', allowedValues: undefined })];
+      }],
+      ['unsupported policy parameter type', config => {
+        config.parameters = [registryParameter({ resourcePropertyName: 'ValueData', defaultValue: ['verified'],
+          allowedValues: undefined })];
+      }],
+      ['default does not match the compiled', config => {
+        config.parameters = [registryParameter({ defaultValue: 'Binary' })];
+      }],
+      ['allowed values must match', config => {
+        config.parameters = [registryParameter({ allowedValues: ['String'] })];
+      }],
+      ['cannot define allowed values for a non-enum', config => {
+        config.parameters = [registryParameter({ resourcePropertyName: 'Force', defaultValue: false,
+          allowedValues: ['false'] })];
+      }],
+    ];
+    for (const [message, mutate] of invalid) {
+      const config = fixture();
+      mutate(config);
+      expect(() => validateOfficialConfig(config), message).toThrow(message);
+    }
+  });
+
   it.each(['Mode', 'Owner', 'Group'])('requires explicit nxFile %s only for file-creation remediation', field => {
     const config = fixture();
     config.platform = 'Linux';
@@ -92,6 +151,7 @@ describe('official authoring project', () => {
     expect(imported.project!.definitionName).toBe('MC-OfficialTest');
     expect(parseConfiguration(JSON.stringify(imported)).project).toEqual(imported.project);
     expect(imported.project).not.toHaveProperty('workflow');
+    expect(imported.parameters).toEqual([]);
   });
 
   it.each(['legacy', 'official'])('migrates saved %s projects without changing identity', workflow => {
