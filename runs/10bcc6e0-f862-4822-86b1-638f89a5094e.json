@@ -14,9 +14,9 @@
     "deviceName": "18e27b63c72d",
     "epoch": 1,
     "claimedAt": "2026-12-18T13:54:06.970Z",
-    "lastHeartbeatAt": "2026-12-18T16:33:56.759Z"
+    "lastHeartbeatAt": "2026-12-18T16:34:00.759Z"
   },
-  "snapshotVersion": 351,
+  "snapshotVersion": 354,
   "updatedAt": "2026-12-18T16:33:55.027Z",
   "createdAt": "2026-12-18T13:54:06.970Z",
   "requester": {
@@ -418,7 +418,7 @@
       "dependsOn": [
         "catalog-validation"
       ],
-      "state": "pending",
+      "state": "implementing",
       "blocker": null,
       "issueNumber": null,
       "issueId": null,
@@ -433,11 +433,11 @@
       "checksPassed": null,
       "checksTotal": null,
       "checksWaitStartedAt": null,
-      "assignedAt": null,
-      "attempts": 0,
+      "assignedAt": "2026-12-18T16:34:00.745Z",
+      "attempts": 1,
       "retryGuidance": null,
       "closedPrs": [],
-      "updatedAt": "2026-12-18T14:01:53.229Z"
+      "updatedAt": "2026-12-18T16:34:00.745Z"
     },
     {
       "pieceId": "template-safety",
@@ -750,6 +750,27 @@
       },
       "createdAt": "2026-12-18T15:52:59.273Z",
       "updatedAt": "2026-12-18T15:57:11.994Z"
+    },
+    {
+      "id": "896ded3d-be8d-4462-927e-670894bb364a",
+      "pieceId": "runtime-publishing",
+      "role": "implementer",
+      "workMode": "github_managed",
+      "model": "auto",
+      "reasoningEffort": null,
+      "sessionId": null,
+      "sessionUrl": null,
+      "headSha": "f13a892dc7c1b62a9dba83d0f0cc03f25f39c710",
+      "pendingTurnId": "mention:implement:runtime-publishing:1",
+      "providerState": null,
+      "observedAt": null,
+      "readMarker": null,
+      "turnEndedAt": null,
+      "active": true,
+      "usageSource": null,
+      "usage": null,
+      "createdAt": "2026-12-18T16:34:00.072Z",
+      "updatedAt": "2026-12-18T16:34:00.072Z"
     }
   ],
   "reviewRounds": [
@@ -1195,6 +1216,18 @@
       "attempts": 1,
       "reservedAt": "2026-12-18T15:52:59.273Z",
       "updatedAt": "2026-12-18T15:53:00.147Z"
+    },
+    {
+      "id": "938c098f-fe6d-4ed9-a12b-199731d87cf7",
+      "pieceId": "runtime-publishing",
+      "kind": "post_comment",
+      "subject": "mention:implement:runtime-publishing:1",
+      "state": "confirmed",
+      "providerRef": "7846725292",
+      "problemCode": null,
+      "attempts": 1,
+      "reservedAt": "2026-12-18T16:34:00.073Z",
+      "updatedAt": "2026-12-18T16:34:00.743Z"
     }
   ],
   "activity": [
@@ -1341,6 +1374,12 @@
       "kind": "state",
       "label": "Working",
       "occurredAt": "2026-12-18T16:33:55.028Z"
+    },
+    {
+      "pieceId": "runtime-publishing",
+      "kind": "effect",
+      "label": "Posted a comment",
+      "occurredAt": "2026-12-18T16:34:00.744Z"
     }
   ]
 }
