@@ -40,11 +40,14 @@ describe.skipIf(process.platform === 'win32')('Linux effective SSH settings', ()
     const { stdout, stderr, json } = runPwsh(`${harness}
 function sshd {
     $global:LASTEXITCODE = [int]$env:MC_EXIT
+    if ($env:MC_DIAGNOSTICS -eq 'yes') { 'debug2: parse_server_config_depth: config /etc/ssh/sshd_config len 100' }
+    if ($env:MC_MATCH -eq 'yes') { "debug3: checking syntax for 'Match User admin'" }
     if ($env:MC_OUTPUT) { $env:MC_OUTPUT -split "\`n" }
 }
 $rows = foreach ($item in $p.items) {
     foreach ($case in $p.cases) {
         $env:MC_OUTPUT = $case.output; $env:MC_EXIT = $case.exit
+        $env:MC_DIAGNOSTICS = $case.diagnostics; $env:MC_MATCH = $case.match
         [ordered]@{ test = (Run $item.test); phrase = [string](Run $item.get).Reasons[0].Phrase }
     }
 }
@@ -52,19 +55,22 @@ Emit @($rows)
 `, {
       items: properties.map(r => ({ test: r.properties.TestScript, get: r.properties.GetScript })),
       cases: [
+        { output: 'permitrootlogin no\npasswordauthentication no\nmaxauthtries 4', exit: 0, diagnostics: 'yes' },
+        { output: 'permitrootlogin yes\npasswordauthentication yes\nmaxauthtries 10', exit: 0, diagnostics: 'yes' },
+        { output: 'permitrootlogin no\npasswordauthentication no\nmaxauthtries 4', exit: 1, diagnostics: 'yes' },
+        { output: '', exit: 0, diagnostics: 'yes' },
+        { output: 'permitrootlogin no\npermitrootlogin no\npasswordauthentication no\npasswordauthentication no\nmaxauthtries 4\nmaxauthtries 4', exit: 0, diagnostics: 'yes' },
+        { output: 'permitrootlogin no\npasswordauthentication no\nmaxauthtries 4', exit: 0, diagnostics: 'yes', match: 'yes' },
         { output: 'permitrootlogin no\npasswordauthentication no\nmaxauthtries 4', exit: 0 },
-        { output: 'permitrootlogin yes\npasswordauthentication yes\nmaxauthtries 10', exit: 0 },
-        { output: 'permitrootlogin no\npasswordauthentication no\nmaxauthtries 4', exit: 1 },
-        { output: '', exit: 0 },
-        { output: 'permitrootlogin no\npermitrootlogin no\npasswordauthentication no\npasswordauthentication no\nmaxauthtries 4\nmaxauthtries 4', exit: 0 },
       ],
     });
     expect(json, `${stdout}\n${stderr}`).toBeDefined();
     const rows = json as Verdict[];
-    expect(rows).toHaveLength(15);
+    expect(rows).toHaveLength(21);
     rows.forEach((row, i) => {
-      expect(row.test).toBe(i % 5 === 0);
-      expect(row.phrase).toMatch(i % 5 === 2 ? /failed/ : i % 5 >= 3 ? /did not return/ : /expected/);
+      expect(row.test).toBe(i % 7 === 0);
+      expect(row.phrase).toMatch(i % 7 === 2 ? /failed/ : i % 7 === 5 ? /contains Match/ :
+        i % 7 === 6 ? /diagnostics/ : i % 7 >= 3 ? /did not return/ : /expected/);
     });
   }, 130_000);
 

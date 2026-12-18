@@ -7,12 +7,14 @@ const SERVICE_ACTIVE = `(systemctl is-active $unit 2>/dev/null) -eq 'active'`;
 function effectiveSetting(key: string, expected: string, instance: string) {
   const read = `$ok = $false; $why = 'sshd is not available'; ` +
     `if (Get-Command sshd -ErrorAction SilentlyContinue) { ` +
-    `$output = @(sshd -T -C 'user=root,host=localhost,addr=127.0.0.1,laddr=127.0.0.1,lport=22' 2>/dev/null); ` +
+    `$output = @(sshd -T -ddd -C 'user=root,host=localhost,addr=127.0.0.1,laddr=127.0.0.1,lport=22' 2>&1 | ForEach-Object { "$_" }); ` +
     `if ($LASTEXITCODE -ne 0) { $why = 'sshd -T failed; effective SSH configuration cannot be verified' } else { ` +
+    `if (-not ($output -match '^debug2: parse_server_config_depth: config ')) { $why = 'sshd did not provide configuration parsing diagnostics; Match rules cannot be ruled out' } ` +
+    `elseif ($output -match "^debug3: checking syntax for 'Match\\s") { $why = 'sshd configuration contains Match rules; other connection contexts require manual review' } else { ` +
     `$lines = @($output | Where-Object { $_ -match '^${key}\\s+' }); ` +
     `if ($lines.Count -ne 1 -or $lines[0] -notmatch '^${key}\\s+\\S+\\s*$') { $why = 'sshd -T did not return exactly one valid ${key} value' } else { ` +
     `$actual = ($lines[0] -split '\\s+')[1]; $ok = ($actual -eq '${expected}'); ` +
-    `$why = "${key} is $actual for the documented connection context (expected ${expected})" } } }`;
+    `$why = "${key} is $actual for the documented connection context (expected ${expected})" } } } }`;
   return auditCheck(read, `LinuxSSHHardening:${instance}:EffectiveSetting`,
     "throw 'Audit only — review the effective SSH configuration manually'");
 }
@@ -38,7 +40,7 @@ export const linuxSshHardening: ConfigurationState = {
   platform: 'Linux',
   mode: 'Audit',
   version: '1.0.0',
-  description: 'Audits effective SSH settings for one documented connection context. Match rules can differ for other connections; this does not prove universal SSH security.',
+  description: 'Audits effective SSH settings and fails closed when Match rules require manual review.',
   resources: [
     {
       id: uuidv4(), schemaName: 'nxFile', instanceName: 'SSHConfigPerms',

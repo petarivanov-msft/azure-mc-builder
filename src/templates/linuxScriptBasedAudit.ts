@@ -26,7 +26,7 @@ export const linuxScriptBasedAudit: ConfigurationState = {
   platform: 'Linux',
   mode: 'Audit',
   version: '1.0.0',
-  description: 'Custom script-based compliance checks for Linux VMs using nxScript — demonstrates how to audit arbitrary conditions with TestScript/GetScript/SetScript',
+  description: 'Custom Linux audits including regular world-writable files up to depth 3 under /usr and /etc; deeper files and directories are not checked.',
   resources: [
     {
       id: uuidv4(), schemaName: 'nxScript', instanceName: 'CheckFirewallActive',

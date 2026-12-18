@@ -67,8 +67,10 @@ $scenarios = @(
         Expect = @{ DisableRootLogin = $false; DisablePasswordAuth = $false; LimitAuthTries = $false } }
     [pscustomobject]@{ Project = 'LinuxSSHHardening'; Name = 'secure included settings override insecure main file'; Needs = ''; Setup = "$hardenSsh; printf 'Include /tmp/mc-sshd-include.conf\nPermitRootLogin yes\nPasswordAuthentication yes\nMaxAuthTries 10\n' > $sshdConfig"
         Expect = @{ DisableRootLogin = $true; DisablePasswordAuth = $true; LimitAuthTries = $true } }
-    [pscustomobject]@{ Project = 'LinuxSSHHardening'; Name = 'Match overrides root login for documented context'; Needs = ''; Setup = "$hardenSsh; printf '\nMatch User root Address 127.0.0.1\n PermitRootLogin yes\n' >> $sshdConfig"
-        Expect = @{ DisableRootLogin = $false; DisablePasswordAuth = $true } }
+    [pscustomobject]@{ Project = 'LinuxSSHHardening'; Name = 'non-root Match requires review'; Needs = ''; Setup = "$hardenSsh; printf '\nMatch User admin\n PasswordAuthentication yes\n' >> $sshdConfig"
+        Expect = @{ DisableRootLogin = $false; DisablePasswordAuth = $false; LimitAuthTries = $false } }
+    [pscustomobject]@{ Project = 'LinuxSSHHardening'; Name = 'included Match requires review'; Needs = ''; Setup = "$hardenSsh; printf 'PermitRootLogin no\nPasswordAuthentication no\nMaxAuthTries 4\nInclude /tmp/mc-sshd-include.conf\n' > $sshdConfig; printf 'Match User admin\n PasswordAuthentication yes\n' > /tmp/mc-sshd-include.conf"
+        Expect = @{ DisableRootLogin = $false; DisablePasswordAuth = $false; LimitAuthTries = $false } }
     [pscustomobject]@{ Project = 'LinuxSSHHardening'; Name = 'sshd_config readable by everyone'; Needs = ''; Setup = "$hardenSsh; chmod 0644 $sshdConfig"
         Expect = @{ SSHConfigPerms = $false; LimitAuthTries = $true } }
     [pscustomobject]@{ Project = 'LinuxFilePermissions'; Name = 'stock permissions on this distribution'; Needs = ''; Setup = ':'

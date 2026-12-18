@@ -64,14 +64,14 @@ export const templates: TemplateInfo[] = [
   },
   {
     name: 'Linux SSH Hardening',
-    description: 'WARNING: effective SSH settings are checked for one connection context only; Match rules may differ for other connections.',
+    description: 'Effective SSH settings include drop-ins; configurations with Match rules require manual review and are reported non-compliant.',
     platform: 'Linux',
     resourceCount: linuxSshHardening.resources.length,
     config: linuxSshHardening,
   },
   {
     name: 'Linux Script-Based Audit (nxScript)',
-    description: 'Custom compliance checks using nxScript — firewall, world-writable files, NTP, empty passwords',
+    description: 'Custom checks: UFW, regular world-writable files up to depth 3 in /usr and /etc (not directories), time sync and empty passwords',
     platform: 'Linux',
     resourceCount: linuxScriptBasedAudit.resources.length,
     config: linuxScriptBasedAudit,
