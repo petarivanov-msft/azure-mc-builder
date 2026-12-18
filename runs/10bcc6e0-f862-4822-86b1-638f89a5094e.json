@@ -14,10 +14,10 @@
     "deviceName": "18e27b63c72d",
     "epoch": 1,
     "claimedAt": "2026-12-18T13:54:06.970Z",
-    "lastHeartbeatAt": "2026-12-18T18:42:11.159Z"
+    "lastHeartbeatAt": "2026-12-18T18:42:37.164Z"
   },
-  "snapshotVersion": 916,
-  "updatedAt": "2026-12-18T18:38:34.400Z",
+  "snapshotVersion": 922,
+  "updatedAt": "2026-12-18T18:42:36.733Z",
   "createdAt": "2026-12-18T13:54:06.970Z",
   "requester": {
     "login": "petarivanov-msft",
@@ -55,9 +55,9 @@
     }
   },
   "status": {
-    "state": "working",
-    "resumeState": null,
-    "attentionCode": null,
+    "state": "needs_attention",
+    "resumeState": "working",
+    "attentionCode": "PIECES_BLOCKED",
     "attentionNote": null,
     "pendingFeedback": null,
     "planCorrectionUsed": false,
@@ -492,7 +492,7 @@
         "template-safety"
       ],
       "state": "revising",
-      "blocker": null,
+      "blocker": "implementer_failed",
       "issueNumber": null,
       "issueId": null,
       "issueUrl": null,
@@ -510,7 +510,7 @@
       "attempts": 1,
       "retryGuidance": null,
       "closedPrs": [],
-      "updatedAt": "2026-12-18T18:39:05.671Z"
+      "updatedAt": "2026-12-18T18:42:36.726Z"
     },
     {
       "pieceId": "headless-parameters",
@@ -1187,19 +1187,19 @@
       "sessionId": "d3d52318-3732-46be-ae9c-9a8208103c2e",
       "sessionUrl": null,
       "headSha": "93c95d89d3cd663fbae4f18daf6965bc8ab49588",
-      "pendingTurnId": "mention:fix:repo-ci-foundations:2",
-      "providerState": "in_progress",
-      "observedAt": "2026-12-18T18:42:07.224Z",
+      "pendingTurnId": null,
+      "providerState": "completed",
+      "observedAt": "2026-12-18T18:42:36.384Z",
       "readMarker": 1797619216063,
-      "turnEndedAt": null,
-      "active": true,
+      "turnEndedAt": "2026-12-18T18:42:36.384Z",
+      "active": false,
       "usageSource": "tasks_api",
       "usage": {
         "aiCredits": 366.9062723,
         "premiumRequests": null
       },
       "createdAt": "2026-12-18T18:39:04.823Z",
-      "updatedAt": "2026-12-18T18:42:07.224Z"
+      "updatedAt": "2026-12-18T18:42:36.726Z"
     }
   ],
   "reviewRounds": [
@@ -2447,9 +2447,9 @@
         "aiCredits": 366.9062723,
         "premiumRequests": null
       },
-      "observationMarker": 1797619323102,
+      "observationMarker": 1797619353559,
       "createdAt": "2026-12-18T18:39:33.686Z",
-      "updatedAt": "2026-12-18T18:42:07.225Z"
+      "updatedAt": "2026-12-18T18:42:36.385Z"
     }
   ],
   "conflictStage": null,
@@ -3116,6 +3116,18 @@
       "kind": "effect",
       "label": "Posted a comment",
       "occurredAt": "2026-12-18T18:39:05.636Z"
+    },
+    {
+      "pieceId": "repo-ci-foundations",
+      "kind": "note",
+      "label": "Copilot made no changes",
+      "occurredAt": "2026-12-18T18:42:36.726Z"
+    },
+    {
+      "pieceId": null,
+      "kind": "state",
+      "label": "Needs attention",
+      "occurredAt": "2026-12-18T18:42:36.733Z"
     }
   ]
 }
