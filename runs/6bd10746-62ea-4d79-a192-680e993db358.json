@@ -14,10 +14,10 @@
     "deviceName": "18e27b63c72d",
     "epoch": 1,
     "claimedAt": "2026-12-18T13:55:22.360Z",
-    "lastHeartbeatAt": "2026-12-18T14:12:58.685Z"
+    "lastHeartbeatAt": "2026-12-18T14:13:02.688Z"
   },
-  "snapshotVersion": 81,
-  "updatedAt": "2026-12-18T14:07:52.561Z",
+  "snapshotVersion": 84,
+  "updatedAt": "2026-12-18T14:12:59.116Z",
   "createdAt": "2026-12-18T13:55:22.360Z",
   "requester": {
     "login": "petarivanov-msft",
@@ -64,7 +64,7 @@
     "pull": {
       "number": 81,
       "url": "https://github.com/petarivanov-msft/azure-mc-builder/pull/81",
-      "headSha": "e0ac654ed4ce8ae2a0851b8824b057a86993ceb0",
+      "headSha": "99e192550c18a1d8b341a183ca1d8544381b3b68",
       "draft": true
     }
   },
@@ -438,19 +438,19 @@
       "sessionId": "116f0faa-3a4e-4818-a5a4-892a92462d9a",
       "sessionUrl": null,
       "headSha": "e0ac654ed4ce8ae2a0851b8824b057a86993ceb0",
-      "pendingTurnId": "mention:review:core-vite-adapter:1",
+      "pendingTurnId": null,
       "providerState": "completed",
       "observedAt": "2026-12-18T14:12:58.432Z",
       "readMarker": 1797602938614,
       "turnEndedAt": "2026-12-18T14:12:58.432Z",
-      "active": true,
+      "active": false,
       "usageSource": "tasks_api",
       "usage": {
         "aiCredits": 44.830257,
         "premiumRequests": null
       },
       "createdAt": "2026-12-18T14:08:22.079Z",
-      "updatedAt": "2026-12-18T14:12:58.432Z"
+      "updatedAt": "2026-12-18T14:12:59.115Z"
     }
   ],
   "reviewRounds": [
@@ -459,9 +459,38 @@
       "attempt": 1,
       "headSha": "e0ac654ed4ce8ae2a0851b8824b057a86993ceb0",
       "reviewerSession": "614a633b-2845-4d82-bf0a-9b4343872821",
-      "state": "reviewing",
+      "state": "posted",
       "counted": false,
-      "verdict": null,
+      "verdict": {
+        "schemaVersion": 2,
+        "pieceId": "core-vite-adapter",
+        "round": 1,
+        "headSha": "e0ac654ed4ce8ae2a0851b8824b057a86993ceb0",
+        "verdict": "approve",
+        "criteriaChecks": [
+          {
+            "index": 1,
+            "status": "pass",
+            "evidence": "src/generators/officialProjectCore.ts has only type/schema/utility imports and contains no Vite, Node, filesystem, DOM, or ?raw dependency."
+          },
+          {
+            "index": 2,
+            "status": "pass",
+            "evidence": "OfficialProjectAssets requires injected generatorVersion, five script bodies, and toolchainLock; the core reads only that explicit contract."
+          },
+          {
+            "index": 3,
+            "status": "pass",
+            "evidence": "The Vite adapter preserves one-argument getOfficialProjectFiles, validation exports, JSZip generation, and existing generated names/content; targeted and integration tests pass."
+          },
+          {
+            "index": 4,
+            "status": "pass",
+            "evidence": "officialProject.test.ts verifies caller and asset immutability, deterministic adapter/core parity, and rejection of an injected resource/toolchain version mismatch."
+          }
+        ],
+        "findings": []
+      },
       "commentId": null,
       "followUpRef": null,
       "apiReviewStatus": null,
@@ -472,7 +501,7 @@
       "apiReviewReason": null,
       "apiReviewFindingCount": null,
       "createdAt": "2026-12-18T14:08:22.769Z",
-      "updatedAt": "2026-12-18T14:08:22.769Z"
+      "updatedAt": "2026-12-18T14:12:59.117Z"
     }
   ],
   "costCheckpoints": [
