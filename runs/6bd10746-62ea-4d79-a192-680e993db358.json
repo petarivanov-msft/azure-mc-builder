@@ -14,9 +14,9 @@
     "deviceName": "18e27b63c72d",
     "epoch": 1,
     "claimedAt": "2026-12-18T13:55:22.360Z",
-    "lastHeartbeatAt": "2026-12-18T16:02:58.289Z"
+    "lastHeartbeatAt": "2026-12-18T16:04:28.300Z"
   },
-  "snapshotVersion": 212,
+  "snapshotVersion": 214,
   "updatedAt": "2026-12-18T15:49:23.531Z",
   "createdAt": "2026-12-18T13:55:22.360Z",
   "requester": {
@@ -558,20 +558,21 @@
       "role": "implementer",
       "workMode": "github_managed",
       "model": "auto",
+      "modelSource": "provider",
       "reasoningEffort": null,
-      "sessionId": null,
+      "sessionId": "449390d6-8c68-47f1-b3a4-6cfd55170000",
       "sessionUrl": null,
       "headSha": "9720b5672b1f52ea42f75a63baed64756651505c",
       "pendingTurnId": "mention:implement:node-cli:1",
-      "providerState": null,
-      "observedAt": null,
-      "readMarker": null,
+      "providerState": "in_progress",
+      "observedAt": "2026-12-18T16:03:57.410Z",
+      "readMarker": 1797609819533,
       "turnEndedAt": null,
       "active": true,
       "usageSource": null,
       "usage": null,
       "createdAt": "2026-12-18T16:02:55.733Z",
-      "updatedAt": "2026-12-18T16:02:55.733Z"
+      "updatedAt": "2026-12-18T16:03:57.410Z"
     }
   ],
   "reviewRounds": [
