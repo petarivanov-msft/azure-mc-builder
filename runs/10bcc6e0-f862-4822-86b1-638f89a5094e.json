@@ -14,10 +14,10 @@
     "deviceName": "18e27b63c72d",
     "epoch": 1,
     "claimedAt": "2026-12-18T13:54:06.970Z",
-    "lastHeartbeatAt": "2026-12-18T17:18:44.225Z"
+    "lastHeartbeatAt": "2026-12-18T17:19:48.238Z"
   },
-  "snapshotVersion": 525,
-  "updatedAt": "2026-12-18T17:14:04.613Z",
+  "snapshotVersion": 532,
+  "updatedAt": "2026-12-18T17:19:46.584Z",
   "createdAt": "2026-12-18T13:54:06.970Z",
   "requester": {
     "login": "petarivanov-msft",
@@ -64,7 +64,7 @@
     "pull": {
       "number": 79,
       "url": "https://github.com/petarivanov-msft/azure-mc-builder/pull/79",
-      "headSha": "741fe168c5a2e0a85ac121c96af4da385bfb0fe0",
+      "headSha": "af6a79f76752a53b402c1a4efa296ac3ca5027b3",
       "draft": true
     }
   },
@@ -862,19 +862,19 @@
       "sessionId": "d3d52318-3732-46be-ae9c-9a8208103c2e",
       "sessionUrl": null,
       "headSha": "741fe168c5a2e0a85ac121c96af4da385bfb0fe0",
-      "pendingTurnId": "mention:review:runtime-publishing:2",
-      "providerState": "in_progress",
-      "observedAt": "2026-12-18T17:18:41.391Z",
+      "pendingTurnId": null,
+      "providerState": "completed",
+      "observedAt": "2026-12-18T17:19:45.875Z",
       "readMarker": 1797614121135,
-      "turnEndedAt": null,
-      "active": true,
+      "turnEndedAt": "2026-12-18T17:19:45.874Z",
+      "active": false,
       "usageSource": "tasks_api",
       "usage": {
-        "aiCredits": 97.6696365,
+        "aiCredits": 107.493594,
         "premiumRequests": null
       },
       "createdAt": "2026-12-18T17:14:36.479Z",
-      "updatedAt": "2026-12-18T17:18:41.391Z"
+      "updatedAt": "2026-12-18T17:19:46.584Z"
     }
   ],
   "reviewRounds": [
@@ -1143,9 +1143,76 @@
       "attempt": 2,
       "headSha": "741fe168c5a2e0a85ac121c96af4da385bfb0fe0",
       "reviewerSession": "95854219-3e6d-4a0e-b4be-2ae560979122",
-      "state": "reviewing",
+      "state": "posted",
       "counted": false,
-      "verdict": null,
+      "verdict": {
+        "schemaVersion": 2,
+        "pieceId": "runtime-publishing",
+        "round": 2,
+        "headSha": "741fe168c5a2e0a85ac121c96af4da385bfb0fe0",
+        "verdict": "changes_requested",
+        "criteriaChecks": [
+          {
+            "index": 1,
+            "status": "fail",
+            "evidence": "Initialize-McTools still resolves locked manifests by name/version and imports them without verifying module-tree digests or signatures. The GuestConfiguration patch digest protects only one source file."
+          },
+          {
+            "index": 2,
+            "status": "pass",
+            "evidence": "The existing mocked runtime tests cover SAS and user-assigned managed identity, subscription and management-group scopes, with storage roles provisioned separately."
+          },
+          {
+            "index": 3,
+            "status": "pass",
+            "evidence": "Existing runtime tests cover WhatIf storage writes, redacted publish logs, and rejection of altered uploaded bytes before policy publication."
+          },
+          {
+            "index": 4,
+            "status": "fail",
+            "evidence": "A scheduled drift report and release-guard probe were added, but the sandbox workflow references runner.temp in job-level env and cleanup can delete a pre-existing nonempty container. The reviewed sandbox run had zero jobs."
+          },
+          {
+            "index": 5,
+            "status": "pass",
+            "evidence": "The archived resource module, prerelease compiler, pinned compatibility guard, PowerShell floor and en-US evaluation restriction remain documented, with runtime regression coverage for the locale refusal."
+          }
+        ],
+        "findings": [
+          {
+            "severity": "high",
+            "criterionIndex": 1,
+            "path": "scripts/McBuilder.psm1",
+            "line": 146,
+            "summary": "Restored modules are still selected by version and imported without verifying their full contents or available signatures, allowing modified cached module code to execute.",
+            "suggestion": "Record trustworthy pinned module digests and validate the module tree and available signatures before import or execution. Add a regression demonstrating that tampered cached code is rejected before it runs."
+          },
+          {
+            "severity": "high",
+            "criterionIndex": 4,
+            "path": ".github/workflows/azure-publish-sandbox.yml",
+            "line": 125,
+            "summary": "Cleanup deletes the fixed-name container whenever it exists, even if it predated this run or contains unrelated blobs. Deleting a container also deletes its contents.",
+            "suggestion": "Use a unique run-owned container, record successful creation, and only remove the container and resources owned by the run. Fail safely rather than deleting an existing or unexpectedly nonempty container."
+          },
+          {
+            "severity": "medium",
+            "criterionIndex": 4,
+            "path": ".github/workflows/azure-publish-sandbox.yml",
+            "line": 30,
+            "summary": "The job-level env references runner.temp, but the runner context is unavailable in jobs.<job_id>.env, so GitHub cannot evaluate the workflow as written.",
+            "suggestion": "Set MC_ARTIFACT_DIR in a step-level environment or through GITHUB_ENV after the runner starts, and validate the workflow using GitHub Actions context rules. Run the configured sandbox and inspect its cleanup evidence."
+          },
+          {
+            "severity": "medium",
+            "criterionIndex": 4,
+            "path": ".github/workflows/azure-publish-sandbox.yml",
+            "line": 85,
+            "summary": "The policy cleanup marker is written only after deploy returns, so a failure after Azure creates the policy but before deploy returns leaves the new definition untracked and undeleted.",
+            "suggestion": "Record run ownership before the first write and make cleanup safely discover and remove the run-owned definition even when deployment or local receipt creation fails. Add a failure-path qualification."
+          }
+        ]
+      },
       "commentId": null,
       "followUpRef": null,
       "apiReviewStatus": null,
@@ -1156,7 +1223,7 @@
       "apiReviewReason": null,
       "apiReviewFindingCount": null,
       "createdAt": "2026-12-18T17:14:37.373Z",
-      "updatedAt": "2026-12-18T17:14:37.373Z"
+      "updatedAt": "2026-12-18T17:19:46.586Z"
     }
   ],
   "costCheckpoints": [
@@ -1370,16 +1437,16 @@
       "source": "tasks_api",
       "sourceId": "d3d52318-3732-46be-ae9c-9a8208103c2e",
       "usage": {
-        "aiCredits": 42.2127675,
+        "aiCredits": 52.036725000000004,
         "premiumRequests": null
       },
       "sourceCoverage": {
-        "aiCredits": 97.6696365,
+        "aiCredits": 107.493594,
         "premiumRequests": null
       },
-      "observationMarker": 1797614318258,
+      "observationMarker": 1797614382219,
       "createdAt": "2026-12-18T17:15:07.886Z",
-      "updatedAt": "2026-12-18T17:18:41.393Z"
+      "updatedAt": "2026-12-18T17:19:45.875Z"
     }
   ],
   "conflictStage": null,
