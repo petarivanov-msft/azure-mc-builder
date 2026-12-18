@@ -406,6 +406,7 @@ function Assert-McApplyReport {
 
 function New-McPolicy {
     [CmdletBinding()]
+    [System.Diagnostics.CodeAnalysis.SuppressMessageAttribute('PSUseShouldProcessForStateChangingFunctions', '', Justification = 'New-McPolicy generates a local policy artifact and does not publish or change external state.')]
     param([Parameter(Mandatory)][string]$ProjectPath, [Parameter(Mandatory)][uri]$ContentUri,
         [switch]$UseSystemAssignedIdentity, [switch]$RestoreTools, [string]$Repository)
     if ($ContentUri.Scheme -cne 'https' -and -not ($ContentUri.IsLoopback -and $ContentUri.Scheme -eq 'http')) { throw 'Package URI must use HTTPS (HTTP is allowed only for loopback tests).' }

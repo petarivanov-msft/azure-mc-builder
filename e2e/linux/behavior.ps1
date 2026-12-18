@@ -23,7 +23,7 @@ $hasSystemd = Test-Path -LiteralPath '/run/systemd/system'
 $pwshPath = Join-Path $PSHOME 'pwsh'
 
 function Sh([string]$Command) { $out = & /bin/sh -c $Command 2>&1 | Out-String; $script:lastExit = $LASTEXITCODE; $out.Trim() }
-function Ensure-Built([string]$Project) {
+function Initialize-Project([string]$Project) {
     $dir = Join-Path $MatrixPath "projects/$Project"
     if (-not (Test-Path (Join-Path $dir 'output/build.json'))) {
         $out = & $pwshPath -NoProfile -File (Join-Path $dir 'package.ps1') -RestoreTools 2>&1 | Out-String
@@ -32,7 +32,7 @@ function Ensure-Built([string]$Project) {
     $dir
 }
 function Get-Verdicts([string]$Project) {
-    $dir = Ensure-Built $Project
+    $dir = Initialize-Project $Project
     $out = & $pwshPath -NoProfile -File (Join-Path $dir 'test.ps1') -AcknowledgeExecution 2>&1 | Out-String
     if ($LASTEXITCODE -ne 0) { throw "test.ps1 failed for ${Project}: $out" }
     $validation = Get-Content -LiteralPath (Join-Path $dir 'output/validation.json') -Raw | ConvertFrom-Json

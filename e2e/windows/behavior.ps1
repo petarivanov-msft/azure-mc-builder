@@ -35,21 +35,34 @@ $managed = 'NoAutoUpdate', 'AUOptions', 'NoAutoRebootWithLoggedOnUsers', 'Always
 $muId = '7971f918-a847-4430-9279-4a52d1efe18d'
 
 function Get-Raw($Name) { try { (Get-ItemProperty -Path $au -Name $Name -ErrorAction Stop).$Name } catch { $null } }
-function Set-Policy($Name, [int]$Value) {
+function Set-Policy {
+    [System.Diagnostics.CodeAnalysis.SuppressMessageAttribute('PSUseShouldProcessForStateChangingFunctions', '', Justification = 'Disposable-host test setup requires direct policy mutation and restores it in the finally block.')]
+    param($Name, [int]$Value)
     if (-not (Test-Path -LiteralPath $au)) { New-Item -Path $au -Force | Out-Null }
     New-ItemProperty -Path $au -Name $Name -Value $Value -PropertyType DWord -Force | Out-Null
 }
-function Remove-Policy($Name) { Remove-ItemProperty -Path $au -Name $Name -ErrorAction SilentlyContinue }
+function Remove-Policy {
+    [System.Diagnostics.CodeAnalysis.SuppressMessageAttribute('PSUseShouldProcessForStateChangingFunctions', '', Justification = 'Disposable-host test setup requires direct policy mutation and restores it in the finally block.')]
+    param($Name)
+    Remove-ItemProperty -Path $au -Name $Name -ErrorAction SilentlyContinue
+}
 function Test-MuRegistered {
     $service = (New-Object -ComObject Microsoft.Update.ServiceManager).Services | Where-Object { $_.ServiceID -eq $muId }
     [bool]($service -and $service.IsRegisteredWithAU)
 }
-function Set-MuRegistered([bool]$Registered) {
+function Set-MuRegistered {
+    [System.Diagnostics.CodeAnalysis.SuppressMessageAttribute('PSUseShouldProcessForStateChangingFunctions', '', Justification = 'Disposable-host test setup deliberately changes Microsoft Update registration and restores it in the finally block.')]
+    param([bool]$Registered)
     $manager = New-Object -ComObject Microsoft.Update.ServiceManager
     if ($Registered) { $manager.AddService2($muId, 7, '') | Out-Null }
-    else { try { $manager.RemoveService($muId) | Out-Null } catch { } }
+    else {
+        try { $manager.RemoveService($muId) | Out-Null }
+        catch { Write-Verbose 'Microsoft Update was not registered; no service needed removal.' }
+    }
 }
-function Set-StandInArc([bool]$Arc) {
+function Set-StandInArc {
+    [System.Diagnostics.CodeAnalysis.SuppressMessageAttribute('PSUseShouldProcessForStateChangingFunctions', '', Justification = 'Disposable-host test setup creates a stand-in himds service only on the guarded runner and removes it during restoration.')]
+    param([bool]$Arc)
     $exists = [bool](Get-Service -Name himds -ErrorAction SilentlyContinue)
     if ($Arc -and -not $exists) { New-Service -Name himds -BinaryPathName "$env:SystemRoot\System32\cmd.exe" -StartupType Manual | Out-Null }
     if (-not $Arc -and $exists) { & sc.exe delete himds | Out-Null; Start-Sleep -Milliseconds 500 }
@@ -59,7 +72,9 @@ $original = foreach ($name in $managed) { [pscustomobject]@{ Name = $name; Value
 $originalMu = Test-MuRegistered
 $createdKey = -not (Test-Path -LiteralPath $au)
 
-function Reset-State([bool]$Arc) {
+function Reset-State {
+    [System.Diagnostics.CodeAnalysis.SuppressMessageAttribute('PSUseShouldProcessForStateChangingFunctions', '', Justification = 'This test-only orchestrator resets the disposable host through guarded state helpers and is always paired with restoration.')]
+    param([bool]$Arc)
     foreach ($name in $managed) { Remove-Policy $name }
     Set-StandInArc $Arc
     Set-MuRegistered $false
@@ -104,7 +119,9 @@ function Invoke-Remediation([string]$Project) {
 
 # Microsoft Update on or off the way the check looks for it on each platform. The other signal is set the opposite way
 # so a check that looked at the wrong one would be caught.
-function Set-MicrosoftUpdate([bool]$Arc, [bool]$Enabled) {
+function Set-MicrosoftUpdate {
+    [System.Diagnostics.CodeAnalysis.SuppressMessageAttribute('PSUseShouldProcessForStateChangingFunctions', '', Justification = 'Disposable-host test setup deliberately changes both Microsoft Update signals and restores the original state in the finally block.')]
+    param([bool]$Arc, [bool]$Enabled)
     if ($Arc) { Set-MuRegistered (-not $Enabled); if ($Enabled) { Set-Policy 'AllowMUUpdateService' 1 } }
     else { Set-MuRegistered $Enabled; if (-not $Enabled) { Set-Policy 'AllowMUUpdateService' 1 } }
 }

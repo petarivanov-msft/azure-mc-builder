@@ -55,7 +55,11 @@ function Get-Tail([string]$Text, [int]$Length = 420) {
     if ($flat.Length -gt $Length) { '...' + $flat.Substring($flat.Length - $Length) } else { $flat }
 }
 function Read-Json([string]$Path) { Get-Content -LiteralPath $Path -Raw | ConvertFrom-Json -AsHashtable }
-function New-Step([string]$Step, [string]$State, [string]$Detail = '') { [pscustomobject]@{ step = $Step; state = $State; detail = $Detail } }
+function New-Step {
+    [System.Diagnostics.CodeAnalysis.SuppressMessageAttribute('PSUseShouldProcessForStateChangingFunctions', '', Justification = 'New-Step only creates an in-memory result object; it does not change system state.')]
+    param([string]$Step, [string]$State, [string]$Detail = '')
+    [pscustomobject]@{ step = $Step; state = $State; detail = $Detail }
+}
 
 function Test-Package {
     param($Entry, [string]$Dir)
