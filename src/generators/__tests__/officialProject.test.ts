@@ -1,6 +1,7 @@
 import { describe, expect, it } from 'vitest';
 import JSZip from 'jszip';
-import { getOfficialProjectFiles, generateOfficialProject, validateOfficialConfig } from '../officialProjectGenerator';
+import { getOfficialProjectFiles, generateOfficialProject, validateOfficialConfig, viteOfficialProjectAssets } from '../officialProjectGenerator';
+import { getOfficialProjectFiles as getOfficialProjectFilesFromAssets } from '../officialProjectCore';
 import { createProjectSettings, parseConfiguration } from '../../utils/configuration';
 import { useConfigStore } from '../../store/configStore';
 import type { ConfigurationState } from '../../types';
@@ -18,6 +19,39 @@ function fixture(): ConfigurationState {
 }
 
 describe('official authoring project', () => {
+  it('keeps the pure core deterministic and does not mutate caller or asset inputs', () => {
+    const config = fixture();
+    const configBefore = structuredClone(config);
+    const assetsBefore = structuredClone(viteOfficialProjectAssets);
+
+    const first = getOfficialProjectFilesFromAssets(config, viteOfficialProjectAssets);
+    const second = getOfficialProjectFilesFromAssets(config, viteOfficialProjectAssets);
+
+    expect(first).toEqual(second);
+    expect(first).toEqual(getOfficialProjectFiles(config));
+    expect(config).toEqual(configBefore);
+    expect(viteOfficialProjectAssets).toEqual(assetsBefore);
+  });
+
+  it('rejects resource versions that do not match the injected toolchain lock', () => {
+    const config = fixture();
+    const assets = {
+      ...viteOfficialProjectAssets,
+      toolchainLock: {
+        ...viteOfficialProjectAssets.toolchainLock,
+        resources: {
+          ...viteOfficialProjectAssets.toolchainLock.resources,
+          Windows: {
+            ...viteOfficialProjectAssets.toolchainLock.resources.Windows,
+            PSDscResources: '0.0.0',
+          },
+        },
+      },
+    };
+
+    expect(() => getOfficialProjectFilesFromAssets(config, assets)).toThrow('Resource/toolchain version mismatch for PSDscResources.');
+  });
+
   it.each(['Mode', 'Owner', 'Group'])('requires explicit nxFile %s only for file-creation remediation', field => {
     const config = fixture();
     config.platform = 'Linux';
