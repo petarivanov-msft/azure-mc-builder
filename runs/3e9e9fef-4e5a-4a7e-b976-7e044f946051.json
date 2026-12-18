@@ -14,9 +14,9 @@
     "deviceName": "18e27b63c72d",
     "epoch": 1,
     "claimedAt": "2026-12-18T13:54:18.719Z",
-    "lastHeartbeatAt": "2026-12-18T13:54:20.199Z"
+    "lastHeartbeatAt": "2026-12-18T13:54:24.199Z"
   },
-  "snapshotVersion": 2,
+  "snapshotVersion": 3,
   "updatedAt": "2026-12-18T13:54:18.719Z",
   "createdAt": "2026-12-18T13:54:18.719Z",
   "requester": {
@@ -98,13 +98,20 @@
       "pieceId": null,
       "kind": "assign_copilot",
       "subject": "assign:plan:1",
-      "state": "in_flight",
-      "providerRef": null,
+      "state": "confirmed",
+      "providerRef": "copilot",
       "problemCode": null,
       "attempts": 1,
       "reservedAt": "2026-12-18T13:54:20.069Z",
-      "updatedAt": "2026-12-18T13:54:20.070Z"
+      "updatedAt": "2026-12-18T13:54:21.237Z"
     }
   ],
-  "activity": []
+  "activity": [
+    {
+      "pieceId": null,
+      "kind": "effect",
+      "label": "Assigned Copilot",
+      "occurredAt": "2026-12-18T13:54:21.238Z"
+    }
+  ]
 }
