@@ -14,10 +14,10 @@
     "deviceName": "18e27b63c72d",
     "epoch": 1,
     "claimedAt": "2026-12-18T13:55:22.360Z",
-    "lastHeartbeatAt": "2026-12-18T15:45:53.869Z"
+    "lastHeartbeatAt": "2026-12-18T15:49:23.892Z"
   },
-  "snapshotVersion": 192,
-  "updatedAt": "2026-12-18T15:45:52.038Z",
+  "snapshotVersion": 196,
+  "updatedAt": "2026-12-18T15:49:23.531Z",
   "createdAt": "2026-12-18T13:55:22.360Z",
   "requester": {
     "login": "petarivanov-msft",
@@ -55,9 +55,9 @@
     }
   },
   "status": {
-    "state": "needs_attention",
-    "resumeState": "working",
-    "attentionCode": "PIECES_BLOCKED",
+    "state": "working",
+    "resumeState": null,
+    "attentionCode": null,
     "attentionNote": null,
     "pendingFeedback": null,
     "planCorrectionUsed": false,
@@ -284,7 +284,7 @@
         "core-vite-adapter"
       ],
       "state": "in_review",
-      "blocker": "workflow_approval",
+      "blocker": null,
       "issueNumber": null,
       "issueId": null,
       "issueUrl": null,
@@ -294,15 +294,15 @@
       "headRef": null,
       "roundsUsed": 1,
       "openFindings": null,
-      "checks": "awaiting_approval",
+      "checks": "pending",
       "checksPassed": 4,
-      "checksTotal": 4,
-      "checksWaitStartedAt": null,
+      "checksTotal": 5,
+      "checksWaitStartedAt": "2026-12-18T15:49:23.530Z",
       "assignedAt": "2026-12-18T14:58:32.779Z",
       "attempts": 1,
       "retryGuidance": null,
       "closedPrs": [],
-      "updatedAt": "2026-12-18T15:45:52.037Z"
+      "updatedAt": "2026-12-18T15:49:23.531Z"
     },
     {
       "pieceId": "node-cli",
@@ -1117,6 +1117,12 @@
       "kind": "state",
       "label": "Needs attention",
       "occurredAt": "2026-12-18T15:45:52.039Z"
+    },
+    {
+      "pieceId": null,
+      "kind": "state",
+      "label": "Working",
+      "occurredAt": "2026-12-18T15:49:23.532Z"
     }
   ]
 }
