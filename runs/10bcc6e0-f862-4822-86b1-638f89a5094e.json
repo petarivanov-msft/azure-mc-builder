@@ -14,9 +14,9 @@
     "deviceName": "18e27b63c72d",
     "epoch": 1,
     "claimedAt": "2026-12-18T13:54:06.970Z",
-    "lastHeartbeatAt": "2026-12-18T18:11:38.950Z"
+    "lastHeartbeatAt": "2026-12-18T18:12:04.954Z"
   },
-  "snapshotVersion": 773,
+  "snapshotVersion": 777,
   "updatedAt": "2026-12-18T18:11:35.574Z",
   "createdAt": "2026-12-18T13:54:06.970Z",
   "requester": {
@@ -454,7 +454,7 @@
         "catalog-validation",
         "ui-safety"
       ],
-      "state": "in_review",
+      "state": "ready",
       "blocker": null,
       "issueNumber": null,
       "issueId": null,
@@ -464,7 +464,7 @@
       "headSha": null,
       "headRef": null,
       "roundsUsed": 2,
-      "openFindings": null,
+      "openFindings": 2,
       "checks": "awaiting_approval",
       "checksPassed": 3,
       "checksTotal": 3,
@@ -473,7 +473,7 @@
       "attempts": 1,
       "retryGuidance": null,
       "closedPrs": [],
-      "updatedAt": "2026-12-18T18:08:02.433Z"
+      "updatedAt": "2026-12-18T18:12:03.248Z"
     },
     {
       "pieceId": "repo-ci-foundations",
@@ -1657,7 +1657,7 @@
       "attempt": 3,
       "headSha": "0ce2206d5482e88b0be40f74e4b1ec5d10c81caf",
       "reviewerSession": "62fafcbd-b9f8-48e0-bb11-bc30fdb88aff",
-      "state": "posted",
+      "state": "concluded",
       "counted": false,
       "verdict": {
         "schemaVersion": 2,
@@ -1716,7 +1716,7 @@
       "apiReviewReason": null,
       "apiReviewFindingCount": null,
       "createdAt": "2026-12-18T18:08:35.023Z",
-      "updatedAt": "2026-12-18T18:11:35.576Z"
+      "updatedAt": "2026-12-18T18:12:03.248Z"
     }
   ],
   "costCheckpoints": [
@@ -2634,6 +2634,12 @@
       "kind": "effect",
       "label": "Posted a comment",
       "occurredAt": "2026-12-18T18:08:35.021Z"
+    },
+    {
+      "pieceId": "template-safety",
+      "kind": "note",
+      "label": "Workflow changes need your approval on GitHub",
+      "occurredAt": "2026-12-18T18:12:02.653Z"
     }
   ]
 }
