@@ -14,10 +14,10 @@
     "deviceName": "18e27b63c72d",
     "epoch": 1,
     "claimedAt": "2026-12-18T13:54:18.719Z",
-    "lastHeartbeatAt": "2026-12-18T17:00:25.007Z"
+    "lastHeartbeatAt": "2026-12-18T17:00:29.007Z"
   },
-  "snapshotVersion": 408,
-  "updatedAt": "2026-12-18T16:55:16.502Z",
+  "snapshotVersion": 413,
+  "updatedAt": "2026-12-18T17:00:28.202Z",
   "createdAt": "2026-12-18T13:54:18.719Z",
   "requester": {
     "login": "petarivanov-msft",
@@ -64,7 +64,7 @@
     "pull": {
       "number": 80,
       "url": "https://github.com/petarivanov-msft/azure-mc-builder/pull/80",
-      "headSha": "36cba97dec6242efe52df2fa6ef333b390595b99",
+      "headSha": "67a9eb448f5ca5d2c9199d83a7e531ce9c94a6c8",
       "draft": true
     }
   },
@@ -638,19 +638,19 @@
       "sessionId": "54440940-9b98-4d70-993f-6d3bf9ffe459",
       "sessionUrl": null,
       "headSha": "36cba97dec6242efe52df2fa6ef333b390595b99",
-      "pendingTurnId": "mention:review:policy-integration:1",
-      "providerState": "in_progress",
-      "observedAt": "2026-12-18T16:59:54.532Z",
+      "pendingTurnId": null,
+      "providerState": "completed",
+      "observedAt": "2026-12-18T17:00:27.451Z",
       "readMarker": 1797613004040,
-      "turnEndedAt": null,
-      "active": true,
+      "turnEndedAt": "2026-12-18T17:00:27.450Z",
+      "active": false,
       "usageSource": "tasks_api",
       "usage": {
-        "aiCredits": 17.67383205,
+        "aiCredits": 18.1149941,
         "premiumRequests": null
       },
       "createdAt": "2026-12-18T16:55:46.155Z",
-      "updatedAt": "2026-12-18T16:59:54.532Z"
+      "updatedAt": "2026-12-18T17:00:28.202Z"
     }
   ],
   "reviewRounds": [
@@ -899,9 +899,43 @@
       "attempt": 1,
       "headSha": "36cba97dec6242efe52df2fa6ef333b390595b99",
       "reviewerSession": "f00028aa-93af-463a-85f9-470201438728",
-      "state": "reviewing",
+      "state": "posted",
       "counted": false,
-      "verdict": null,
+      "verdict": {
+        "schemaVersion": 2,
+        "pieceId": "policy-integration",
+        "round": 1,
+        "headSha": "36cba97dec6242efe52df2fa6ef333b390595b99",
+        "verdict": "approve",
+        "criteriaChecks": [
+          {
+            "index": 1,
+            "status": "pass",
+            "evidence": "New-McPolicy maps each source declaration to the official hashtable fields; the parameterized runtime test asserts exact count, values, supported defaults, and no extra fields."
+          },
+          {
+            "index": 2,
+            "status": "pass",
+            "evidence": "The splat adds Parameter only for a present non-empty collection. Fixed and legacy runtime contracts assert Parameter is not bound."
+          },
+          {
+            "index": 3,
+            "status": "pass",
+            "evidence": "New-McPolicy compares the generated definition contentHash with the validated package hash; mocked matching and mismatch paths pass."
+          },
+          {
+            "index": 4,
+            "status": "pass",
+            "evidence": "README generation produces one safe hashtable entry per configured parameter and retains Arc/remediation entries. A PowerShell execution test verifies string escaping/encoding and scalar values."
+          },
+          {
+            "index": 5,
+            "status": "pass",
+            "evidence": "The runtime contract test runs parameterized, fixed, and legacy configurations without Azure access."
+          }
+        ],
+        "findings": []
+      },
       "commentId": null,
       "followUpRef": null,
       "apiReviewStatus": null,
@@ -912,7 +946,7 @@
       "apiReviewReason": null,
       "apiReviewFindingCount": null,
       "createdAt": "2026-12-18T16:55:46.928Z",
-      "updatedAt": "2026-12-18T16:55:46.928Z"
+      "updatedAt": "2026-12-18T17:00:28.203Z"
     }
   ],
   "costCheckpoints": [
@@ -1092,16 +1126,16 @@
       "source": "tasks_api",
       "sourceId": "54440940-9b98-4d70-993f-6d3bf9ffe459",
       "usage": {
-        "aiCredits": 2.151426550000002,
+        "aiCredits": 2.592588600000001,
         "premiumRequests": null
       },
       "sourceCoverage": {
-        "aiCredits": 17.67383205,
+        "aiCredits": 18.1149941,
         "premiumRequests": null
       },
-      "observationMarker": 1797613190236,
+      "observationMarker": 1797613222431,
       "createdAt": "2026-12-18T16:56:16.788Z",
-      "updatedAt": "2026-12-18T16:59:54.533Z"
+      "updatedAt": "2026-12-18T17:00:27.452Z"
     }
   ],
   "conflictStage": null,
