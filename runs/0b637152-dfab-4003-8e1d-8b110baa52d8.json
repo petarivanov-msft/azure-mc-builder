@@ -14,10 +14,10 @@
     "deviceName": "18e27b63c72d",
     "epoch": 1,
     "claimedAt": "2026-12-18T14:37:43.596Z",
-    "lastHeartbeatAt": "2026-12-18T15:58:30.258Z"
+    "lastHeartbeatAt": "2026-12-18T15:59:34.267Z"
   },
-  "snapshotVersion": 152,
-  "updatedAt": "2026-12-18T15:53:50.904Z",
+  "snapshotVersion": 160,
+  "updatedAt": "2026-12-18T15:59:34.092Z",
   "createdAt": "2026-12-18T14:37:43.596Z",
   "requester": {
     "login": "petarivanov-msft",
@@ -64,7 +64,7 @@
     "pull": {
       "number": 83,
       "url": "https://github.com/petarivanov-msft/azure-mc-builder/pull/83",
-      "headSha": "01952ede41c260f1a65519ecfb141790e6d3c2ff",
+      "headSha": "9c11f461130747493e164b3bb13e7531053c0ae1",
       "draft": true
     }
   },
@@ -510,19 +510,19 @@
       "sessionId": "5b3205a1-d24f-4426-b0e6-335a79b2f49a",
       "sessionUrl": null,
       "headSha": "01952ede41c260f1a65519ecfb141790e6d3c2ff",
-      "pendingTurnId": "mention:review:analyzer-ci:1",
-      "providerState": "in_progress",
-      "observedAt": "2026-12-18T15:58:00.838Z",
+      "pendingTurnId": null,
+      "providerState": "completed",
+      "observedAt": "2026-12-18T15:59:33.430Z",
       "readMarker": 1797609309495,
-      "turnEndedAt": null,
-      "active": true,
+      "turnEndedAt": "2026-12-18T15:59:33.430Z",
+      "active": false,
       "usageSource": "tasks_api",
       "usage": {
-        "aiCredits": 25.78306255,
+        "aiCredits": 28.18586855,
         "premiumRequests": null
       },
       "createdAt": "2026-12-18T15:54:20.835Z",
-      "updatedAt": "2026-12-18T15:58:00.838Z"
+      "updatedAt": "2026-12-18T15:59:34.091Z"
     }
   ],
   "reviewRounds": [
@@ -575,9 +575,33 @@
       "attempt": 1,
       "headSha": "01952ede41c260f1a65519ecfb141790e6d3c2ff",
       "reviewerSession": "c3480f72-9bb1-4c7b-9cb5-5ec7cf26f550",
-      "state": "reviewing",
+      "state": "posted",
       "counted": false,
-      "verdict": null,
+      "verdict": {
+        "schemaVersion": 2,
+        "pieceId": "analyzer-ci",
+        "round": 1,
+        "headSha": "01952ede41c260f1a65519ecfb141790e6d3c2ff",
+        "verdict": "approve",
+        "criteriaChecks": [
+          {
+            "index": 1,
+            "status": "pass",
+            "evidence": "The workflow analyzes scripts/, e2e/, and deploy.ps1 with the checked-in settings and pinned version; its exact analyzer step returned zero findings locally."
+          },
+          {
+            "index": 2,
+            "status": "pass",
+            "evidence": "The job grants contents: read and security-events: write, and uploads generated SARIF even after analysis findings. The live PR run requires action and has not started."
+          },
+          {
+            "index": 3,
+            "status": "pass",
+            "evidence": "CI Result needs and labels powershell-analysis and fails for any non-success result; deployment continues to depend on CI Result."
+          }
+        ],
+        "findings": []
+      },
       "commentId": null,
       "followUpRef": null,
       "apiReviewStatus": null,
@@ -588,7 +612,7 @@
       "apiReviewReason": null,
       "apiReviewFindingCount": null,
       "createdAt": "2026-12-18T15:54:21.978Z",
-      "updatedAt": "2026-12-18T15:54:21.978Z"
+      "updatedAt": "2026-12-18T15:59:34.093Z"
     }
   ],
   "costCheckpoints": [
@@ -666,16 +690,16 @@
       "source": "tasks_api",
       "sourceId": "5b3205a1-d24f-4426-b0e6-335a79b2f49a",
       "usage": {
-        "aiCredits": 14.51534455,
+        "aiCredits": 16.91815055,
         "premiumRequests": null
       },
       "sourceCoverage": {
-        "aiCredits": 25.78306255,
+        "aiCredits": 28.18586855,
         "premiumRequests": null
       },
-      "observationMarker": 1797609477807,
+      "observationMarker": 1797609569999,
       "createdAt": "2026-12-18T15:54:52.778Z",
-      "updatedAt": "2026-12-18T15:58:00.839Z"
+      "updatedAt": "2026-12-18T15:59:33.431Z"
     }
   ],
   "conflictStage": null,
