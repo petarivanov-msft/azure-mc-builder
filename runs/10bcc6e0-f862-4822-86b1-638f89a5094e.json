@@ -14,10 +14,10 @@
     "deviceName": "18e27b63c72d",
     "epoch": 1,
     "claimedAt": "2026-12-18T13:54:06.970Z",
-    "lastHeartbeatAt": "2026-12-18T14:39:26.966Z"
+    "lastHeartbeatAt": "2026-12-18T14:39:30.966Z"
   },
-  "snapshotVersion": 186,
-  "updatedAt": "2026-12-18T14:29:42.612Z",
+  "snapshotVersion": 191,
+  "updatedAt": "2026-12-18T14:39:30.464Z",
   "createdAt": "2026-12-18T13:54:06.970Z",
   "requester": {
     "login": "petarivanov-msft",
@@ -64,7 +64,7 @@
     "pull": {
       "number": 79,
       "url": "https://github.com/petarivanov-msft/azure-mc-builder/pull/79",
-      "headSha": "057d9cae8a0dd5a81183f20f128271776c0574a5",
+      "headSha": "5e8f615b07731da8cd25537059af27cb1406faab",
       "draft": true
     }
   },
@@ -347,7 +347,7 @@
         "Intentional schema differences are documented with a reason and pinned-module drift fails CI."
       ],
       "dependsOn": [],
-      "state": "revising",
+      "state": "in_review",
       "blocker": null,
       "issueNumber": null,
       "issueId": null,
@@ -366,7 +366,7 @@
       "attempts": 1,
       "retryGuidance": null,
       "closedPrs": [],
-      "updatedAt": "2026-12-18T14:30:14.997Z"
+      "updatedAt": "2026-12-18T14:39:30.465Z"
     },
     {
       "pieceId": "ui-safety",
@@ -637,19 +637,19 @@
       "sessionId": "f9400fac-6e29-43ca-af4d-e081dcd110fb",
       "sessionUrl": null,
       "headSha": "057d9cae8a0dd5a81183f20f128271776c0574a5",
-      "pendingTurnId": "mention:fix:catalog-validation:1",
-      "providerState": "in_progress",
-      "observedAt": "2026-12-18T14:38:56.656Z",
+      "pendingTurnId": null,
+      "providerState": "completed",
+      "observedAt": "2026-12-18T14:39:29.960Z",
       "readMarker": 1797604257397,
-      "turnEndedAt": null,
-      "active": true,
+      "turnEndedAt": "2026-12-18T14:39:29.960Z",
+      "active": false,
       "usageSource": "tasks_api",
       "usage": {
-        "aiCredits": 157.154546,
+        "aiCredits": 157.974996,
         "premiumRequests": null
       },
       "createdAt": "2026-12-18T14:30:14.067Z",
-      "updatedAt": "2026-12-18T14:38:56.656Z"
+      "updatedAt": "2026-12-18T14:39:30.464Z"
     }
   ],
   "reviewRounds": [
@@ -786,16 +786,16 @@
       "source": "tasks_api",
       "sourceId": "f9400fac-6e29-43ca-af4d-e081dcd110fb",
       "usage": {
-        "aiCredits": 33.532820000000015,
+        "aiCredits": 34.35327000000001,
         "premiumRequests": null
       },
       "sourceCoverage": {
-        "aiCredits": 157.154546,
+        "aiCredits": 157.974996,
         "premiumRequests": null
       },
-      "observationMarker": 1797604734553,
+      "observationMarker": 1797604767121,
       "createdAt": "2026-12-18T14:30:43.235Z",
-      "updatedAt": "2026-12-18T14:38:56.657Z"
+      "updatedAt": "2026-12-18T14:39:29.961Z"
     }
   ],
   "conflictStage": null,
