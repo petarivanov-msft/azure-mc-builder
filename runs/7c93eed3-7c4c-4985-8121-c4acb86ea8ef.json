@@ -14,10 +14,10 @@
     "deviceName": "18e27b63c72d",
     "epoch": 1,
     "claimedAt": "2026-12-18T13:55:28.480Z",
-    "lastHeartbeatAt": "2026-12-18T13:59:12.416Z"
+    "lastHeartbeatAt": "2026-12-18T14:00:12.487Z"
   },
-  "snapshotVersion": 17,
-  "updatedAt": "2026-12-18T13:56:05.880Z",
+  "snapshotVersion": 25,
+  "updatedAt": "2026-12-18T14:00:10.798Z",
   "createdAt": "2026-12-18T13:55:28.480Z",
   "requester": {
     "login": "petarivanov-msft",
@@ -55,7 +55,7 @@
     }
   },
   "status": {
-    "state": "planning",
+    "state": "awaiting_approval",
     "resumeState": null,
     "attentionCode": null,
     "attentionNote": null,
@@ -64,11 +64,199 @@
     "pull": {
       "number": 82,
       "url": "https://github.com/petarivanov-msft/azure-mc-builder/pull/82",
-      "headSha": "2e048119437eefa724275fc69a2bea9b3d37071e",
+      "headSha": "a70dd8feb75c11e9c0fe8de6dd2e98a88bf13125",
       "draft": true
     }
   },
-  "revisions": [],
+  "revisions": [
+    {
+      "revision": 1,
+      "plan": {
+        "schemaVersion": 2,
+        "issueNumber": 75,
+        "summary": "Clean Vite and ignore leftovers, add exported-project provenance, establish lightweight versioning, tighten TypeScript checks, and add description/social metadata.",
+        "goal": "Make the builder and its generated projects traceable, release-aware, clean, and correctly described without changing authoring semantics.",
+        "nonGoals": [
+          "Do not add another export, compilation, deployment, or policy-generation workflow.",
+          "Do not change resource schemas, templates, package behavior, or persistent policy identity.",
+          "Do not create external tags or GitHub releases during implementation; document and support the release process in-repository."
+        ],
+        "constraints": [
+          "Only use the existing single official source-project workflow described in docs/ARCHITECTURE.md.",
+          "Derive application version from package.json and keep it distinct from the user-editable configuration package version.",
+          "Keep exported config.json backward-importable and do not persist generated provenance in editor/undo state.",
+          "Read build.json only as runtime output created after a downloaded project is packaged.",
+          "Preserve the current CSP, localhost/offline tests, and existing lint, Vitest, build, runtime-contract, and native validation gates."
+        ],
+        "risks": [
+          {
+            "risk": "A source commit is unavailable outside a normal checkout.",
+            "mitigation": "Use a deterministic build-time fallback, inject a string for every build, and cover fallback/local and normal checkout cases."
+          },
+          {
+            "risk": "Generator provenance breaks saved configuration imports or leaks into editable state.",
+            "mitigation": "Accept optional provenance on import without retaining it, then regenerate it from canonical build metadata during export."
+          },
+          {
+            "risk": "config.json, generated README, and build.json report different builder identities.",
+            "mitigation": "Generate one provenance object at export time, propagate it through the runtime, and assert field equality in focused tests."
+          },
+          {
+            "risk": "Unused checks uncover unrelated latent diagnostics.",
+            "mitigation": "Make only localized fixes justified by the newly enabled checks and keep the existing lint and production build green."
+          },
+          {
+            "risk": "Social metadata is omitted, broken by base-path deployment, or violates the CSP.",
+            "mitigation": "Use a repository-owned public asset, verify emitted URLs in the built HTML, and smoke-test the GitHub Pages base path."
+          }
+        ],
+        "pieces": [
+          {
+            "id": "repository-cleanup",
+            "title": "Remove scaffold and stale ignore leftovers",
+            "scope": "Delete unreferenced App.css, hero.png, react.svg, vite.svg, and icons.svg assets. Remove personal-agent and obsolete one-off script ignores while preserving project build, dependency, log, environment, editor, and ZIP ignores.",
+            "targetPaths": [
+              "src/App.css",
+              "src/assets/hero.png",
+              "src/assets/react.svg",
+              "src/assets/vite.svg",
+              "public/icons.svg",
+              ".gitignore",
+              "eslint.config.js"
+            ],
+            "acceptanceChecks": [
+              "No tracked application, HTML, test, or documentation file references a removed scaffold asset.",
+              "Ignore files contain only active project, tooling, editor, local, or generated-output concerns.",
+              "Lint and production build remain green."
+            ],
+            "verification": [
+              "rg -n \"App\\\\.css|hero\\\\.png|react\\\\.svg|vite\\\\.svg|icons\\\\.svg\" . --glob '!package-lock.json'",
+              "npm run lint",
+              "npm run build"
+            ],
+            "dependsOn": [],
+            "visualEvidenceRequired": false
+          },
+          {
+            "id": "generator-provenance",
+            "title": "Stamp generator provenance into exported projects",
+            "scope": "Create canonical build-time name/version/commit metadata, inject it through Vite, serialize it into exported config.json and README, tolerate it on import without retaining it as editor state, and propagate it from config.json into runtime output/build.json.",
+            "targetPaths": [
+              "package.json",
+              "vite.config.ts",
+              "src/types/index.ts",
+              "src/generators/officialProjectGenerator.ts",
+              "src/utils/configuration.ts",
+              "scripts/McBuilder.psm1",
+              "src/generators/__tests__/officialProject.test.ts",
+              "src/generators/__tests__/integration.test.ts",
+              "src/generators/__tests__/nativeRuntime.test.ts",
+              "e2e/test-official-runtime.ps1"
+            ],
+            "acceptanceChecks": [
+              "Every source-project config.json contains generator with string name, version, and commit values.",
+              "Generated README displays the exact same generator values as config.json.",
+              "Runtime output/build.json contains the exact exported generator object.",
+              "Legacy and current configurations still import and export with their project identity unchanged."
+            ],
+            "verification": [
+              "npx vitest run src/generators/__tests__/officialProject.test.ts src/generators/__tests__/integration.test.ts",
+              "npx vitest run src/generators/__tests__/nativeRuntime.test.ts",
+              "npm run lint",
+              "npm run build"
+            ],
+            "dependsOn": [
+              "repository-cleanup"
+            ],
+            "visualEvidenceRequired": false
+          },
+          {
+            "id": "version-process-footer",
+            "title": "Document versioning and show the builder version",
+            "scope": "Add a changelog and contributor release/tag checklist, keep package.json as the canonical application version source, and add a labeled builder version to the AppLayout footer without confusing it with configuration.version.",
+            "targetPaths": [
+              "package.json",
+              "src/components/AppLayout.tsx",
+              "CHANGELOG.md",
+              "CONTRIBUTING.md",
+              "README.md"
+            ],
+            "acceptanceChecks": [
+              "The UI footer is explicitly labeled with the builder application version.",
+              "Release steps cover version update, changelog, validation, tag, and GitHub release publication.",
+              "The footer and export provenance derive from the same package version and do not alter user package version fields."
+            ],
+            "verification": [
+              "npm run lint",
+              "npm test",
+              "npm run build",
+              "Manually inspect the preview footer at the GitHub Pages base path"
+            ],
+            "dependsOn": [
+              "generator-provenance"
+            ],
+            "visualEvidenceRequired": true
+          },
+          {
+            "id": "strict-ts-config",
+            "title": "Enable unused checks and align ES2023",
+            "scope": "Enable TypeScript noUnusedLocals and noUnusedParameters, align ESLint ecmaVersion with the ES2023 tsconfig target, fix only resulting diagnostics, and retain the consciously selected recommended TypeScript unused-variable behavior.",
+            "targetPaths": [
+              "tsconfig.app.json",
+              "eslint.config.js",
+              "src",
+              "scripts",
+              "e2e"
+            ],
+            "acceptanceChecks": [
+              "Both TypeScript unused options are true.",
+              "ESLint and TypeScript target ES2023.",
+              "There are no new dead-code suppressions or conflicting duplicate unused-variable rules."
+            ],
+            "verification": [
+              "npm run lint",
+              "npm run build",
+              "npm test"
+            ],
+            "dependsOn": [
+              "repository-cleanup"
+            ],
+            "visualEvidenceRequired": false
+          },
+          {
+            "id": "search-social-metadata",
+            "title": "Add description and social preview metadata",
+            "scope": "Add a page description, Open Graph, and Twitter card tags to index.html, create a compact static preview image under public, and ensure all URLs work with the existing GitHub Pages base and CSP.",
+            "targetPaths": [
+              "index.html",
+              "public/social-preview.png"
+            ],
+            "acceptanceChecks": [
+              "The built HTML contains non-empty description, Open Graph, and Twitter metadata.",
+              "The metadata preview image exists and is served from the application base path.",
+              "The production page remains usable under the existing CSP with no new remote requests."
+            ],
+            "verification": [
+              "npm run build",
+              "Inspect dist/index.html and verify every preview image URL resolves in Vite preview",
+              "Run the existing browser site-download smoke test against Vite preview"
+            ],
+            "dependsOn": [
+              "generator-provenance",
+              "strict-ts-config"
+            ],
+            "visualEvidenceRequired": true
+          }
+        ]
+      },
+      "headSha": "a70dd8feb75c11e9c0fe8de6dd2e98a88bf13125",
+      "outsideFiles": 0,
+      "decision": null,
+      "feedback": null,
+      "decidedAt": null,
+      "createdAt": "2026-12-18T14:00:10.796Z"
+    }
+  ],
   "pieces": [],
   "sessions": [
     {
@@ -81,19 +269,19 @@
       "sessionId": "207d9138-d427-40a4-9a41-5bc325d3ffa4",
       "sessionUrl": null,
       "headSha": null,
-      "pendingTurnId": "assign:plan:1",
-      "providerState": "in_progress",
-      "observedAt": "2026-12-18T13:59:09.331Z",
+      "pendingTurnId": null,
+      "providerState": "completed",
+      "observedAt": "2026-12-18T14:00:10.117Z",
       "readMarker": 1797602175346,
-      "turnEndedAt": null,
-      "active": true,
+      "turnEndedAt": "2026-12-18T14:00:10.117Z",
+      "active": false,
       "usageSource": "tasks_api",
       "usage": {
-        "aiCredits": 9.440751,
+        "aiCredits": 11.372861,
         "premiumRequests": null
       },
       "createdAt": "2026-12-18T13:55:29.379Z",
-      "updatedAt": "2026-12-18T13:59:09.331Z"
+      "updatedAt": "2026-12-18T14:00:10.798Z"
     }
   ],
   "reviewRounds": [],
@@ -104,16 +292,16 @@
       "source": "tasks_api",
       "sourceId": "207d9138-d427-40a4-9a41-5bc325d3ffa4",
       "usage": {
-        "aiCredits": 9.440751,
+        "aiCredits": 11.372861,
         "premiumRequests": null
       },
       "sourceCoverage": {
-        "aiCredits": 9.440751,
+        "aiCredits": 11.372861,
         "premiumRequests": null
       },
-      "observationMarker": 1797602347086,
+      "observationMarker": 1797602408207,
       "createdAt": "2026-12-18T13:57:07.805Z",
-      "updatedAt": "2026-12-18T13:59:09.331Z"
+      "updatedAt": "2026-12-18T14:00:10.117Z"
     }
   ],
   "conflictStage": null,
@@ -138,6 +326,12 @@
       "kind": "effect",
       "label": "Assigned Copilot",
       "occurredAt": "2026-12-18T13:55:30.857Z"
+    },
+    {
+      "pieceId": null,
+      "kind": "state",
+      "label": "Awaiting approval",
+      "occurredAt": "2026-12-18T14:00:10.798Z"
     }
   ]
 }
