@@ -14,9 +14,9 @@
     "deviceName": "18e27b63c72d",
     "epoch": 1,
     "claimedAt": "2026-12-18T15:53:26.011Z",
-    "lastHeartbeatAt": "2026-12-18T15:53:26.218Z"
+    "lastHeartbeatAt": "2026-12-18T15:54:32.225Z"
   },
-  "snapshotVersion": 1,
+  "snapshotVersion": 14,
   "updatedAt": "2026-12-18T15:53:26.011Z",
   "createdAt": "2026-12-18T15:53:26.011Z",
   "requester": {
@@ -65,11 +65,89 @@
   },
   "revisions": [],
   "pieces": [],
-  "sessions": [],
+  "sessions": [
+    {
+      "id": "5cc3b93d-99ca-42a4-a07b-221bd8186fee",
+      "pieceId": null,
+      "role": "planner",
+      "workMode": "factory_managed",
+      "model": "mai-code-2",
+      "modelSource": "configured",
+      "reasoningEffort": "xhigh",
+      "sessionId": "9314c9ff-3e10-4f37-a026-b7ef047f1c0a",
+      "sessionUrl": null,
+      "headSha": "7f5311f7b45388d53c23c0c1b73dd837c1f9a273",
+      "pendingTurnId": "planner_initial",
+      "providerState": "in_progress",
+      "observedAt": "2026-12-18T15:54:16.420Z",
+      "readMarker": null,
+      "turnEndedAt": null,
+      "active": true,
+      "usageSource": null,
+      "usage": null,
+      "createdAt": "2026-12-18T15:53:31.008Z",
+      "updatedAt": "2026-12-18T15:54:16.420Z"
+    }
+  ],
   "reviewRounds": [],
   "costCheckpoints": [],
   "conflictStage": null,
   "conflictAttempts": [],
   "effects": [],
-  "activity": []
+  "activity": [
+    {
+      "pieceId": null,
+      "kind": "turn_started",
+      "label": "Turn started",
+      "occurredAt": "2026-12-18T15:53:33.883Z"
+    },
+    {
+      "pieceId": null,
+      "kind": "tool",
+      "label": "Used a tool",
+      "occurredAt": "2026-12-18T15:53:38.364Z"
+    },
+    {
+      "pieceId": null,
+      "kind": "tool",
+      "label": "Searched",
+      "occurredAt": "2026-12-18T15:53:49.350Z"
+    },
+    {
+      "pieceId": null,
+      "kind": "tool",
+      "label": "Used a tool",
+      "occurredAt": "2026-12-18T15:53:49.355Z"
+    },
+    {
+      "pieceId": null,
+      "kind": "tool",
+      "label": "Searched",
+      "occurredAt": "2026-12-18T15:53:49.357Z"
+    },
+    {
+      "pieceId": null,
+      "kind": "tool",
+      "label": "Used a tool",
+      "occurredAt": "2026-12-18T15:54:00.032Z"
+    },
+    {
+      "pieceId": null,
+      "kind": "tool",
+      "label": "Searched",
+      "occurredAt": "2026-12-18T15:54:00.047Z"
+    },
+    {
+      "pieceId": null,
+      "kind": "tool",
+      "label": "Used a tool",
+      "occurredAt": "2026-12-18T15:54:16.413Z"
+    },
+    {
+      "pieceId": null,
+      "kind": "tool",
+      "label": "Searched",
+      "occurredAt": "2026-12-18T15:54:16.420Z"
+    }
+  ]
 }
