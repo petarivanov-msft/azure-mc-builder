@@ -14,10 +14,10 @@
     "deviceName": "18e27b63c72d",
     "epoch": 1,
     "claimedAt": "2026-12-18T14:37:43.596Z",
-    "lastHeartbeatAt": "2026-12-18T14:55:07.232Z"
+    "lastHeartbeatAt": "2026-12-18T14:55:39.237Z"
   },
-  "snapshotVersion": 79,
-  "updatedAt": "2026-12-18T14:51:33.798Z",
+  "snapshotVersion": 86,
+  "updatedAt": "2026-12-18T14:55:37.941Z",
   "createdAt": "2026-12-18T14:37:43.596Z",
   "requester": {
     "login": "petarivanov-msft",
@@ -64,7 +64,7 @@
     "pull": {
       "number": 83,
       "url": "https://github.com/petarivanov-msft/azure-mc-builder/pull/83",
-      "headSha": "bd4f6e1d08adcc7119d00b4311a1f0395b21935c",
+      "headSha": "c9f9ffd45dd9bce0ef044ad08ee665a04c85b84f",
       "draft": true
     }
   },
@@ -460,19 +460,19 @@
       "sessionId": "e7ce2335-08ef-498e-a0c5-c0ba66094560",
       "sessionUrl": null,
       "headSha": "bd4f6e1d08adcc7119d00b4311a1f0395b21935c",
-      "pendingTurnId": "mention:review:analyzer-baseline:1",
-      "providerState": "in_progress",
-      "observedAt": "2026-12-18T14:54:36.387Z",
+      "pendingTurnId": null,
+      "providerState": "completed",
+      "observedAt": "2026-12-18T14:55:37.221Z",
       "readMarker": 1797605581469,
-      "turnEndedAt": null,
-      "active": true,
+      "turnEndedAt": "2026-12-18T14:55:37.221Z",
+      "active": false,
       "usageSource": "tasks_api",
       "usage": {
-        "aiCredits": 67.238047,
+        "aiCredits": 70.456637,
         "premiumRequests": null
       },
       "createdAt": "2026-12-18T14:52:03.972Z",
-      "updatedAt": "2026-12-18T14:54:36.388Z"
+      "updatedAt": "2026-12-18T14:55:37.940Z"
     }
   ],
   "reviewRounds": [
@@ -481,9 +481,33 @@
       "attempt": 1,
       "headSha": "bd4f6e1d08adcc7119d00b4311a1f0395b21935c",
       "reviewerSession": "4f762cd2-d3f4-4504-9abc-8bb0f615ee31",
-      "state": "reviewing",
+      "state": "posted",
       "counted": false,
-      "verdict": null,
+      "verdict": {
+        "schemaVersion": 2,
+        "pieceId": "analyzer-baseline",
+        "round": 1,
+        "headSha": "bd4f6e1d08adcc7119d00b4311a1f0395b21935c",
+        "verdict": "approve",
+        "criteriaChecks": [
+          {
+            "index": 1,
+            "status": "pass",
+            "evidence": "PSScriptAnalyzerSettings.psd1 includes all seven required rules and documents analyzer version 1.25.0."
+          },
+          {
+            "index": 2,
+            "status": "pass",
+            "evidence": "Invoke-ScriptAnalyzer 1.25.0 over scripts/, e2e/, and deploy.ps1 with the checked-in settings returned zero findings."
+          },
+          {
+            "index": 3,
+            "status": "pass",
+            "evidence": "All suppressions are function-local and have specific justifications; the empty catch and unapproved verb were fixed."
+          }
+        ],
+        "findings": []
+      },
       "commentId": null,
       "followUpRef": null,
       "apiReviewStatus": null,
@@ -494,7 +518,7 @@
       "apiReviewReason": null,
       "apiReviewFindingCount": null,
       "createdAt": "2026-12-18T14:52:04.731Z",
-      "updatedAt": "2026-12-18T14:52:04.731Z"
+      "updatedAt": "2026-12-18T14:55:37.941Z"
     }
   ],
   "costCheckpoints": [
@@ -538,16 +562,16 @@
       "source": "tasks_api",
       "sourceId": "e7ce2335-08ef-498e-a0c5-c0ba66094560",
       "usage": {
-        "aiCredits": 20.021949999999997,
+        "aiCredits": 23.240540000000003,
         "premiumRequests": null
       },
       "sourceCoverage": {
-        "aiCredits": 67.238047,
+        "aiCredits": 70.456637,
         "premiumRequests": null
       },
-      "observationMarker": 1797605674010,
+      "observationMarker": 1797605735019,
       "createdAt": "2026-12-18T14:52:35.141Z",
-      "updatedAt": "2026-12-18T14:54:36.388Z"
+      "updatedAt": "2026-12-18T14:55:37.222Z"
     }
   ],
   "conflictStage": null,
