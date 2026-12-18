@@ -14,10 +14,10 @@
     "deviceName": "18e27b63c72d",
     "epoch": 1,
     "claimedAt": "2026-12-18T13:54:06.970Z",
-    "lastHeartbeatAt": "2026-12-18T14:00:58.499Z"
+    "lastHeartbeatAt": "2026-12-18T14:01:56.514Z"
   },
-  "snapshotVersion": 32,
-  "updatedAt": "2026-12-18T14:00:57.772Z",
+  "snapshotVersion": 35,
+  "updatedAt": "2026-12-18T14:01:53.230Z",
   "createdAt": "2026-12-18T13:54:06.970Z",
   "requester": {
     "login": "petarivanov-msft",
@@ -55,7 +55,7 @@
     }
   },
   "status": {
-    "state": "awaiting_approval",
+    "state": "working",
     "resumeState": null,
     "attentionCode": null,
     "attentionNote": null,
@@ -328,13 +328,229 @@
       },
       "headSha": "9e0138a68fa75ba18874771a6a9598fa458a4063",
       "outsideFiles": 0,
-      "decision": null,
+      "decision": "approve",
       "feedback": null,
-      "decidedAt": null,
+      "decidedAt": "2026-12-18T14:01:53.229Z",
       "createdAt": "2026-12-18T14:00:57.770Z"
     }
   ],
-  "pieces": [],
+  "pieces": [
+    {
+      "pieceId": "catalog-validation",
+      "ordinal": 1,
+      "title": "Fix catalog correctness and consolidate validation",
+      "scope": "Resolve #44-#47 and #66. Correct credential, SecurityPolicyDsc, enum, key/mandatory and registry metadata; remove or sanitize unsupported credential values on import/export; implement tool-backed comparison with pinned DSC modules, all-properties compile fixtures, and an explicit intentional-difference allow-list; replace the three divergent validators with one pure issue-returning validator used by the store and generators.",
+      "acceptanceChecks": [
+        "All catalog properties and values compile as validated by #44-#46, including all-properties variants on Windows and Linux.",
+        "Registry paths follow documented hive forms and invalid imported values are reported by the shared validator.",
+        "UI, source generation, import, and project export use the same validator and report all errors consistently.",
+        "Intentional schema differences are documented with a reason and pinned-module drift fails CI."
+      ],
+      "dependsOn": [],
+      "state": "pending",
+      "blocker": null,
+      "issueNumber": null,
+      "issueId": null,
+      "issueUrl": null,
+      "prNumber": null,
+      "prUrl": null,
+      "headSha": null,
+      "headRef": null,
+      "roundsUsed": 0,
+      "openFindings": null,
+      "checks": null,
+      "checksPassed": null,
+      "checksTotal": null,
+      "checksWaitStartedAt": null,
+      "assignedAt": null,
+      "attempts": 0,
+      "retryGuidance": null,
+      "closedPrs": [],
+      "updatedAt": "2026-12-18T14:01:53.229Z"
+    },
+    {
+      "pieceId": "ui-safety",
+      "ordinal": 2,
+      "title": "Make the editor resilient, accessible, and testable",
+      "scope": "Resolve #57-#65. Fix string-array editing and enum arrays, blocked and corrupt storage recovery, keyboard resource actions and history shortcuts, labels and accessible names, contrast/focus/landmarks/responsive behavior, template replacement confirmation and undo, editable or regenerable policy identity, and the small UI polish batch. Add jsdom component tests, Playwright regression flows, axe gates, coverage reporting, and a lockfile-pinned browser toolchain.",
+      "acceptanceChecks": [
+        "Array typing, paste, removal, blocked storage, corrupt-draft recovery, shortcuts, template confirmation, and identity handling have regression tests.",
+        "The main editor flow works keyboard-only and axe reports no unapproved serious or critical violations.",
+        "Component tests and coverage run in normal CI, and the smoke flow uses accessible-name queries.",
+        "The editor remains usable at 320 px and with forced colors; preview scrolling is keyboard accessible."
+      ],
+      "dependsOn": [
+        "catalog-validation"
+      ],
+      "state": "pending",
+      "blocker": null,
+      "issueNumber": null,
+      "issueId": null,
+      "issueUrl": null,
+      "prNumber": null,
+      "prUrl": null,
+      "headSha": null,
+      "headRef": null,
+      "roundsUsed": 0,
+      "openFindings": null,
+      "checks": null,
+      "checksPassed": null,
+      "checksTotal": null,
+      "checksWaitStartedAt": null,
+      "assignedAt": null,
+      "attempts": 0,
+      "retryGuidance": null,
+      "closedPrs": [],
+      "updatedAt": "2026-12-18T14:01:53.229Z"
+    },
+    {
+      "pieceId": "runtime-publishing",
+      "ordinal": 3,
+      "title": "Harden evaluation, tool integrity, and publication",
+      "scope": "Resolve #48-#56. Unconditionally enforce expected evaluation resources; verify pinned module content and available signatures before execution; add managed-identity package access, management-group publication, dry-run, redacted verbose logging, upload verification and input validation; add OIDC Azure end-to-end qualification and cleanup; record PSDscResources support status; automate toolchain update and patch-obsolescence signals; align the PowerShell floor and handle non-en-US evaluation with a tested fix or precise refusal.",
+      "acceptanceChecks": [
+        "Incomplete evaluations fail for every result shape and restored module tampering fails before module code executes.",
+        "SAS and managed-identity modes and subscription and management-group scopes are covered, with no automatic role grant.",
+        "Dry runs perform no Azure writes, logs contain no credentials, and uploaded bytes are verified before definition publication.",
+        "A scheduled OIDC sandbox test proves publish, republish, release guard, and cleanup, and toolchain drift is visible.",
+        "PSDscResources, prerelease compiler, compatibility patch, PowerShell floor, and non-en-US behavior have documented tested decisions."
+      ],
+      "dependsOn": [
+        "catalog-validation"
+      ],
+      "state": "pending",
+      "blocker": null,
+      "issueNumber": null,
+      "issueId": null,
+      "issueUrl": null,
+      "prNumber": null,
+      "prUrl": null,
+      "headSha": null,
+      "headRef": null,
+      "roundsUsed": 0,
+      "openFindings": null,
+      "checks": null,
+      "checksPassed": null,
+      "checksTotal": null,
+      "checksWaitStartedAt": null,
+      "assignedAt": null,
+      "attempts": 0,
+      "retryGuidance": null,
+      "closedPrs": [],
+      "updatedAt": "2026-12-18T14:01:53.229Z"
+    },
+    {
+      "pieceId": "template-safety",
+      "ordinal": 4,
+      "title": "Correct dangerous or misleading template semantics",
+      "scope": "Resolve #68-#70. Replace literal SSH line checks with evaluation of effective sshd configuration including Include and Match behavior; make ip_forward remediation opt-in or safely guarded and provide rollback guidance; make all high-risk template behavior visible in the editor and docs; qualify CIS terminology with a mapping or rename claims, correct Network Security wording or behavior, state stock-host expectations, and share PowerShell check logic between GetScript and TestScript.",
+      "acceptanceChecks": [
+        "SSH compliance reflects effective included values in both compliant and drifted directions across supported Linux families.",
+        "Forwarding and other dangerous remediation requires an explicit informed choice and a documented tested rollback.",
+        "CIS claims are mapped or reworded and Network Security semantics and stock-host expectations are accurate.",
+        "Template GetScript and TestScript evaluate a shared source for each corrected scripted check."
+      ],
+      "dependsOn": [
+        "catalog-validation",
+        "ui-safety"
+      ],
+      "state": "pending",
+      "blocker": null,
+      "issueNumber": null,
+      "issueId": null,
+      "issueUrl": null,
+      "prNumber": null,
+      "prUrl": null,
+      "headSha": null,
+      "headRef": null,
+      "roundsUsed": 0,
+      "openFindings": null,
+      "checks": null,
+      "checksPassed": null,
+      "checksTotal": null,
+      "checksWaitStartedAt": null,
+      "assignedAt": null,
+      "attempts": 0,
+      "retryGuidance": null,
+      "closedPrs": [],
+      "updatedAt": "2026-12-18T14:01:53.229Z"
+    },
+    {
+      "pieceId": "repo-ci-foundations",
+      "ordinal": 5,
+      "title": "Make documentation, repository, and CI maintenance trustworthy",
+      "scope": "Resolve #67 and #71-#75. Derive or check catalog, template, and toolchain documentation; verify main protection and required CI, secret scanning and push protection; add community templates as appropriate; remediate dependency alerts and tune Dependabot; pin actions, browser tooling, and test images; add PSScriptAnalyzer and parse all embedded PowerShell; remove stale scaffold/ignore content; and record/export generator metadata. Keep owner-only settings as explicit verification evidence.",
+      "acceptanceChecks": [
+        "CI fails on documentation drift, runtime high or critical advisories, PowerShell analysis errors, and unapproved mutable supply-chain references.",
+        "Repository settings show main is protected and secret scanning and push protection are enabled; owner evidence is captured in the PR.",
+        "Dependency, Dependabot, action, browser, image, and cleanup outcomes meet #72-#75.",
+        "Generated projects include the current generator version and no unused scaffold or stale ignore material remains."
+      ],
+      "dependsOn": [
+        "ui-safety",
+        "runtime-publishing",
+        "template-safety"
+      ],
+      "state": "pending",
+      "blocker": null,
+      "issueNumber": null,
+      "issueId": null,
+      "issueUrl": null,
+      "prNumber": null,
+      "prUrl": null,
+      "headSha": null,
+      "headRef": null,
+      "roundsUsed": 0,
+      "openFindings": null,
+      "checks": null,
+      "checksPassed": null,
+      "checksTotal": null,
+      "checksWaitStartedAt": null,
+      "assignedAt": null,
+      "attempts": 0,
+      "retryGuidance": null,
+      "closedPrs": [],
+      "updatedAt": "2026-12-18T14:01:53.229Z"
+    },
+    {
+      "pieceId": "headless-parameters",
+      "ordinal": 6,
+      "title": "Add a headless generator and policy parameters",
+      "scope": "Resolve #76-#77 after common contracts are stable. Extract a pure core whose generator accepts runtime and lock contents as inputs; keep thin Vite and Node adapters; add CLI validation, listing, directory and ZIP export with byte-for-byte browser equivalence; use it for matrix export; publish the config schema and generator version; model, validate, import/export, compile-default and expose Machine Configuration parameters in policy generation and generated assignment docs.",
+      "acceptanceChecks": [
+        "Node export and browser download produce byte-equivalent project files and CI uses the CLI for the export matrix.",
+        "config.json has a published schema and generator version and invalid hand-edited projects use the shared validator.",
+        "A supported property can be marked as a validated parameter and survives UI import and export.",
+        "Generated policy definitions contain parameters, defaults agree with compiled values, and assignment examples show overrides."
+      ],
+      "dependsOn": [
+        "catalog-validation",
+        "ui-safety",
+        "runtime-publishing",
+        "repo-ci-foundations"
+      ],
+      "state": "pending",
+      "blocker": null,
+      "issueNumber": null,
+      "issueId": null,
+      "issueUrl": null,
+      "prNumber": null,
+      "prUrl": null,
+      "headSha": null,
+      "headRef": null,
+      "roundsUsed": 0,
+      "openFindings": null,
+      "checks": null,
+      "checksPassed": null,
+      "checksTotal": null,
+      "checksWaitStartedAt": null,
+      "assignedAt": null,
+      "attempts": 0,
+      "retryGuidance": null,
+      "closedPrs": [],
+      "updatedAt": "2026-12-18T14:01:53.229Z"
+    }
+  ],
   "sessions": [
     {
       "id": "b60b2881-1bfb-4c7b-842f-e82be0c8f74f",
@@ -395,6 +611,18 @@
       "attempts": 1,
       "reservedAt": "2026-12-18T13:54:08.072Z",
       "updatedAt": "2026-12-18T13:54:09.476Z"
+    },
+    {
+      "id": "e9c8b20a-636e-4675-9841-ca826ee4610e",
+      "pieceId": null,
+      "kind": "post_comment",
+      "subject": "comment:decision:1",
+      "state": "in_flight",
+      "providerRef": null,
+      "problemCode": null,
+      "attempts": 1,
+      "reservedAt": "2026-12-18T14:01:56.040Z",
+      "updatedAt": "2026-12-18T14:01:56.040Z"
     }
   ],
   "activity": [
@@ -409,6 +637,12 @@
       "kind": "state",
       "label": "Awaiting approval",
       "occurredAt": "2026-12-18T14:00:57.773Z"
+    },
+    {
+      "pieceId": null,
+      "kind": "state",
+      "label": "Working",
+      "occurredAt": "2026-12-18T14:01:53.230Z"
     }
   ]
 }
