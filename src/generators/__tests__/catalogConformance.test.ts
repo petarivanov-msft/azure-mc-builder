@@ -18,7 +18,6 @@ describe('pinned module catalog conformance manifest', () => {
       expect(difference.reason.length).toBeGreaterThan(10);
     }
   });
-
   it('can export the exact catalog for native module comparison', () => {
     const output = process.env.MC_CATALOG_OUT;
     if (output) {

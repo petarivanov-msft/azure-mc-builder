@@ -55,4 +55,3 @@ export const intentionalCatalogDifferences: CatalogDifference[] = [
     reason: 'nxtools accepts a nullable boolean; the editor exposes only an explicit boolean value.',
   },
 ];
-

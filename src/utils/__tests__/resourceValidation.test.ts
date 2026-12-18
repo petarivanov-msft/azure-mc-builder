@@ -37,7 +37,6 @@ describe('shared configuration validation', () => {
     ]));
     expect(issues.filter(issue => issue.level === 'error').length).toBeGreaterThan(7);
   });
-
   it.each([
     ['1.5', 'invalid-property-type'],
     [-1, 'invalid-property-type'],
