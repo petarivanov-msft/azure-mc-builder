@@ -14,9 +14,9 @@
     "deviceName": "18e27b63c72d",
     "epoch": 1,
     "claimedAt": "2026-12-18T13:54:18.719Z",
-    "lastHeartbeatAt": "2026-12-18T16:47:56.906Z"
+    "lastHeartbeatAt": "2026-12-18T16:48:00.906Z"
   },
-  "snapshotVersion": 357,
+  "snapshotVersion": 360,
   "updatedAt": "2026-12-18T16:34:10.033Z",
   "createdAt": "2026-12-18T13:54:18.719Z",
   "requester": {
@@ -282,7 +282,7 @@
       "dependsOn": [
         "parameter-model"
       ],
-      "state": "in_review",
+      "state": "ready",
       "blocker": null,
       "issueNumber": null,
       "issueId": null,
@@ -292,16 +292,16 @@
       "headSha": null,
       "headRef": null,
       "roundsUsed": 1,
-      "openFindings": null,
-      "checks": "pending",
-      "checksPassed": 17,
-      "checksTotal": 18,
+      "openFindings": 0,
+      "checks": "passed",
+      "checksPassed": 18,
+      "checksTotal": 20,
       "checksWaitStartedAt": "2026-12-18T16:34:10.032Z",
       "assignedAt": "2026-12-18T15:35:17.527Z",
       "attempts": 1,
       "retryGuidance": null,
       "closedPrs": [],
-      "updatedAt": "2026-12-18T16:47:27.009Z"
+      "updatedAt": "2026-12-18T16:47:57.573Z"
     },
     {
       "pieceId": "policy-integration",
@@ -688,7 +688,7 @@
       "attempt": 2,
       "headSha": "4efa8aae9d98dc8eb642280111cdc63140841f7a",
       "reviewerSession": "082d7ebc-6a2d-4c3f-ae07-f51fe1c81c73",
-      "state": "posted",
+      "state": "concluded",
       "counted": false,
       "verdict": {
         "schemaVersion": 2,
@@ -735,7 +735,7 @@
       "apiReviewReason": "TIMEOUT",
       "apiReviewFindingCount": null,
       "createdAt": "2026-12-18T15:54:47.378Z",
-      "updatedAt": "2026-12-18T16:30:36.997Z"
+      "updatedAt": "2026-12-18T16:47:57.574Z"
     },
     {
       "pieceId": "parameter-model",
