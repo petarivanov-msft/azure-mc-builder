@@ -14,9 +14,9 @@
     "deviceName": "18e27b63c72d",
     "epoch": 1,
     "claimedAt": "2026-12-18T13:55:22.360Z",
-    "lastHeartbeatAt": "2026-12-18T14:01:42.510Z"
+    "lastHeartbeatAt": "2026-12-18T14:01:48.514Z"
   },
-  "snapshotVersion": 31,
+  "snapshotVersion": 35,
   "updatedAt": "2026-12-18T14:01:41.904Z",
   "createdAt": "2026-12-18T13:55:22.360Z",
   "requester": {
@@ -248,7 +248,7 @@
         "Core tests cover caller immutability and lock/version mismatches."
       ],
       "dependsOn": [],
-      "state": "pending",
+      "state": "implementing",
       "blocker": null,
       "issueNumber": null,
       "issueId": null,
@@ -263,11 +263,11 @@
       "checksPassed": null,
       "checksTotal": null,
       "checksWaitStartedAt": null,
-      "assignedAt": null,
-      "attempts": 0,
+      "assignedAt": "2026-12-18T14:01:47.173Z",
+      "attempts": 1,
       "retryGuidance": null,
       "closedPrs": [],
-      "updatedAt": "2026-12-18T14:01:41.903Z"
+      "updatedAt": "2026-12-18T14:01:47.173Z"
     },
     {
       "pieceId": "schema-version",
@@ -401,6 +401,27 @@
       },
       "createdAt": "2026-12-18T13:55:26.966Z",
       "updatedAt": "2026-12-18T14:01:05.674Z"
+    },
+    {
+      "id": "66f46fc9-0f8d-4a0c-b0c0-1ddaa7952332",
+      "pieceId": "core-vite-adapter",
+      "role": "implementer",
+      "workMode": "github_managed",
+      "model": "auto",
+      "reasoningEffort": null,
+      "sessionId": null,
+      "sessionUrl": null,
+      "headSha": "7a43ca8f4fbf4babce6e6746521c6460436db387",
+      "pendingTurnId": "mention:implement:core-vite-adapter:1",
+      "providerState": null,
+      "observedAt": null,
+      "readMarker": null,
+      "turnEndedAt": null,
+      "active": true,
+      "usageSource": null,
+      "usage": null,
+      "createdAt": "2026-12-18T14:01:46.368Z",
+      "updatedAt": "2026-12-18T14:01:46.368Z"
     }
   ],
   "reviewRounds": [],
@@ -437,6 +458,30 @@
       "attempts": 1,
       "reservedAt": "2026-12-18T13:55:27.253Z",
       "updatedAt": "2026-12-18T13:55:28.413Z"
+    },
+    {
+      "id": "119a43fd-f81b-413c-bca7-e853cfd6a83d",
+      "pieceId": null,
+      "kind": "post_comment",
+      "subject": "comment:decision:1",
+      "state": "confirmed",
+      "providerRef": "7842609191",
+      "problemCode": null,
+      "attempts": 1,
+      "reservedAt": "2026-12-18T14:01:43.080Z",
+      "updatedAt": "2026-12-18T14:01:43.838Z"
+    },
+    {
+      "id": "800aaf04-088d-4912-90c9-a14104ca2259",
+      "pieceId": "core-vite-adapter",
+      "kind": "post_comment",
+      "subject": "mention:implement:core-vite-adapter:1",
+      "state": "confirmed",
+      "providerRef": "7842610567",
+      "problemCode": null,
+      "attempts": 1,
+      "reservedAt": "2026-12-18T14:01:46.369Z",
+      "updatedAt": "2026-12-18T14:01:47.172Z"
     }
   ],
   "activity": [
@@ -457,6 +502,18 @@
       "kind": "state",
       "label": "Working",
       "occurredAt": "2026-12-18T14:01:41.904Z"
+    },
+    {
+      "pieceId": null,
+      "kind": "effect",
+      "label": "Posted a comment",
+      "occurredAt": "2026-12-18T14:01:43.838Z"
+    },
+    {
+      "pieceId": "core-vite-adapter",
+      "kind": "effect",
+      "label": "Posted a comment",
+      "occurredAt": "2026-12-18T14:01:47.172Z"
     }
   ]
 }
