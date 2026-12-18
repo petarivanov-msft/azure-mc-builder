@@ -14,10 +14,10 @@
     "deviceName": "18e27b63c72d",
     "epoch": 1,
     "claimedAt": "2026-12-18T13:55:28.480Z",
-    "lastHeartbeatAt": "2026-12-18T15:41:37.831Z"
+    "lastHeartbeatAt": "2026-12-18T15:41:41.831Z"
   },
-  "snapshotVersion": 210,
-  "updatedAt": "2026-12-18T15:21:41.943Z",
+  "snapshotVersion": 213,
+  "updatedAt": "2026-12-18T15:41:37.857Z",
   "createdAt": "2026-12-18T13:55:28.480Z",
   "requester": {
     "login": "petarivanov-msft",
@@ -64,7 +64,7 @@
     "pull": {
       "number": 82,
       "url": "https://github.com/petarivanov-msft/azure-mc-builder/pull/82",
-      "headSha": "e2188cf15b75effd340c721e6711b441869ec766",
+      "headSha": "7b679a5d3ff735b3ff7f6396fafc9bbbdf62de2f",
       "draft": true
     }
   },
@@ -338,7 +338,7 @@
       "dependsOn": [
         "generator-provenance"
       ],
-      "state": "implementing",
+      "state": "in_review",
       "blocker": null,
       "issueNumber": null,
       "issueId": null,
@@ -357,7 +357,7 @@
       "attempts": 1,
       "retryGuidance": null,
       "closedPrs": [],
-      "updatedAt": "2026-12-18T15:37:01.679Z"
+      "updatedAt": "2026-12-18T15:41:37.858Z"
     },
     {
       "pieceId": "strict-ts-config",
@@ -615,19 +615,19 @@
       "sessionId": "43435033-877d-4543-a8a8-a6bf8ab49c14",
       "sessionUrl": null,
       "headSha": "e2188cf15b75effd340c721e6711b441869ec766",
-      "pendingTurnId": "mention:implement:version-process-footer:1",
+      "pendingTurnId": null,
       "providerState": "completed",
       "observedAt": "2026-12-18T15:41:37.405Z",
       "readMarker": 1797608262124,
       "turnEndedAt": "2026-12-18T15:41:37.405Z",
-      "active": true,
+      "active": false,
       "usageSource": "tasks_api",
       "usage": {
         "aiCredits": 1.26776055,
         "premiumRequests": null
       },
       "createdAt": "2026-12-18T15:37:00.826Z",
-      "updatedAt": "2026-12-18T15:41:37.406Z"
+      "updatedAt": "2026-12-18T15:41:37.857Z"
     }
   ],
   "reviewRounds": [
