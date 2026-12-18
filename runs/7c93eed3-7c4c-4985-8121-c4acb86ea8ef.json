@@ -14,10 +14,10 @@
     "deviceName": "18e27b63c72d",
     "epoch": 1,
     "claimedAt": "2026-12-18T13:55:28.480Z",
-    "lastHeartbeatAt": "2026-12-18T14:18:36.740Z"
+    "lastHeartbeatAt": "2026-12-18T14:27:58.843Z"
   },
-  "snapshotVersion": 109,
-  "updatedAt": "2026-12-18T14:18:35.314Z",
+  "snapshotVersion": 112,
+  "updatedAt": "2026-12-18T14:27:58.556Z",
   "createdAt": "2026-12-18T13:55:28.480Z",
   "requester": {
     "login": "petarivanov-msft",
@@ -55,9 +55,9 @@
     }
   },
   "status": {
-    "state": "needs_attention",
-    "resumeState": "working",
-    "attentionCode": "PIECES_BLOCKED",
+    "state": "working",
+    "resumeState": null,
+    "attentionCode": null,
     "attentionNote": null,
     "pendingFeedback": null,
     "planCorrectionUsed": false,
@@ -269,8 +269,8 @@
         "Lint and production build remain green."
       ],
       "dependsOn": [],
-      "state": "implementing",
-      "blocker": "implementer_failed",
+      "state": "skipped",
+      "blocker": null,
       "issueNumber": null,
       "issueId": null,
       "issueUrl": null,
@@ -288,7 +288,7 @@
       "attempts": 2,
       "retryGuidance": null,
       "closedPrs": [],
-      "updatedAt": "2026-12-18T14:18:35.309Z"
+      "updatedAt": "2026-12-18T14:27:58.555Z"
     },
     {
       "pieceId": "generator-provenance",
@@ -863,6 +863,18 @@
       "kind": "state",
       "label": "Needs attention",
       "occurredAt": "2026-12-18T14:18:35.314Z"
+    },
+    {
+      "pieceId": "repository-cleanup",
+      "kind": "state",
+      "label": "Piece 1 skipped",
+      "occurredAt": "2026-12-18T14:27:58.556Z"
+    },
+    {
+      "pieceId": null,
+      "kind": "state",
+      "label": "Working",
+      "occurredAt": "2026-12-18T14:27:58.557Z"
     }
   ]
 }
