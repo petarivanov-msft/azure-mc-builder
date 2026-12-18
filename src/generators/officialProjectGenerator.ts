@@ -64,8 +64,8 @@ The exact same runtime is used by the browser export, repository wrappers and CI
 
 Use PowerShell 7.6+ on a qualified Windows or Ubuntu authoring host, not Windows PowerShell 5.1 or macOS.
 Compilation of every resource is qualified in CI on its own OS; cross-OS compilation is not promised.
-The lock selects GuestConfiguration 4.12.0 and PSDesiredStateConfiguration 2.0.7 (Windows) / 3.0.0-beta1 (Linux).
-The isolated cache applies a hash-pinned one-line guard for an upstream 4.12.0 non-VMSS policy generation defect;
+The lock selects GuestConfiguration ${lock.guestConfiguration} and PSDesiredStateConfiguration ${lock.compiler.Windows} (Windows) / ${lock.compiler.Linux} (Linux).
+The isolated cache applies a hash-pinned one-line guard for an upstream non-VMSS policy generation defect;
 it does not rewrite generated policy JSON or change global modules.
 
 \`\`\`powershell
@@ -143,7 +143,7 @@ Start-AzPolicyRemediation -Name 'YourRemediationName' -PolicyAssignmentId $assig
 
 VMs need the Machine Configuration extension and managed identity prerequisites.
 Arc inclusion is explicit and may incur charges. VM scale sets are excluded.
-GuestConfiguration 4.12.0 auto-remediation is a separate opt-in; false preserves the explicit first-remediation workflow.
+GuestConfiguration ${lock.guestConfiguration} auto-remediation is a separate opt-in; false preserves the explicit first-remediation workflow.
 
 ## Updates and rollback
 

@@ -30,6 +30,11 @@ jobs:
           node-version: 22
           cache: npm
       - run: npm ci
+      - name: Audit production dependencies
+        run: npm audit --omit=dev --audit-level=high
+      - name: Report full dependency audit
+        run: npm audit
+        continue-on-error: true
       - name: Check supported PowerShell floor
         shell: pwsh
         run: |

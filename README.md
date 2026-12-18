@@ -60,7 +60,9 @@ pwsh ./deploy.ps1 -RestoreTools -TenantId 'Your-Tenant-ID' -SubscriptionId 'Your
 # Internal feed or mirror: add -Repository '<registered-repository-name>' (also valid on package.ps1 and test.ps1)
 ```
 
-The local module cache is `.modules` (or `MC_MODULE_CACHE`). `-RestoreTools` downloads from PSGallery; if it is not registered\nor your organization uses an internal feed or mirror, pass `-Repository <name>` (or set `MC_REPOSITORY`) to `package.ps1`,\n`test.ps1` and `deploy.ps1`. Exact versions are locked, and a validation
+The local module cache is `.modules` (or `MC_MODULE_CACHE`). `-RestoreTools` downloads from PSGallery; if it is not registered
+or your organization uses an internal feed or mirror, pass `-Repository <name>` (or set `MC_REPOSITORY`) to `package.ps1`,
+`test.ps1` and `deploy.ps1`. Exact versions are locked, and a validation
 receipt is tied to the package and build inputs. **A failed Set cannot be hidden by a later compliant Get.**
 Evaluation requires an elevated shell: Administrator on Windows (the guest agent writes to `C:\ProgramData\GuestConfig`) and root on Linux.
 Windows `AuditPolicySubcategory` uses localized `auditpol` names. Evaluation of these resources is refused
@@ -105,14 +107,14 @@ reproducibility; its resources execute on target machines. The Linux compiler is
 | Resource | What It Checks |
 |----------|---------------|
 | AccountPolicy | Password and lockout policies |
-| UserRightsAssignment | User rights (41 policy types) |
+| UserRightsAssignment | User rights (45 policy types) |
 | SecurityOption | Security options (interactive logon, network security, etc.) |
 
 ### Windows — AuditPolicyDsc v1.4.0.0
 
 | Resource | What It Checks |
 |----------|---------------|
-| AuditPolicySubcategory | Windows audit policy subcategories (58 types) |
+| AuditPolicySubcategory | Windows audit policy subcategories (59 types) |
 | AuditPolicyOption | CrashOnAuditFail and FullPrivilegeAuditing |
 
 ### Windows — NetworkingDsc v9.0.0
@@ -170,7 +172,7 @@ The builder includes 11 ready-to-use templates:
 | Document | Description |
 |----------|-------------|
 | [Architecture](docs/ARCHITECTURE.md) | How the generators work, the pipeline from UI to ZIP, schema design |
-| [Template Gallery](docs/TEMPLATES.md) | Visual overview of all 9 pre-built templates with resource details |
+| [Template Gallery](docs/TEMPLATES.md) | Visual overview of all 11 pre-built templates with resource details |
 | [Permissions Guide](docs/PERMISSIONS.md) | Azure RBAC roles and prerequisites |
 | [FAQ](docs/FAQ.md) | Common questions about authoring, deployment, and troubleshooting |
 

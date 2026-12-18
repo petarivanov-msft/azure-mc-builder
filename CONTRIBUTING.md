@@ -74,7 +74,7 @@ Do not add a browser MOF compiler, handwritten policy templates, or a second pac
 | `src/components/` | React UI — `AppLayout.tsx` is the main shell |
 | `src/generators/` | DSC source and source-project file/ZIP generation |
 | `src/schemas/` | Windows (16) & Linux (8) DSC resource schemas |
-| `src/templates/` | 9 pre-built configuration templates |
+| `src/templates/` | 11 pre-built configuration templates |
 | `src/store/` | Zustand store with undo/redo, validation, localStorage persistence |
 | `src/types/` | TypeScript types (`ConfigurationState`, `ResourceInstance`, etc.) |
 | `scripts/` | Shared official compiler/package/test/publish runtime and toolchain lock |

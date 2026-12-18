@@ -9,6 +9,7 @@ import { tmpdir } from 'node:os';
 import { join, resolve } from 'node:path';
 import { spawnSync } from 'node:child_process';
 import { generatePs1 } from '../ps1Generator';
+import lock from '../../../scripts/toolchain.lock.json';
 
 function fixture(): ConfigurationState {
   return { configName: 'OfficialTest', platform: 'Windows', mode: 'Audit', version: '1.2.3',
@@ -18,6 +19,11 @@ function fixture(): ConfigurationState {
 }
 
 describe('official authoring project', () => {
+  it('documents the locked authoring tool versions', () => {
+    const readme = getOfficialProjectFiles(fixture())['README.md'];
+    expect(readme).toContain(`GuestConfiguration ${lock.guestConfiguration}`);
+    expect(readme).toContain(`PSDesiredStateConfiguration ${lock.compiler.Windows} (Windows) / ${lock.compiler.Linux} (Linux)`);
+  });
   it.each(['Mode', 'Owner', 'Group'])('requires explicit nxFile %s only for file-creation remediation', field => {
     const config = fixture();
     config.platform = 'Linux';

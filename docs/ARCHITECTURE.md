@@ -18,7 +18,7 @@ or an Azure Policy template generator.
 | Module | Responsibility |
 |--------|----------------|
 | `schemas` | 24 resource schemas across six modules: UI fields, types, defaults and native class metadata |
-| `templates` | Nine editable starting configurations |
+| `templates` | 11 editable starting configurations |
 | `store/configStore.ts` | Persistence, resource editing, coalesced undo/redo and validation |
 | `utils/configuration.ts` | JSON migration, defaults, stable identity and conditional requirements |
 | `utils/resourceValidation.ts` | Shared identifiers, required values, enum and unsupported-resource validation |
