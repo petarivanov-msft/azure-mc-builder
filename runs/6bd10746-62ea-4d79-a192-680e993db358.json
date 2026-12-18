@@ -14,10 +14,10 @@
     "deviceName": "18e27b63c72d",
     "epoch": 1,
     "claimedAt": "2026-12-18T13:55:22.360Z",
-    "lastHeartbeatAt": "2026-12-18T15:08:47.513Z"
+    "lastHeartbeatAt": "2026-12-18T15:09:45.521Z"
   },
-  "snapshotVersion": 142,
-  "updatedAt": "2026-12-18T15:06:42.798Z",
+  "snapshotVersion": 149,
+  "updatedAt": "2026-12-18T15:09:45.235Z",
   "createdAt": "2026-12-18T13:55:22.360Z",
   "requester": {
     "login": "petarivanov-msft",
@@ -64,7 +64,7 @@
     "pull": {
       "number": 81,
       "url": "https://github.com/petarivanov-msft/azure-mc-builder/pull/81",
-      "headSha": "1c0862b3d3404dfe2483aafdbab88aafbb31ba93",
+      "headSha": "95474daa1a675a4b118b6027146a532834edf1dd",
       "draft": true
     }
   },
@@ -488,19 +488,19 @@
       "sessionId": "e2629bb5-35c6-4d04-989e-41007e0f3c44",
       "sessionUrl": null,
       "headSha": "1c0862b3d3404dfe2483aafdbab88aafbb31ba93",
-      "pendingTurnId": "mention:review:schema-version:1",
-      "providerState": "in_progress",
-      "observedAt": "2026-12-18T15:08:44.513Z",
+      "pendingTurnId": null,
+      "providerState": "completed",
+      "observedAt": "2026-12-18T15:09:44.530Z",
       "readMarker": 1797606471349,
-      "turnEndedAt": null,
-      "active": true,
+      "turnEndedAt": "2026-12-18T15:09:44.530Z",
+      "active": false,
       "usageSource": "tasks_api",
       "usage": {
-        "aiCredits": 2.7004796,
+        "aiCredits": 3.23987475,
         "premiumRequests": null
       },
       "createdAt": "2026-12-18T15:07:12.272Z",
-      "updatedAt": "2026-12-18T15:08:44.514Z"
+      "updatedAt": "2026-12-18T15:09:45.234Z"
     }
   ],
   "reviewRounds": [
@@ -558,9 +558,46 @@
       "attempt": 1,
       "headSha": "1c0862b3d3404dfe2483aafdbab88aafbb31ba93",
       "reviewerSession": "82f1925c-2cdc-46db-969f-c73ff23b1dd2",
-      "state": "reviewing",
+      "state": "posted",
       "counted": false,
-      "verdict": null,
+      "verdict": {
+        "schemaVersion": 2,
+        "pieceId": "schema-version",
+        "round": 1,
+        "headSha": "1c0862b3d3404dfe2483aafdbab88aafbb31ba93",
+        "verdict": "changes_requested",
+        "criteriaChecks": [
+          {
+            "index": 1,
+            "status": "fail",
+            "evidence": "public/config.schema.json is published and generated config.json references it, but no user-facing documentation explains adding $schema for editor IntelliSense."
+          },
+          {
+            "index": 2,
+            "status": "pass",
+            "evidence": "officialProjectCore.ts serializes the injected generatorVersion and CONFIG_SCHEMA_URL; existing project identity and release-name generation remain unchanged."
+          },
+          {
+            "index": 3,
+            "status": "pass",
+            "evidence": "The catalog-derived schema defines resource/property shapes, and configurationSchema.test.ts rejects malformed top-level, project, resource, dependency, and property fixtures."
+          },
+          {
+            "index": 4,
+            "status": "pass",
+            "evidence": "officialProject.test.ts and configStore.test.ts retain legacy import migration and policy identity round-trip coverage; the full test suite passes."
+          }
+        ],
+        "findings": [
+          {
+            "severity": "medium",
+            "criterionIndex": 1,
+            "path": "README.md",
+            "summary": "The published schema URL is not documented for authors who want editor IntelliSense in hand-authored config.json files.",
+            "suggestion": "Document the published schema URL and show how to add it as the top-level $schema property in an editable config.json."
+          }
+        ]
+      },
       "commentId": null,
       "followUpRef": null,
       "apiReviewStatus": null,
@@ -571,7 +608,7 @@
       "apiReviewReason": null,
       "apiReviewFindingCount": null,
       "createdAt": "2026-12-18T15:07:13.123Z",
-      "updatedAt": "2026-12-18T15:07:13.123Z"
+      "updatedAt": "2026-12-18T15:09:45.235Z"
     }
   ],
   "costCheckpoints": [
@@ -649,16 +686,16 @@
       "source": "tasks_api",
       "sourceId": "e2629bb5-35c6-4d04-989e-41007e0f3c44",
       "usage": {
-        "aiCredits": 0.9417856,
+        "aiCredits": 1.4811807499999998,
         "premiumRequests": null
       },
       "sourceCoverage": {
-        "aiCredits": 2.7004796,
+        "aiCredits": 3.23987475,
         "premiumRequests": null
       },
-      "observationMarker": 1797606520738,
+      "observationMarker": 1797606581831,
       "createdAt": "2026-12-18T15:07:43.168Z",
-      "updatedAt": "2026-12-18T15:08:44.514Z"
+      "updatedAt": "2026-12-18T15:09:44.531Z"
     }
   ],
   "conflictStage": null,
