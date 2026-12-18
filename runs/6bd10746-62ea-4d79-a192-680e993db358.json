@@ -14,9 +14,9 @@
     "deviceName": "18e27b63c72d",
     "epoch": 1,
     "claimedAt": "2026-12-18T13:55:22.360Z",
-    "lastHeartbeatAt": "2026-12-18T17:00:19.007Z"
+    "lastHeartbeatAt": "2026-12-18T17:04:53.052Z"
   },
-  "snapshotVersion": 287,
+  "snapshotVersion": 289,
   "updatedAt": "2026-12-18T16:54:04.982Z",
   "createdAt": "2026-12-18T13:55:22.360Z",
   "requester": {
@@ -332,14 +332,14 @@
       "roundsUsed": 0,
       "openFindings": null,
       "checks": "pending",
-      "checksPassed": 12,
+      "checksPassed": 15,
       "checksTotal": 17,
       "checksWaitStartedAt": "2026-12-18T16:54:04.981Z",
       "assignedAt": "2026-12-18T16:02:56.462Z",
       "attempts": 1,
       "retryGuidance": null,
       "closedPrs": [],
-      "updatedAt": "2026-12-18T17:00:17.979Z"
+      "updatedAt": "2026-12-18T17:04:22.571Z"
     },
     {
       "pieceId": "cli-matrix-ci",
