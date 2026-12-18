@@ -14,9 +14,9 @@
     "deviceName": "18e27b63c72d",
     "epoch": 1,
     "claimedAt": "2026-12-18T13:54:06.970Z",
-    "lastHeartbeatAt": "2026-12-18T16:58:10.994Z"
+    "lastHeartbeatAt": "2026-12-18T16:59:39.004Z"
   },
-  "snapshotVersion": 460,
+  "snapshotVersion": 464,
   "updatedAt": "2026-12-18T16:56:03.058Z",
   "createdAt": "2026-12-18T13:54:06.970Z",
   "requester": {
@@ -814,17 +814,17 @@
       "headSha": "c14bbc67832e5989fd1008c383d78acc9dfebebd",
       "pendingTurnId": "mention:fix:runtime-publishing:1",
       "providerState": "in_progress",
-      "observedAt": "2026-12-18T16:58:07.320Z",
+      "observedAt": "2026-12-18T16:59:08.963Z",
       "readMarker": 1797613041943,
       "turnEndedAt": null,
       "active": true,
       "usageSource": "tasks_api",
       "usage": {
-        "aiCredits": 41.80563945,
+        "aiCredits": 45.97013895,
         "premiumRequests": null
       },
       "createdAt": "2026-12-18T16:56:34.262Z",
-      "updatedAt": "2026-12-18T16:58:07.320Z"
+      "updatedAt": "2026-12-18T16:59:08.963Z"
     }
   ],
   "reviewRounds": [
@@ -1266,16 +1266,16 @@
       "source": "tasks_api",
       "sourceId": "d3d52318-3732-46be-ae9c-9a8208103c2e",
       "usage": {
-        "aiCredits": 8.684669,
+        "aiCredits": 12.849168499999998,
         "premiumRequests": null
       },
       "sourceCoverage": {
-        "aiCredits": 41.80563945,
+        "aiCredits": 45.97013895,
         "premiumRequests": null
       },
-      "observationMarker": 1797613083678,
+      "observationMarker": 1797613144698,
       "createdAt": "2026-12-18T16:57:06.069Z",
-      "updatedAt": "2026-12-18T16:58:07.321Z"
+      "updatedAt": "2026-12-18T16:59:08.964Z"
     }
   ],
   "conflictStage": null,
