@@ -2,6 +2,24 @@
 
 A visual overview of all pre-built templates included in the Azure Machine Configuration Builder.
 
+## Expected results on stock hosts
+
+These are expectations, not certified image results: distribution, image version, installed services, domain policy and local configuration can change every outcome. Run the audit on the target image before assignment. The disposable Linux behavior suite checks the named stock account and file-permission resources, not full-template compliance.
+
+| Template | Stock-host expectation |
+|----------|------------------------|
+| Windows Security Baseline | Often non-compliant: explicitly checked registry values can be absent even when effective defaults are secure. |
+| Windows Audit Policy | May be non-compliant where stock audit subcategories differ; domain policy can change the result. |
+| Windows Network Security | Likely non-compliant when its specifically named rules are absent; rule presence does not establish effective exposure. |
+| Windows Service Monitoring | Depends on service installation, startup and state; for example Defender may be unavailable or disabled on some images. |
+| Azure Update Manager Settings - Windows (Audit) | May be non-compliant unless the machine is configured for customer-managed schedules and the selected Microsoft Update check. |
+| Azure Update Manager Settings - Windows (Audit and Correct) | Same initial checks as Audit; assignment changes settings rather than merely reporting them. |
+| Linux SSH Hardening | May be non-compliant due to stock SSH settings, permissions, service state or missing sshd. The effective-settings checks cover only the documented connection. |
+| Linux File Permissions | Typical Debian/Ubuntu and RHEL-family stock account-file permissions should pass; missing files or different ownership fail. |
+| Linux Script-Based Audit (nxScript) | May be non-compliant: UFW, time synchronization, swap and file contents vary, and missing tools fail their checks. |
+| Linux User & Group Security | Typical stock account and file permission checks should pass, but default `login.defs` values often differ and cause non-compliance. |
+| Linux Sysctl Remediation (nxScript) | Depends on live kernel values; assignment changes and persists any values that do not match. |
+
 ## Windows Templates
 
 ### Windows Security Baseline
@@ -111,14 +129,14 @@ WSUS (the documentation says to configure it with Group Policy).
 **Mode:** Audit · **Resources:** 5 · **Modules:** nxtools
 
 Audits selected SSH configuration and service settings; it does not remediate them or establish benchmark compliance.
-**Warning:** The line checks do not evaluate effective settings or `Include` and `Match` overrides. They can report compliant when SSH is insecure; do not rely on them as a security assessment.
+The settings checks run `sshd -T -C user=root,host=localhost,addr=127.0.0.1,laddr=127.0.0.1,lport=22`. This evaluates `Include` and `Match` for that connection only. **Warning:** other users, addresses, hosts or ports can match different rules; a compliant result does not establish security for all connections. Missing or invalid `sshd` configuration is non-compliant.
 
 | Resource | Instance | What It Checks |
 |----------|----------|----------------|
 | nxFile | SSHConfigPerms | `/etc/ssh/sshd_config` permissions (0600, root:root) |
-| nxFileLine | DisableRootLogin | `PermitRootLogin no` present in sshd_config |
-| nxFileLine | DisablePasswordAuth | `PasswordAuthentication no` present |
-| nxFileLine | LimitAuthTries | `MaxAuthTries 4` present |
+| nxScript | DisableRootLogin | Effective `PermitRootLogin no` for the specified context |
+| nxScript | DisablePasswordAuth | Effective `PasswordAuthentication no` for the specified context |
+| nxScript | LimitAuthTries | Effective `MaxAuthTries 4` for the specified context |
 | nxScript | SSHService | SSH daemon running and enabled at boot (`ssh` on Debian/Ubuntu, `sshd` on RHEL-family and Azure Linux, or `ssh.socket` on Ubuntu 24.04) |
 
 ---

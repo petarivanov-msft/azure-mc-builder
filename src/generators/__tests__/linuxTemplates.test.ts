@@ -83,6 +83,40 @@ Emit ([ordered]@{ fwOn = $fwOn; fwOff = $fwOff; fwWhy = $fwWhy; ntp = (Run $p.nt
     expect(result.error).toBeUndefined();
     expect(json, `${result.stdout}\n${result.stderr}`).toEqual({ fwOn: true, fwOff: false, fwWhy: 'UFW firewall is NOT active', ntp: true, swap: true });
   }, 130_000);
+
+  it.skipIf(process.platform === 'win32')('keeps verdict and reason aligned for compliant and drifted checks', () => {
+    const payload = linuxScriptBasedAudit.resources
+      .filter(r => ['CheckFirewallActive', 'CheckNoWorldWritableFiles', 'CheckTimeSyncConfigured', 'CheckSwapDisabled'].includes(r.instanceName))
+      .map(r => ({ test: r.properties.TestScript, get: r.properties.GetScript }));
+    const { result, json } = runPwsh(`
+param($Dir)
+$ErrorActionPreference = 'Stop'
+${emit}
+class Reason { [string]$Code; [string]$Phrase }
+function ufw { if ($env:MC_DRIFT -eq 'yes') { 'Status: inactive' } else { 'Status: active' } }
+function find { if ($env:MC_DRIFT -eq 'yes') { '/usr/bad' } }
+function timedatectl { if ($env:MC_DRIFT -eq 'yes') { 'NTP service: inactive' } else { 'NTP service: active' } }
+function swapon { 'NAME TYPE SIZE USED PRIO'; if ($env:MC_DRIFT -eq 'yes') { '/swap file 1G 0 0' } }
+$items = Get-Content -Raw (Join-Path $Dir 'payload.json') | ConvertFrom-Json
+$rows = foreach ($item in $items) {
+    foreach ($state in 'no', 'yes') {
+        $env:MC_DRIFT = $state
+        $test = & ([scriptblock]::Create($item.test))
+        $get = & ([scriptblock]::Create($item.get))
+        [ordered]@{ test = $test; phrase = [string]$get.Reasons[0].Phrase }
+    }
+}
+Emit @($rows)
+`, payload);
+    const rows = json as { test: boolean; phrase: string }[];
+    expect(rows, `${result.stdout}\n${result.stderr}`).toHaveLength(8);
+    const reasons = [/firewall is active/, /NOT active/, /No world-writable/, /Found 1 world-writable/,
+      /synchronization is active/, /NOT configured/, /Swap is disabled/, /Swap is enabled/];
+    rows.forEach((row, i) => {
+      expect(row.test).toBe(i % 2 === 0);
+      expect(row.phrase).toMatch(reasons[i]);
+    });
+  }, 130_000);
 });
 
 describe('Linux sysctl remediation template persists settings', () => {
@@ -175,6 +209,33 @@ Emit $out
     expect(out.active).toEqual(['net.ipv4.tcp_syncookies = 1', 'vm.swappiness = 10']);
     expect(out.collision).toEqual(['net.ipv4.tcp_syncookies_extra = 1', 'net.ipv4.tcp_syncookies = 1']);
     expect(out.noFile).toEqual(['net.ipv4.conf.all.accept_redirects = 0']);
+  }, 130_000);
+
+  it('can restore the saved configuration and runtime values after remediation in a simulated host', () => {
+    const { result, json } = runPwsh(`
+param($Dir)
+$ErrorActionPreference = 'Stop'
+${emit}
+$p = Get-Content -Raw (Join-Path $Dir 'payload.json') | ConvertFrom-Json
+$file = Join-Path $Dir 'sysctl.conf'
+$backup = Join-Path $Dir 'sysctl.conf.backup'
+Set-Content -LiteralPath $file -Value $p.stock
+Copy-Item -LiteralPath $file -Destination $backup
+$global:values = @{}
+foreach ($s in $p.settings) { $global:values[$s.key] = '7' }
+$saved = @{}; foreach ($s in $p.settings) { $saved[$s.key] = $global:values[$s.key] }
+function sysctl { if ($args[0] -eq '-w') { $parts = $args[1] -split '=', 2; $global:values[$parts[0]] = $parts[1] } }
+foreach ($s in $p.settings) {
+    & ([scriptblock]::Create($s.script.Replace('/etc/sysctl.conf', $file.Replace("'", "''"))))
+}
+$changed = @($p.settings | ForEach-Object { $global:values[$_.key] })
+Copy-Item -LiteralPath $backup -Destination $file -Force
+foreach ($s in $p.settings) { sysctl -w "$($s.key)=$($saved[$s.key])" }
+Emit ([ordered]@{ changed = $changed; restored = @($p.settings | ForEach-Object { $global:values[$_.key] }); lines = @(Get-Content -LiteralPath $file) })
+`, { settings, stock });
+    expect(json, `${result.stdout}\n${result.stderr}`).toEqual({
+      changed: settings.map(s => s.value), restored: settings.map(() => '7'), lines: stock,
+    });
   }, 130_000);
 });
 

@@ -64,7 +64,7 @@ export const templates: TemplateInfo[] = [
   },
   {
     name: 'Linux SSH Hardening',
-    description: 'WARNING: literal sshd_config line checks do not account for Include or Match overrides; they do not prove effective SSH security.',
+    description: 'WARNING: effective SSH settings are checked for one connection context only; Match rules may differ for other connections.',
     platform: 'Linux',
     resourceCount: linuxSshHardening.resources.length,
     config: linuxSshHardening,

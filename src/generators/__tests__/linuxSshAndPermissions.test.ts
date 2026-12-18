@@ -33,6 +33,51 @@ function Run($script) { & ([scriptblock]::Create($script)) }
 
 interface Verdict { name: string; test: boolean | null; phrase: string }
 
+describe.skipIf(process.platform === 'win32')('Linux effective SSH settings', () => {
+  it('uses the same verdict and reason and fails closed on failed or malformed output', () => {
+    const properties = linuxSshHardening.resources.filter(r =>
+      ['DisableRootLogin', 'DisablePasswordAuth', 'LimitAuthTries'].includes(r.instanceName));
+    const { stdout, stderr, json } = runPwsh(`${harness}
+function sshd {
+    $global:LASTEXITCODE = [int]$env:MC_EXIT
+    if ($env:MC_OUTPUT) { $env:MC_OUTPUT -split "\`n" }
+}
+$rows = foreach ($item in $p.items) {
+    foreach ($case in $p.cases) {
+        $env:MC_OUTPUT = $case.output; $env:MC_EXIT = $case.exit
+        [ordered]@{ test = (Run $item.test); phrase = [string](Run $item.get).Reasons[0].Phrase }
+    }
+}
+Emit @($rows)
+`, {
+      items: properties.map(r => ({ test: r.properties.TestScript, get: r.properties.GetScript })),
+      cases: [
+        { output: 'permitrootlogin no\npasswordauthentication no\nmaxauthtries 4', exit: 0 },
+        { output: 'permitrootlogin yes\npasswordauthentication yes\nmaxauthtries 10', exit: 0 },
+        { output: 'permitrootlogin no\npasswordauthentication no\nmaxauthtries 4', exit: 1 },
+        { output: '', exit: 0 },
+        { output: 'permitrootlogin no\npermitrootlogin no\npasswordauthentication no\npasswordauthentication no\nmaxauthtries 4\nmaxauthtries 4', exit: 0 },
+      ],
+    });
+    expect(json, `${stdout}\n${stderr}`).toBeDefined();
+    const rows = json as Verdict[];
+    expect(rows).toHaveLength(15);
+    rows.forEach((row, i) => {
+      expect(row.test).toBe(i % 5 === 0);
+      expect(row.phrase).toMatch(i % 5 === 2 ? /failed/ : i % 5 >= 3 ? /did not return/ : /expected/);
+    });
+  }, 130_000);
+
+  it('reports a missing daemon', () => {
+    const props = linuxSshHardening.resources.find(r => r.instanceName === 'DisableRootLogin')!.properties;
+    const { stdout, stderr, json } = runPwsh(`${harness}
+$env:PATH = ''
+Emit ([ordered]@{ test = (Run $p.test); phrase = [string](Run $p.get).Reasons[0].Phrase })
+`, { test: props.TestScript, get: props.GetScript });
+    expect(json, `${stdout}\n${stderr}`).toEqual({ test: false, phrase: 'sshd is not available' });
+  }, 130_000);
+});
+
 // The scripts redirect to /dev/null, which Windows PowerShell cannot resolve; these run on the Linux CI job.
 describe.skipIf(process.platform === 'win32')('Linux SSH hardening service check', () => {
   const props = linuxSshHardening.resources.find(r => r.instanceName === 'SSHService')!.properties;

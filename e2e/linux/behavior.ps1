@@ -46,8 +46,8 @@ function Get-Verdicts([string]$Project) {
 $unitName = if (Sh 'systemctl cat ssh.service >/dev/null 2>&1; echo $?' | Select-String '^0$') { 'ssh' } else { 'sshd' }
 $sshdConfig = '/etc/ssh/sshd_config'
 $hardenSsh = "chmod 0600 $sshdConfig; " +
-    "sed -i '/^\s*\(PermitRootLogin\|PasswordAuthentication\|MaxAuthTries\)\b/d' $sshdConfig; " +
-    "printf 'PermitRootLogin no\nPasswordAuthentication no\nMaxAuthTries 4\n' >> $sshdConfig; " +
+    "printf 'Include /tmp/mc-sshd-include.conf\nPermitRootLogin no\nPasswordAuthentication no\nMaxAuthTries 4\n' > $sshdConfig; " +
+    "printf 'PermitRootLogin no\nPasswordAuthentication no\nMaxAuthTries 4\n' > /tmp/mc-sshd-include.conf; " +
     "systemctl enable ssh.socket >/dev/null 2>&1; systemctl start ssh.socket >/dev/null 2>&1; systemctl enable $unitName >/dev/null 2>&1; systemctl start $unitName >/dev/null 2>&1"
 $backup = "cp -a $sshdConfig /tmp/sshd_config.orig; cp -a /etc/shadow /tmp/shadow.meta.ref; stat -c '%a %U:%G' /etc/shadow /etc/gshadow > /tmp/shadow.meta"
 $restore = "cp -a /tmp/sshd_config.orig $sshdConfig; " +
@@ -63,7 +63,11 @@ $scenarios = @(
         Expect = @{ SSHService = $false; SSHConfigPerms = $true } }
     [pscustomobject]@{ Project = 'LinuxSSHHardening'; Name = 'SSH running but disabled at boot'; Needs = 'systemd'; Setup = "$hardenSsh; systemctl disable $unitName >/dev/null 2>&1; systemctl disable ssh.socket >/dev/null 2>&1"
         Expect = @{ SSHService = $false } }
-    [pscustomobject]@{ Project = 'LinuxSSHHardening'; Name = 'root login allowed'; Needs = ''; Setup = "$hardenSsh; sed -i 's/^PermitRootLogin no/PermitRootLogin yes/' $sshdConfig"
+    [pscustomobject]@{ Project = 'LinuxSSHHardening'; Name = 'insecure included settings override secure main file'; Needs = ''; Setup = "$hardenSsh; printf 'PermitRootLogin yes\nPasswordAuthentication yes\nMaxAuthTries 10\n' > /tmp/mc-sshd-include.conf"
+        Expect = @{ DisableRootLogin = $false; DisablePasswordAuth = $false; LimitAuthTries = $false } }
+    [pscustomobject]@{ Project = 'LinuxSSHHardening'; Name = 'secure included settings override insecure main file'; Needs = ''; Setup = "$hardenSsh; printf 'Include /tmp/mc-sshd-include.conf\nPermitRootLogin yes\nPasswordAuthentication yes\nMaxAuthTries 10\n' > $sshdConfig"
+        Expect = @{ DisableRootLogin = $true; DisablePasswordAuth = $true; LimitAuthTries = $true } }
+    [pscustomobject]@{ Project = 'LinuxSSHHardening'; Name = 'Match overrides root login for documented context'; Needs = ''; Setup = "$hardenSsh; printf '\nMatch User root Address 127.0.0.1\n PermitRootLogin yes\n' >> $sshdConfig"
         Expect = @{ DisableRootLogin = $false; DisablePasswordAuth = $true } }
     [pscustomobject]@{ Project = 'LinuxSSHHardening'; Name = 'sshd_config readable by everyone'; Needs = ''; Setup = "$hardenSsh; chmod 0644 $sshdConfig"
         Expect = @{ SSHConfigPerms = $false; LimitAuthTries = $true } }
