@@ -14,10 +14,10 @@
     "deviceName": "18e27b63c72d",
     "epoch": 1,
     "claimedAt": "2026-12-18T15:53:26.011Z",
-    "lastHeartbeatAt": "2026-12-18T15:54:32.225Z"
+    "lastHeartbeatAt": "2026-12-18T15:57:40.251Z"
   },
-  "snapshotVersion": 14,
-  "updatedAt": "2026-12-18T15:53:26.011Z",
+  "snapshotVersion": 26,
+  "updatedAt": "2026-12-18T15:57:39.563Z",
   "createdAt": "2026-12-18T15:53:26.011Z",
   "requester": {
     "login": "petarivanov-msft",
@@ -55,10 +55,10 @@
     }
   },
   "status": {
-    "state": "planning",
-    "resumeState": null,
-    "attentionCode": null,
-    "attentionNote": null,
+    "state": "needs_attention",
+    "resumeState": "planning",
+    "attentionCode": "PLANNING_FAILED",
+    "attentionNote": "The Software Factory workspace policy blocked the required bundled validator command before it ran (`validate-plan.mjs` under `/app/dist/...`). Please enable execution of that verification script (or provide an approved in-workspace copy) so I can complete validation and submission; the plan and ADR have been written under `docs/plans/issue-64/`.",
     "pendingFeedback": null,
     "planCorrectionUsed": false,
     "pull": null
@@ -77,20 +77,41 @@
       "sessionId": "9314c9ff-3e10-4f37-a026-b7ef047f1c0a",
       "sessionUrl": null,
       "headSha": "7f5311f7b45388d53c23c0c1b73dd837c1f9a273",
-      "pendingTurnId": "planner_initial",
-      "providerState": "in_progress",
-      "observedAt": "2026-12-18T15:54:16.420Z",
+      "pendingTurnId": null,
+      "providerState": "failed",
+      "observedAt": "2026-12-18T15:57:38.806Z",
       "readMarker": null,
-      "turnEndedAt": null,
-      "active": true,
-      "usageSource": null,
-      "usage": null,
+      "turnEndedAt": "2026-12-18T15:57:38.806Z",
+      "active": false,
+      "usageSource": "sdk",
+      "usage": {
+        "aiCredits": 10.78836,
+        "premiumRequests": 1
+      },
       "createdAt": "2026-12-18T15:53:31.008Z",
-      "updatedAt": "2026-12-18T15:54:16.420Z"
+      "updatedAt": "2026-12-18T15:57:39.563Z"
     }
   ],
   "reviewRounds": [],
-  "costCheckpoints": [],
+  "costCheckpoints": [
+    {
+      "stage": "planning",
+      "runSessionId": "5cc3b93d-99ca-42a4-a07b-221bd8186fee",
+      "source": "sdk",
+      "sourceId": "9314c9ff-3e10-4f37-a026-b7ef047f1c0a",
+      "usage": {
+        "aiCredits": 10.78836,
+        "premiumRequests": 1
+      },
+      "sourceCoverage": {
+        "aiCredits": 10.78836,
+        "premiumRequests": 1
+      },
+      "observationMarker": 1797609458806,
+      "createdAt": "2026-12-18T15:57:38.807Z",
+      "updatedAt": "2026-12-18T15:57:38.807Z"
+    }
+  ],
   "conflictStage": null,
   "conflictAttempts": [],
   "effects": [],
@@ -148,6 +169,60 @@
       "kind": "tool",
       "label": "Searched",
       "occurredAt": "2026-12-18T15:54:16.420Z"
+    },
+    {
+      "pieceId": null,
+      "kind": "tool",
+      "label": "Used a tool",
+      "occurredAt": "2026-12-18T15:54:57.971Z"
+    },
+    {
+      "pieceId": null,
+      "kind": "tool",
+      "label": "Searched",
+      "occurredAt": "2026-12-18T15:54:57.980Z"
+    },
+    {
+      "pieceId": null,
+      "kind": "tool",
+      "label": "Used a tool",
+      "occurredAt": "2026-12-18T15:55:14.425Z"
+    },
+    {
+      "pieceId": null,
+      "kind": "tool",
+      "label": "Ran a command",
+      "occurredAt": "2026-12-18T15:55:20.035Z"
+    },
+    {
+      "pieceId": null,
+      "kind": "tool",
+      "label": "Edited files",
+      "occurredAt": "2026-12-18T15:57:20.264Z"
+    },
+    {
+      "pieceId": null,
+      "kind": "tool",
+      "label": "Ran a command",
+      "occurredAt": "2026-12-18T15:57:26.116Z"
+    },
+    {
+      "pieceId": null,
+      "kind": "tool",
+      "label": "Used a tool",
+      "occurredAt": "2026-12-18T15:57:38.748Z"
+    },
+    {
+      "pieceId": null,
+      "kind": "note",
+      "label": "Waiting for requester input",
+      "occurredAt": "2026-12-18T15:57:38.751Z"
+    },
+    {
+      "pieceId": null,
+      "kind": "state",
+      "label": "Needs attention",
+      "occurredAt": "2026-12-18T15:57:39.564Z"
     }
   ]
 }
