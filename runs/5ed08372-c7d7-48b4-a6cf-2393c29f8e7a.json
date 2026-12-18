@@ -14,10 +14,10 @@
     "deviceName": "18e27b63c72d",
     "epoch": 1,
     "claimedAt": "2026-12-18T15:53:26.011Z",
-    "lastHeartbeatAt": "2026-12-18T17:21:04.249Z"
+    "lastHeartbeatAt": "2026-12-18T17:21:34.256Z"
   },
-  "snapshotVersion": 157,
-  "updatedAt": "2026-12-18T17:21:03.028Z",
+  "snapshotVersion": 160,
+  "updatedAt": "2026-12-18T17:21:34.203Z",
   "createdAt": "2026-12-18T15:53:26.011Z",
   "requester": {
     "login": "petarivanov-msft",
@@ -55,10 +55,10 @@
     }
   },
   "status": {
-    "state": "needs_attention",
-    "resumeState": "working",
-    "attentionCode": "PIECES_BLOCKED",
-    "attentionNote": "The Factory workspace policy blocked the required bundled `stage-evidence.mjs` command while the real before/after captures are complete. Should I leave the captures as untracked working-tree evidence and finish the remaining checks, or can you enable execution of that bundled script?\nChoices:\n1. Continue without bundled staging script\n2. Enable and rerun bundled staging script",
+    "state": "working",
+    "resumeState": null,
+    "attentionCode": null,
+    "attentionNote": null,
     "pendingFeedback": null,
     "planCorrectionUsed": false,
     "pull": {
@@ -286,8 +286,8 @@
         "Existing saved configurations require no migration."
       ],
       "dependsOn": [],
-      "state": "implementing",
-      "blocker": "implementer_failed",
+      "state": "pending",
+      "blocker": null,
       "issueNumber": null,
       "issueId": null,
       "issueUrl": null,
@@ -303,9 +303,9 @@
       "checksWaitStartedAt": null,
       "assignedAt": "2026-12-18T17:09:58.138Z",
       "attempts": 1,
-      "retryGuidance": null,
+      "retryGuidance": "leave captures as untracked",
       "closedPrs": [],
-      "updatedAt": "2026-12-18T17:21:03.026Z"
+      "updatedAt": "2026-12-18T17:21:34.203Z"
     },
     {
       "pieceId": "fluent-feedback-downloads",
@@ -720,18 +720,6 @@
     }
   ],
   "activity": [
-    {
-      "pieceId": null,
-      "kind": "tool",
-      "label": "Used a tool",
-      "occurredAt": "2026-12-18T15:57:38.748Z"
-    },
-    {
-      "pieceId": null,
-      "kind": "note",
-      "label": "Waiting for requester input",
-      "occurredAt": "2026-12-18T15:57:38.751Z"
-    },
     {
       "pieceId": null,
       "kind": "state",
@@ -1319,6 +1307,18 @@
       "kind": "state",
       "label": "Needs attention",
       "occurredAt": "2026-12-18T17:21:03.028Z"
+    },
+    {
+      "pieceId": "schema-driven-editors",
+      "kind": "note",
+      "label": "Retry requested with additional context",
+      "occurredAt": "2026-12-18T17:21:34.200Z"
+    },
+    {
+      "pieceId": null,
+      "kind": "state",
+      "label": "Working",
+      "occurredAt": "2026-12-18T17:21:34.203Z"
     }
   ]
 }
