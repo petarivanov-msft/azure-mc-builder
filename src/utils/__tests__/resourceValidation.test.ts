@@ -95,6 +95,16 @@ describe('shared configuration validation', () => {
       'circular-dependency',
     ]));
   });
+
+  it('does not report duplicate keys while key properties are still empty', () => {
+    const config = schemaConfig('Registry');
+    config.resources.push({ ...config.resources[0], id: 'other', instanceName: 'Other' });
+    for (const resource of config.resources) {
+      resource.properties.Key = undefined;
+      resource.properties.ValueName = undefined;
+    }
+    expect(validateConfiguration(config).some(issue => issue.code === 'duplicate-resource-key')).toBe(false);
+  });
 });
 
 describe('catalog migrations', () => {

@@ -265,18 +265,20 @@ export function validateConfiguration(
       }
     }
 
-    const key = `${schema.resourceName}:${JSON.stringify(
-      schema.properties.filter(property => property.isKey).map(property => getPropertyValue(resource, property)),
-    )}`;
-    if (resourceKeys.has(key)) {
-      add({
-        level: 'error',
-        code: 'duplicate-resource-key',
-        resourceId: resource.id,
-        message: `Duplicate resource keys for ${schema.resourceName}.`,
-      });
-    } else {
-      resourceKeys.set(key, resource);
+    const keyProperties = schema.properties.filter(property => property.isKey);
+    const keyValues = keyProperties.map(property => getPropertyValue(resource, property));
+    if (keyProperties.every((property, index) => !isMissingProperty(keyValues[index], property))) {
+      const key = `${schema.resourceName}:${JSON.stringify(keyValues)}`;
+      if (resourceKeys.has(key)) {
+        add({
+          level: 'error',
+          code: 'duplicate-resource-key',
+          resourceId: resource.id,
+          message: `Duplicate resource keys for ${schema.resourceName}.`,
+        });
+      } else {
+        resourceKeys.set(key, resource);
+      }
     }
   }
 

@@ -92,22 +92,22 @@ if ($IsWindows) {
         Where-Object Extension -in @('.ps1', '.psm1'))
     $text = ($sources | Get-Content -Raw) -join "`n"
     $enumValues = @{}
-    foreach ($match in [regex]::Matches($text, '(?ms)^\\s*enum\\s+(?<name>[A-Za-z_]\\w*)\\s*\\{(?<body>.*?)\\}')) {
-        $values = @([regex]::Matches($match.Groups['body'].Value, '(?<value>[A-Za-z_]\\w*)\\s*(?:=|,|$)') |
+    foreach ($match in [regex]::Matches($text, '(?ms)^\s*enum\s+(?<name>[A-Za-z_]\w*)\s*\{(?<body>.*?)\}')) {
+        $values = @([regex]::Matches($match.Groups['body'].Value, '(?<value>[A-Za-z_]\w*)\s*(?:=|,|$)') |
             ForEach-Object { $_.Groups['value'].Value })
         $enumValues[$match.Groups['name'].Value] = $values
     }
     foreach ($schema in @($catalog.schemas | Where-Object platform -eq 'Linux')) {
-        $class = [regex]::Match($text, "(?ms)^\\s*class\\s+$([regex]::Escape($schema.mofClassName))\\s*\\{(?<body>.*?)(?=^\\s*(?:\\[[^\\r\\n]+\\]\\s*)*class\\s+|\\z)")
+        $class = [regex]::Match($text, "(?ms)^\s*class\s+$([regex]::Escape($schema.mofClassName))\s*\{(?<body>.*?)(?=^\s*(?:\[[^\r\n]+\]\s*)*class\s+|\z)")
         if (-not $class.Success) { $failures.Add("MISSING-RESOURCE $($schema.resourceName)"); continue }
         $properties = @{}
         foreach ($match in [regex]::Matches($class.Groups['body'].Value,
-            '(?ms)^\\s*(?<attrs>(?:\\[[^\\r\\n]+\\]\\s*)*)\\[(?<type>[^\\r\\n]+)\\]\\s*\\$(?<name>[A-Za-z_]\\w*)\\b')) {
+            '(?ms)^\s*(?<attrs>(?:\[[^\r\n]+\]\s*)*)\[(?<type>[^\r\n]+)\]\s*\$(?<name>[A-Za-z_]\w*)\b')) {
             $attributes = $match.Groups['attrs'].Value
             if ($attributes -notmatch 'DscProperty') { continue }
             $type = $match.Groups['type'].Value
             $values = @()
-            $validate = [regex]::Match($attributes, 'ValidateSet\\s*\\((?<values>.*?)\\)')
+            $validate = [regex]::Match($attributes, 'ValidateSet\s*\((?<values>.*?)\)')
             if ($validate.Success) {
                 $values = @([regex]::Matches($validate.Groups['values'].Value, "['""]([^'""]+)['""]") |
                     ForEach-Object { $_.Groups[1].Value })
@@ -115,7 +115,7 @@ if ($IsWindows) {
             if ($enumValues.ContainsKey($type)) { $values = @($enumValues[$type]); $type = 'string' }
             $properties[$match.Groups['name'].Value] = [pscustomobject]@{
                 Type = $type
-                Mandatory = $attributes -match 'DscProperty\\s*\\([^\\)]*(?:Key|Mandatory)'
+                Mandatory = $attributes -match 'DscProperty\s*\([^\)]*(?:Key|Mandatory)'
                 Values = $values
             }
         }
