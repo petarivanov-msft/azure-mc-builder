@@ -14,10 +14,10 @@
     "deviceName": "18e27b63c72d",
     "epoch": 1,
     "claimedAt": "2026-12-18T13:54:06.970Z",
-    "lastHeartbeatAt": "2026-12-18T14:29:10.852Z"
+    "lastHeartbeatAt": "2026-12-18T14:29:42.858Z"
   },
-  "snapshotVersion": 142,
-  "updatedAt": "2026-12-18T14:21:30.941Z",
+  "snapshotVersion": 147,
+  "updatedAt": "2026-12-18T14:29:42.612Z",
   "createdAt": "2026-12-18T13:54:06.970Z",
   "requester": {
     "login": "petarivanov-msft",
@@ -64,7 +64,7 @@
     "pull": {
       "number": 79,
       "url": "https://github.com/petarivanov-msft/azure-mc-builder/pull/79",
-      "headSha": "39fa81d7d96721805d5ce350969b30ca875e63cb",
+      "headSha": "057d9cae8a0dd5a81183f20f128271776c0574a5",
       "draft": true
     }
   },
@@ -612,19 +612,19 @@
       "sessionId": "f9400fac-6e29-43ca-af4d-e081dcd110fb",
       "sessionUrl": null,
       "headSha": "39fa81d7d96721805d5ce350969b30ca875e63cb",
-      "pendingTurnId": "mention:review:catalog-validation:1",
-      "providerState": "in_progress",
-      "observedAt": "2026-12-18T14:29:10.397Z",
+      "pendingTurnId": null,
+      "providerState": "completed",
+      "observedAt": "2026-12-18T14:29:41.872Z",
       "readMarker": 1797603771481,
-      "turnEndedAt": null,
-      "active": true,
+      "turnEndedAt": "2026-12-18T14:29:41.872Z",
+      "active": false,
       "usageSource": "tasks_api",
       "usage": {
-        "aiCredits": 120.050656,
+        "aiCredits": 123.621726,
         "premiumRequests": null
       },
       "createdAt": "2026-12-18T14:22:01.345Z",
-      "updatedAt": "2026-12-18T14:29:10.397Z"
+      "updatedAt": "2026-12-18T14:29:42.611Z"
     }
   ],
   "reviewRounds": [
@@ -633,9 +633,63 @@
       "attempt": 1,
       "headSha": "39fa81d7d96721805d5ce350969b30ca875e63cb",
       "reviewerSession": "242e2f2d-6a6d-48c6-84cb-a666f380fd63",
-      "state": "reviewing",
+      "state": "posted",
       "counted": false,
-      "verdict": null,
+      "verdict": {
+        "schemaVersion": 2,
+        "pieceId": "catalog-validation",
+        "round": 1,
+        "headSha": "39fa81d7d96721805d5ce350969b30ca875e63cb",
+        "verdict": "changes_requested",
+        "criteriaChecks": [
+          {
+            "index": 1,
+            "status": "pass",
+            "evidence": "All 24 schemas have generated all-properties fixtures; nativeCompiler.test.ts compiles one per matching OS, and CI invokes it on Windows and Ubuntu. Credential fields were removed and old values are sanitized."
+          },
+          {
+            "index": 2,
+            "status": "fail",
+            "evidence": "The Registry pattern accepts the documented short and long hive forms and rejects invalid separators through shared validation, but AppLayout renders only a warning count and hides the explanatory HKCU message."
+          },
+          {
+            "index": 3,
+            "status": "fail",
+            "evidence": "Store, source generation, and project export call the shared validator and tests cover multi-error collection, but AppLayout renders only the first three errors, so the UI does not report all issues consistently."
+          },
+          {
+            "index": 4,
+            "status": "fail",
+            "evidence": "Intentional differences are recorded with reasons and conformance is wired into CI, but the gate collapses Key and Mandatory into one boolean and cannot detect a key/non-key catalog mismatch."
+          }
+        ],
+        "findings": [
+          {
+            "severity": "medium",
+            "criterionIndex": 2,
+            "path": "src/components/AppLayout.tsx",
+            "line": 167,
+            "summary": "Validation warnings are counted but never rendered, so HKCU and credential-migration warnings are not visible or explanatory in the UI.",
+            "suggestion": "Render warning messages, preferably in the same validation area as errors, while keeping the warning count. Add a UI/store integration test proving the HKCU and migrated-credential text is visible."
+          },
+          {
+            "severity": "medium",
+            "criterionIndex": 3,
+            "path": "src/components/AppLayout.tsx",
+            "line": 169,
+            "summary": "The UI truncates the shared validator result to the first three errors while the count can report more, so users cannot see all actionable errors shown by generators.",
+            "suggestion": "Render all collected errors or provide an expandable list that exposes every message. Add a component regression test with more than three validation errors."
+          },
+          {
+            "severity": "medium",
+            "criterionIndex": 4,
+            "path": "scripts/restore.ps1",
+            "line": 44,
+            "summary": "Conformance compares one combined mandatory flag and cannot distinguish a native key property from a required non-key property.",
+            "suggestion": "Inspect and compare Key and Mandatory independently on each platform, and pass separate native flags into the comparison. Add a conformance regression proving that a catalog key/mandatory swap fails."
+          }
+        ]
+      },
       "commentId": null,
       "followUpRef": null,
       "apiReviewStatus": null,
@@ -646,7 +700,7 @@
       "apiReviewReason": null,
       "apiReviewFindingCount": null,
       "createdAt": "2026-12-18T14:22:02.238Z",
-      "updatedAt": "2026-12-18T14:22:02.238Z"
+      "updatedAt": "2026-12-18T14:29:42.613Z"
     }
   ],
   "costCheckpoints": [
@@ -690,16 +744,16 @@
       "source": "tasks_api",
       "sourceId": "f9400fac-6e29-43ca-af4d-e081dcd110fb",
       "usage": {
-        "aiCredits": 16.641260000000003,
+        "aiCredits": 20.212329999999994,
         "premiumRequests": null
       },
       "sourceCoverage": {
-        "aiCredits": 120.050656,
+        "aiCredits": 123.621726,
         "premiumRequests": null
       },
-      "observationMarker": 1797604148248,
+      "observationMarker": 1797604180066,
       "createdAt": "2026-12-18T14:23:04.759Z",
-      "updatedAt": "2026-12-18T14:29:10.398Z"
+      "updatedAt": "2026-12-18T14:29:41.873Z"
     }
   ],
   "conflictStage": null,
