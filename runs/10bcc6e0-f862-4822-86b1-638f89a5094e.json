@@ -14,10 +14,10 @@
     "deviceName": "18e27b63c72d",
     "epoch": 1,
     "claimedAt": "2026-12-18T13:54:06.970Z",
-    "lastHeartbeatAt": "2026-12-18T17:31:42.539Z"
+    "lastHeartbeatAt": "2026-12-18T17:31:46.542Z"
   },
-  "snapshotVersion": 584,
-  "updatedAt": "2026-12-18T17:26:39.112Z",
+  "snapshotVersion": 589,
+  "updatedAt": "2026-12-18T17:31:44.236Z",
   "createdAt": "2026-12-18T13:54:06.970Z",
   "requester": {
     "login": "petarivanov-msft",
@@ -64,7 +64,7 @@
     "pull": {
       "number": 79,
       "url": "https://github.com/petarivanov-msft/azure-mc-builder/pull/79",
-      "headSha": "ed8b34bee11acac50a2cf084ab5c507cddebc707",
+      "headSha": "ed73f5777924773b6d94aff6044101f10a308892",
       "draft": true
     }
   },
@@ -912,19 +912,19 @@
       "sessionId": "d3d52318-3732-46be-ae9c-9a8208103c2e",
       "sessionUrl": null,
       "headSha": "ed8b34bee11acac50a2cf084ab5c507cddebc707",
-      "pendingTurnId": "mention:review:runtime-publishing:3",
-      "providerState": "in_progress",
-      "observedAt": "2026-12-18T17:31:11.672Z",
+      "pendingTurnId": null,
+      "providerState": "completed",
+      "observedAt": "2026-12-18T17:31:43.469Z",
       "readMarker": 1797614871594,
-      "turnEndedAt": null,
-      "active": true,
+      "turnEndedAt": "2026-12-18T17:31:43.469Z",
+      "active": false,
       "usageSource": "tasks_api",
       "usage": {
-        "aiCredits": 143.793018,
+        "aiCredits": 144.8879405,
         "premiumRequests": null
       },
       "createdAt": "2026-12-18T17:27:08.033Z",
-      "updatedAt": "2026-12-18T17:31:11.672Z"
+      "updatedAt": "2026-12-18T17:31:44.236Z"
     }
   ],
   "reviewRounds": [
@@ -1280,9 +1280,60 @@
       "attempt": 3,
       "headSha": "ed8b34bee11acac50a2cf084ab5c507cddebc707",
       "reviewerSession": "ba759c8e-8740-4ae0-a4e5-67567ddf6f23",
-      "state": "reviewing",
+      "state": "posted",
       "counted": false,
-      "verdict": null,
+      "verdict": {
+        "schemaVersion": 2,
+        "pieceId": "runtime-publishing",
+        "round": 3,
+        "headSha": "ed8b34bee11acac50a2cf084ab5c507cddebc707",
+        "verdict": "changes_requested",
+        "criteriaChecks": [
+          {
+            "index": 1,
+            "status": "fail",
+            "evidence": "Initialize-McTools still imports cached modules by version without full content or signature verification. The GuestConfiguration patch hash covers only one source file."
+          },
+          {
+            "index": 2,
+            "status": "pass",
+            "evidence": "The existing mocked runtime contracts cover SAS and managed identity, subscription and management-group scopes, with storage roles provisioned separately."
+          },
+          {
+            "index": 3,
+            "status": "pass",
+            "evidence": "The existing runtime contracts cover WhatIf storage writes, redacted publish logs, and rejection of altered uploaded bytes before policy publication."
+          },
+          {
+            "index": 4,
+            "status": "fail",
+            "evidence": "The sandbox uses sudo to create the fixture output directory but deploys as the runner, which cannot write its publication log there. No successful live sandbox run establishes qualification."
+          },
+          {
+            "index": 5,
+            "status": "pass",
+            "evidence": "The archived resource module, prerelease compiler, pinned compatibility guard, PowerShell floor and en-US evaluation restriction remain documented, with runtime regression coverage for the locale refusal."
+          }
+        ],
+        "findings": [
+          {
+            "severity": "high",
+            "criterionIndex": 1,
+            "path": "scripts/McBuilder.psm1",
+            "line": 146,
+            "summary": "Restored modules are selected by version and imported without verifying their full contents or available signatures, allowing modified cached module code to execute.",
+            "suggestion": "Record trustworthy pinned module digests and validate the module tree and available signatures before import or execution. Add a regression demonstrating that tampered cached code is rejected before it runs."
+          },
+          {
+            "severity": "high",
+            "criterionIndex": 4,
+            "path": ".github/workflows/azure-publish-sandbox.yml",
+            "line": 42,
+            "summary": "The Linux native fixture runs packaging under sudo and creates the project output directory as root. The later unprivileged deploy cannot write deployment.log there, preventing the release-guard probe and publish/republish qualification.",
+            "suggestion": "Arrange runner-writable ownership or permissions for the generated project output and module cache after elevated fixture work, without exposing credentials. Add a regression that exercises the sudo-to-runner transition and qualify the configured sandbox."
+          }
+        ]
+      },
       "commentId": null,
       "followUpRef": null,
       "apiReviewStatus": null,
@@ -1293,7 +1344,7 @@
       "apiReviewReason": null,
       "apiReviewFindingCount": null,
       "createdAt": "2026-12-18T17:27:08.747Z",
-      "updatedAt": "2026-12-18T17:27:08.747Z"
+      "updatedAt": "2026-12-18T17:31:44.237Z"
     }
   ],
   "costCheckpoints": [
@@ -1541,16 +1592,16 @@
       "source": "tasks_api",
       "sourceId": "d3d52318-3732-46be-ae9c-9a8208103c2e",
       "usage": {
-        "aiCredits": 16.42679849999999,
+        "aiCredits": 17.521721000000014,
         "premiumRequests": null
       },
       "sourceCoverage": {
-        "aiCredits": 143.793018,
+        "aiCredits": 144.8879405,
         "premiumRequests": null
       },
-      "observationMarker": 1797615068722,
+      "observationMarker": 1797615099178,
       "createdAt": "2026-12-18T17:27:37.775Z",
-      "updatedAt": "2026-12-18T17:31:11.673Z"
+      "updatedAt": "2026-12-18T17:31:43.470Z"
     }
   ],
   "conflictStage": null,
