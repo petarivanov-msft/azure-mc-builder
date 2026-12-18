@@ -1,0 +1,110 @@
+{
+  "schemaVersion": 1,
+  "kind": "software-factory-run",
+  "runId": "3e9e9fef-4e5a-4a7e-b976-7e044f946051",
+  "provider": "github",
+  "repository": {
+    "repositoryId": "1189778435",
+    "owner": "petarivanov-msft",
+    "name": "azure-mc-builder",
+    "defaultBranch": "main"
+  },
+  "ownership": {
+    "deviceId": "1c555d24-7d97-45de-8e07-384608bed970",
+    "deviceName": "18e27b63c72d",
+    "epoch": 1,
+    "claimedAt": "2026-12-18T13:54:18.719Z",
+    "lastHeartbeatAt": "2026-12-18T13:54:20.199Z"
+  },
+  "snapshotVersion": 2,
+  "updatedAt": "2026-12-18T13:54:18.719Z",
+  "createdAt": "2026-12-18T13:54:18.719Z",
+  "requester": {
+    "login": "petarivanov-msft",
+    "githubId": "35989401"
+  },
+  "workItem": {
+    "key": "77",
+    "parentIssueNumber": 77,
+    "title": "[Feature] Support Machine Configuration parameters (override property values per assignment)",
+    "issueUrl": "https://github.com/petarivanov-msft/azure-mc-builder/issues/77"
+  },
+  "config": {
+    "workMode": "github_managed",
+    "customInstructions": null,
+    "planner": {
+      "model": "mai-code-2",
+      "reasoningEffort": null
+    },
+    "implementer": {
+      "model": "auto",
+      "reasoningEffort": null
+    },
+    "reviewer": {
+      "model": "auto",
+      "reasoningEffort": null,
+      "sameFamily": false
+    },
+    "merger": {
+      "model": "mai-code-2",
+      "reasoningEffort": null
+    },
+    "conflictLimits": {
+      "maxAttempts": 3,
+      "timeoutMs": 1800000
+    }
+  },
+  "status": {
+    "state": "planning",
+    "resumeState": null,
+    "attentionCode": null,
+    "attentionNote": null,
+    "pendingFeedback": null,
+    "planCorrectionUsed": false,
+    "pull": null
+  },
+  "revisions": [],
+  "pieces": [],
+  "sessions": [
+    {
+      "id": "16f71fd4-18a4-4bbd-9a5e-8a5311c92da7",
+      "pieceId": null,
+      "role": "planner",
+      "workMode": "github_managed",
+      "model": "mai-code-2",
+      "reasoningEffort": null,
+      "sessionId": null,
+      "sessionUrl": null,
+      "headSha": null,
+      "pendingTurnId": "assign:plan:1",
+      "providerState": null,
+      "observedAt": null,
+      "readMarker": null,
+      "turnEndedAt": null,
+      "active": true,
+      "usageSource": null,
+      "usage": null,
+      "createdAt": "2026-12-18T13:54:19.767Z",
+      "updatedAt": "2026-12-18T13:54:19.767Z"
+    }
+  ],
+  "reviewRounds": [],
+  "costCheckpoints": [],
+  "conflictStage": null,
+  "conflictAttempts": [],
+  "effects": [
+    {
+      "id": "bdafb9a7-853d-4cac-9472-b5d61ff986fc",
+      "pieceId": null,
+      "kind": "assign_copilot",
+      "subject": "assign:plan:1",
+      "state": "in_flight",
+      "providerRef": null,
+      "problemCode": null,
+      "attempts": 1,
+      "reservedAt": "2026-12-18T13:54:20.069Z",
+      "updatedAt": "2026-12-18T13:54:20.070Z"
+    }
+  ],
+  "activity": []
+}
