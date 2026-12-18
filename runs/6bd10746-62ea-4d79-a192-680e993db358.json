@@ -14,10 +14,10 @@
     "deviceName": "18e27b63c72d",
     "epoch": 1,
     "claimedAt": "2026-12-18T13:55:22.360Z",
-    "lastHeartbeatAt": "2026-12-18T14:01:06.503Z"
+    "lastHeartbeatAt": "2026-12-18T14:01:42.510Z"
   },
-  "snapshotVersion": 28,
-  "updatedAt": "2026-12-18T14:01:05.674Z",
+  "snapshotVersion": 31,
+  "updatedAt": "2026-12-18T14:01:41.904Z",
   "createdAt": "2026-12-18T13:55:22.360Z",
   "requester": {
     "login": "petarivanov-msft",
@@ -55,7 +55,7 @@
     }
   },
   "status": {
-    "state": "awaiting_approval",
+    "state": "working",
     "resumeState": null,
     "attentionCode": null,
     "attentionNote": null,
@@ -229,13 +229,154 @@
       },
       "headSha": "7a43ca8f4fbf4babce6e6746521c6460436db387",
       "outsideFiles": 0,
-      "decision": null,
+      "decision": "approve",
       "feedback": null,
-      "decidedAt": null,
+      "decidedAt": "2026-12-18T14:01:41.903Z",
       "createdAt": "2026-12-18T14:01:05.672Z"
     }
   ],
-  "pieces": [],
+  "pieces": [
+    {
+      "pieceId": "core-vite-adapter",
+      "ordinal": 1,
+      "title": "Extract the pure project core and Vite adapter",
+      "scope": "Introduce an injected runtime-assets and generator-version contract, move environment-independent official file assembly into a pure core, retain Vite raw imports in a thin adapter, preserve public exports and browser ZIP behavior, and add compatibility tests.",
+      "acceptanceChecks": [
+        "The pure core has no Vite, filesystem, DOM, or ?raw dependency.",
+        "Runtime script bodies and lock data are explicit inputs.",
+        "Existing browser imports and generated file names/content remain compatible.",
+        "Core tests cover caller immutability and lock/version mismatches."
+      ],
+      "dependsOn": [],
+      "state": "pending",
+      "blocker": null,
+      "issueNumber": null,
+      "issueId": null,
+      "issueUrl": null,
+      "prNumber": null,
+      "prUrl": null,
+      "headSha": null,
+      "headRef": null,
+      "roundsUsed": 0,
+      "openFindings": null,
+      "checks": null,
+      "checksPassed": null,
+      "checksTotal": null,
+      "checksWaitStartedAt": null,
+      "assignedAt": null,
+      "attempts": 0,
+      "retryGuidance": null,
+      "closedPrs": [],
+      "updatedAt": "2026-12-18T14:01:41.903Z"
+    },
+    {
+      "pieceId": "schema-version",
+      "ordinal": 2,
+      "title": "Publish configuration schema and generator metadata",
+      "scope": "Add and publish a JSON Schema for editable and generated config.json files, reference it from exports, inject and record generatorVersion, and test schema agreement with templates, resource schemas, migration, and official validation.",
+      "acceptanceChecks": [
+        "The deployed site publishes a config.json JSON Schema.",
+        "Generated config.json records generatorVersion and references the schema.",
+        "Schema fixtures reject malformed top-level, project, resource, dependency, and property values.",
+        "Existing import migration and identity round trips still pass."
+      ],
+      "dependsOn": [
+        "core-vite-adapter"
+      ],
+      "state": "pending",
+      "blocker": null,
+      "issueNumber": null,
+      "issueId": null,
+      "issueUrl": null,
+      "prNumber": null,
+      "prUrl": null,
+      "headSha": null,
+      "headRef": null,
+      "roundsUsed": 0,
+      "openFindings": null,
+      "checks": null,
+      "checksPassed": null,
+      "checksTotal": null,
+      "checksWaitStartedAt": null,
+      "assignedAt": null,
+      "attempts": 0,
+      "retryGuidance": null,
+      "closedPrs": [],
+      "updatedAt": "2026-12-18T14:01:41.903Z"
+    },
+    {
+      "pieceId": "node-cli",
+      "ordinal": 3,
+      "title": "Add the Node adapter and mc-builder CLI",
+      "scope": "Read scripts and lock data in a Node-only adapter, build an ESM bin entry point, expose validate, directory/ZIP export, and list-templates commands through the shared core, and document package/exit behavior with focused CLI tests.",
+      "acceptanceChecks": [
+        "validate succeeds for a ready config and fails nonzero for structural or official errors.",
+        "npx mc-builder export writes a complete directory from config.json.",
+        "CLI ZIP extraction matches directory export and Vite output by names and bytes.",
+        "list-templates deterministically lists the current catalog.",
+        "The CLI runs through Node without Vitest or browser state."
+      ],
+      "dependsOn": [
+        "core-vite-adapter",
+        "schema-version"
+      ],
+      "state": "pending",
+      "blocker": null,
+      "issueNumber": null,
+      "issueId": null,
+      "issueUrl": null,
+      "prNumber": null,
+      "prUrl": null,
+      "headSha": null,
+      "headRef": null,
+      "roundsUsed": 0,
+      "openFindings": null,
+      "checks": null,
+      "checksPassed": null,
+      "checksTotal": null,
+      "checksWaitStartedAt": null,
+      "assignedAt": null,
+      "attempts": 0,
+      "retryGuidance": null,
+      "closedPrs": [],
+      "updatedAt": "2026-12-18T14:01:41.903Z"
+    },
+    {
+      "pieceId": "cli-matrix-ci",
+      "ordinal": 4,
+      "title": "Move matrix export to the CLI and preserve end-to-end guards",
+      "scope": "Replace the gated Vitest exporter with a Node matrix orchestrator that exports each template/resource/variant through the CLI, preserve projects/<name> and manifest.json, update CI/contributor commands, and add full adapter byte-parity coverage.",
+      "acceptanceChecks": [
+        "CI no longer runs exportMatrix.test.ts to produce matrix artifacts.",
+        "Matrix project directories and manifest retain the native-runner contract.",
+        "CLI and Vite file maps match byte-for-byte for every matrix configuration.",
+        "Site-download and live-site smoke tests remain in place."
+      ],
+      "dependsOn": [
+        "node-cli"
+      ],
+      "state": "pending",
+      "blocker": null,
+      "issueNumber": null,
+      "issueId": null,
+      "issueUrl": null,
+      "prNumber": null,
+      "prUrl": null,
+      "headSha": null,
+      "headRef": null,
+      "roundsUsed": 0,
+      "openFindings": null,
+      "checks": null,
+      "checksPassed": null,
+      "checksTotal": null,
+      "checksWaitStartedAt": null,
+      "assignedAt": null,
+      "attempts": 0,
+      "retryGuidance": null,
+      "closedPrs": [],
+      "updatedAt": "2026-12-18T14:01:41.903Z"
+    }
+  ],
   "sessions": [
     {
       "id": "9fa98cb0-2464-4b32-9dbc-7a69893b64e3",
@@ -310,6 +451,12 @@
       "kind": "state",
       "label": "Awaiting approval",
       "occurredAt": "2026-12-18T14:01:05.674Z"
+    },
+    {
+      "pieceId": null,
+      "kind": "state",
+      "label": "Working",
+      "occurredAt": "2026-12-18T14:01:41.904Z"
     }
   ]
 }
