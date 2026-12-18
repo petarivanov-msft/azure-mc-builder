@@ -1,0 +1,110 @@
+{
+  "schemaVersion": 1,
+  "kind": "software-factory-run",
+  "runId": "10bcc6e0-f862-4822-86b1-638f89a5094e",
+  "provider": "github",
+  "repository": {
+    "repositoryId": "1189778435",
+    "owner": "petarivanov-msft",
+    "name": "azure-mc-builder",
+    "defaultBranch": "main"
+  },
+  "ownership": {
+    "deviceId": "1c555d24-7d97-45de-8e07-384608bed970",
+    "deviceName": "18e27b63c72d",
+    "epoch": 1,
+    "claimedAt": "2026-12-18T13:54:06.970Z",
+    "lastHeartbeatAt": "2026-12-18T13:54:08.297Z"
+  },
+  "snapshotVersion": 2,
+  "updatedAt": "2026-12-18T13:54:06.970Z",
+  "createdAt": "2026-12-18T13:54:06.970Z",
+  "requester": {
+    "login": "petarivanov-msft",
+    "githubId": "35989401"
+  },
+  "workItem": {
+    "key": "78",
+    "parentIssueNumber": 78,
+    "title": "Backlog: weak spots found in a code review (Dec 2026), 34 issues grouped by priority",
+    "issueUrl": "https://github.com/petarivanov-msft/azure-mc-builder/issues/78"
+  },
+  "config": {
+    "workMode": "github_managed",
+    "customInstructions": null,
+    "planner": {
+      "model": "mai-code-2",
+      "reasoningEffort": null
+    },
+    "implementer": {
+      "model": "auto",
+      "reasoningEffort": null
+    },
+    "reviewer": {
+      "model": "auto",
+      "reasoningEffort": null,
+      "sameFamily": false
+    },
+    "merger": {
+      "model": "mai-code-2",
+      "reasoningEffort": null
+    },
+    "conflictLimits": {
+      "maxAttempts": 3,
+      "timeoutMs": 1800000
+    }
+  },
+  "status": {
+    "state": "planning",
+    "resumeState": null,
+    "attentionCode": null,
+    "attentionNote": null,
+    "pendingFeedback": null,
+    "planCorrectionUsed": false,
+    "pull": null
+  },
+  "revisions": [],
+  "pieces": [],
+  "sessions": [
+    {
+      "id": "b60b2881-1bfb-4c7b-842f-e82be0c8f74f",
+      "pieceId": null,
+      "role": "planner",
+      "workMode": "github_managed",
+      "model": "mai-code-2",
+      "reasoningEffort": null,
+      "sessionId": null,
+      "sessionUrl": null,
+      "headSha": null,
+      "pendingTurnId": "assign:plan:1",
+      "providerState": null,
+      "observedAt": null,
+      "readMarker": null,
+      "turnEndedAt": null,
+      "active": true,
+      "usageSource": null,
+      "usage": null,
+      "createdAt": "2026-12-18T13:54:07.758Z",
+      "updatedAt": "2026-12-18T13:54:07.758Z"
+    }
+  ],
+  "reviewRounds": [],
+  "costCheckpoints": [],
+  "conflictStage": null,
+  "conflictAttempts": [],
+  "effects": [
+    {
+      "id": "e304be62-69f5-4dab-ba57-8839d270c1de",
+      "pieceId": null,
+      "kind": "assign_copilot",
+      "subject": "assign:plan:1",
+      "state": "in_flight",
+      "providerRef": null,
+      "problemCode": null,
+      "attempts": 1,
+      "reservedAt": "2026-12-18T13:54:08.072Z",
+      "updatedAt": "2026-12-18T13:54:08.074Z"
+    }
+  ],
+  "activity": []
+}
