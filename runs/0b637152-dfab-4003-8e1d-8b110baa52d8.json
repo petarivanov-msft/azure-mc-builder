@@ -14,9 +14,9 @@
     "deviceName": "18e27b63c72d",
     "epoch": 1,
     "claimedAt": "2026-12-18T14:37:43.596Z",
-    "lastHeartbeatAt": "2026-12-18T14:38:50.962Z"
+    "lastHeartbeatAt": "2026-12-18T14:38:54.963Z"
   },
-  "snapshotVersion": 5,
+  "snapshotVersion": 6,
   "updatedAt": "2026-12-18T14:38:50.950Z",
   "createdAt": "2026-12-18T14:37:43.596Z",
   "requester": {
@@ -82,15 +82,15 @@
       "sessionUrl": null,
       "headSha": null,
       "pendingTurnId": "assign:plan:1",
-      "providerState": null,
-      "observedAt": null,
-      "readMarker": null,
+      "providerState": "in_progress",
+      "observedAt": "2026-12-18T14:38:53.527Z",
+      "readMarker": 1797604715102,
       "turnEndedAt": null,
       "active": true,
       "usageSource": null,
       "usage": null,
       "createdAt": "2026-12-18T14:37:48.091Z",
-      "updatedAt": "2026-12-18T14:38:50.950Z"
+      "updatedAt": "2026-12-18T14:38:53.527Z"
     }
   ],
   "reviewRounds": [],
