@@ -14,10 +14,10 @@
     "deviceName": "18e27b63c72d",
     "epoch": 1,
     "claimedAt": "2026-12-18T13:55:28.480Z",
-    "lastHeartbeatAt": "2026-12-18T14:38:18.960Z"
+    "lastHeartbeatAt": "2026-12-18T14:39:18.966Z"
   },
-  "snapshotVersion": 156,
-  "updatedAt": "2026-12-18T14:34:41.962Z",
+  "snapshotVersion": 163,
+  "updatedAt": "2026-12-18T14:39:17.482Z",
   "createdAt": "2026-12-18T13:55:28.480Z",
   "requester": {
     "login": "petarivanov-msft",
@@ -64,7 +64,7 @@
     "pull": {
       "number": 82,
       "url": "https://github.com/petarivanov-msft/azure-mc-builder/pull/82",
-      "headSha": "b1145fb070c6829f7b4a772b46a0749c49bcafef",
+      "headSha": "e2188cf15b75effd340c721e6711b441869ec766",
       "draft": true
     }
   },
@@ -590,19 +590,19 @@
       "sessionId": "207d9138-d427-40a4-9a41-5bc325d3ffa4",
       "sessionUrl": null,
       "headSha": "b1145fb070c6829f7b4a772b46a0749c49bcafef",
-      "pendingTurnId": "mention:review:generator-provenance:1",
-      "providerState": "in_progress",
-      "observedAt": "2026-12-18T14:38:15.602Z",
+      "pendingTurnId": null,
+      "providerState": "completed",
+      "observedAt": "2026-12-18T14:39:16.824Z",
       "readMarker": 1797604552214,
-      "turnEndedAt": null,
-      "active": true,
+      "turnEndedAt": "2026-12-18T14:39:16.823Z",
+      "active": false,
       "usageSource": "tasks_api",
       "usage": {
-        "aiCredits": 69.7829805,
+        "aiCredits": 73.4275005,
         "premiumRequests": null
       },
       "createdAt": "2026-12-18T14:35:11.933Z",
-      "updatedAt": "2026-12-18T14:38:15.602Z"
+      "updatedAt": "2026-12-18T14:39:17.482Z"
     }
   ],
   "reviewRounds": [
@@ -611,9 +611,38 @@
       "attempt": 1,
       "headSha": "b1145fb070c6829f7b4a772b46a0749c49bcafef",
       "reviewerSession": "73295d3a-67ff-40ef-a025-70cc8c5cace5",
-      "state": "reviewing",
+      "state": "posted",
       "counted": false,
-      "verdict": null,
+      "verdict": {
+        "schemaVersion": 2,
+        "pieceId": "generator-provenance",
+        "round": 1,
+        "headSha": "b1145fb070c6829f7b4a772b46a0749c49bcafef",
+        "verdict": "approve",
+        "criteriaChecks": [
+          {
+            "index": 1,
+            "status": "pass",
+            "evidence": "officialProjectGenerator.ts serializes the injected generator object into every config.json; focused tests verify name, version, and commit are present as strings across the export and catalog paths."
+          },
+          {
+            "index": 2,
+            "status": "pass",
+            "evidence": "The generated README receives the same generator object used for config.json and displays its exact name, version, and commit; officialProject.test.ts asserts that equality."
+          },
+          {
+            "index": 3,
+            "status": "pass",
+            "evidence": "McBuilder.psm1 copies project.Config.generator into output/build.json, the runtime contract fixture checks string fields, and nativeRuntime.test.ts compares build.generator to exported config.generator."
+          },
+          {
+            "index": 4,
+            "status": "pass",
+            "evidence": "parseConfiguration reconstructs known editable state without generator; tests prove legacy/current imports preserve project identity and re-export stale imported provenance as the current injected metadata."
+          }
+        ],
+        "findings": []
+      },
       "commentId": null,
       "followUpRef": null,
       "apiReviewStatus": null,
@@ -624,7 +653,7 @@
       "apiReviewReason": null,
       "apiReviewFindingCount": null,
       "createdAt": "2026-12-18T14:35:12.663Z",
-      "updatedAt": "2026-12-18T14:35:12.663Z"
+      "updatedAt": "2026-12-18T14:39:17.483Z"
     },
     {
       "pieceId": "repository-cleanup",
@@ -789,16 +818,16 @@
       "source": "tasks_api",
       "sourceId": "207d9138-d427-40a4-9a41-5bc325d3ffa4",
       "usage": {
-        "aiCredits": 4.359269999999995,
+        "aiCredits": 8.003789999999995,
         "premiumRequests": null
       },
       "sourceCoverage": {
-        "aiCredits": 69.7829805,
+        "aiCredits": 73.4275005,
         "premiumRequests": null
       },
-      "observationMarker": 1797604693530,
+      "observationMarker": 1797604754633,
       "createdAt": "2026-12-18T14:35:42.263Z",
-      "updatedAt": "2026-12-18T14:38:15.602Z"
+      "updatedAt": "2026-12-18T14:39:16.825Z"
     }
   ],
   "conflictStage": null,
