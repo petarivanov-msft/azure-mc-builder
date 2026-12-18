@@ -100,6 +100,15 @@ export async function generateOfficialProject(config: ConfigurationState): Promi
 
 function generateOfficialReadme(config: ConfigurationState): string {
   const id = config.project!.definitionName;
+  const overrides = (config.parameters ?? []).map(parameter => {
+    const value = parameter.defaultValue;
+    const literal = typeof value === 'string'
+      ? Array.from(value).some(char => char.charCodeAt(0) < 32 || char.charCodeAt(0) === 127 || char === '`')
+        ? `[System.Text.Encoding]::UTF8.GetString([System.Convert]::FromBase64String('${btoa(Array.from(new TextEncoder().encode(value), byte => String.fromCharCode(byte)).join(''))}'))`
+        : `'${value.replace(/['\u2018\u2019\u201A\u201B]/g, quote => quote + quote)}'`
+      : typeof value === 'boolean' ? `$${value}` : String(value);
+    return `\n    ${parameter.name} = ${literal}`;
+  }).join('');
   return `# ${config.configName} - Machine Configuration source project
 
 This is source, not a deployable Machine Configuration package. Keep config.json for importing back into the editor.
@@ -164,10 +173,11 @@ Generated policy JSON contains a read credential: do not commit or publish the o
 
 ## 4. Explicitly assign in a reviewed scope
 
+${config.parameters?.length ? 'The custom parameter entries below use the compiled defaults; replace them with reviewed assignment values as needed.\n' : ''}
 \`\`\`powershell
 $scope = '/subscriptions/Your-Subscription-ID/resourceGroups/Your-Test-Resource-Group'
 $definition = Get-AzPolicyDefinition -Name '${id}'
-$parameters = @{${config.project!.includeArc ? " IncludeArcMachines = 'true';" : ''}${config.mode === 'AuditAndSet' ? " EnableAutoRemediation = 'false';" : ''} }
+$parameters = @{${config.project!.includeArc ? " IncludeArcMachines = 'true';" : ''}${config.mode === 'AuditAndSet' ? " EnableAutoRemediation = 'false';" : ''}${overrides}${overrides ? '\n' : ' '} }
 ${config.mode === 'AuditAndSet'
     ? `$assignment = New-AzPolicyAssignment -Name 'YourAssignmentName' -PolicyDefinition $definition -Scope $scope -Location 'Your-Region' -IdentityType SystemAssigned -PolicyParameterObject $parameters
 New-AzRoleAssignment -ObjectId $assignment.Identity.PrincipalId -RoleDefinitionId '088ab73d-1256-47ae-bea9-9de8e7131f31' -Scope $scope

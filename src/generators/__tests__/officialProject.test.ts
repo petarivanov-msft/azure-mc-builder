@@ -29,6 +29,22 @@ function registryParameter(overrides: Partial<PolicyParameter> = {}): PolicyPara
   };
 }
 
+function parameterizedFixture(): ConfigurationState {
+  const config = fixture();
+  config.resources.push({ id: '2', schemaName: 'Service', instanceName: 'Svc', dependsOn: [],
+    properties: { Name: 'test', StartupTimeout: 42, TerminateTimeout: 4294967295 } });
+  config.parameters = [
+    registryParameter(),
+    registryParameter({ name: 'Force', resourcePropertyName: 'Force', defaultValue: false, allowedValues: undefined }),
+    ...(['StartupTimeout', 'TerminateTimeout'] as const).map((property, index) => ({
+      name: property, displayName: property, description: 'Timeout',
+      resourceType: 'Service', resourceId: 'Svc', targetResourceId: '2',
+      resourcePropertyName: property, defaultValue: index === 0 ? 42 : 4294967295,
+    })),
+  ];
+  return config;
+}
+
 describe('official authoring project', () => {
   it('exports and imports the parameter model without changing the compiled default', async () => {
     const config = { ...fixture(), parameters: [registryParameter()] };
@@ -135,6 +151,31 @@ describe('official authoring project', () => {
     expect(block('deploy.ps1')).toContain("-Repository '<registered-repository-name>'");
   });
 
+  it('renders safe, typed assignment values alongside Arc and remediation parameters', () => {
+    const config = parameterizedFixture();
+    config.mode = 'AuditAndSet';
+    const unsafe = "test\u2019; $(throw 'unsafe')\n```\n";
+    config.resources[1].properties.Description = unsafe;
+    const quoted = "test\u2019; $(throw 'unsafe'); '";
+    config.resources[1].properties.DisplayName = quoted;
+    config.parameters!.push({ name: 'ServiceDescription', displayName: 'Description', description: 'Description',
+      resourceType: 'Service', resourceId: 'Svc', targetResourceId: '2', resourcePropertyName: 'Description', defaultValue: unsafe },
+    { name: 'ServiceDisplayName', displayName: 'Display name', description: 'Display name',
+      resourceType: 'Service', resourceId: 'Svc', targetResourceId: '2', resourcePropertyName: 'DisplayName', defaultValue: quoted });
+    const readme = getOfficialProjectFiles(config)['README.md'];
+    const assignment = readme.match(/\$parameters = @\{[\s\S]*?\n \}/)?.[0];
+    expect(assignment).toBeDefined();
+    expect(assignment).not.toContain(unsafe);
+    const result = spawnSync('pwsh', ['-NoProfile', '-NonInteractive', '-Command',
+      `${assignment}\n$parameters | ConvertTo-Json -Compress`], { encoding: 'utf8' });
+    expect(result.status, result.stderr).toBe(0);
+    expect(JSON.parse(result.stdout)).toEqual({
+      IncludeArcMachines: 'true', EnableAutoRemediation: 'false', RegistryValueType: 'String',
+      Force: false, StartupTimeout: 42, TerminateTimeout: 4294967295, ServiceDescription: unsafe,
+      ServiceDisplayName: quoted,
+    });
+  });
+
   it('does not replace empty ownership with a silent root default', () => {
     const config = fixture();
     config.platform = 'Linux'; config.mode = 'AuditAndSet';
@@ -144,10 +185,16 @@ describe('official authoring project', () => {
     expect(config.resources[0].properties.Group).toBe(' ');
   });
 
-  it('executes fail-closed runtime contracts without contacting Azure', () => {
+  it.each(['fixed', 'legacy', 'parameterized'])('executes %s runtime contracts without contacting Azure', kind => {
     const dir = mkdtempSync(join(tmpdir(), 'mc-contract-'));
     try {
-      for (const [name, content] of Object.entries(getOfficialProjectFiles(fixture()))) writeFileSync(join(dir, name), content);
+      const files = getOfficialProjectFiles(kind === 'parameterized' ? parameterizedFixture() : fixture());
+      if (kind === 'legacy') {
+        const config = JSON.parse(files['config.json']);
+        delete config.parameters;
+        files['config.json'] = JSON.stringify(config);
+      }
+      for (const [name, content] of Object.entries(files)) writeFileSync(join(dir, name), content);
       const result = spawnSync('pwsh', ['-NoProfile', '-NonInteractive', '-File',
         resolve('e2e', 'test-official-runtime.ps1'), '-ProjectPath', dir],
       { encoding: 'utf8', timeout: 120_000, windowsHide: true });
