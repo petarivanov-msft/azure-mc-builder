@@ -14,9 +14,9 @@
     "deviceName": "18e27b63c72d",
     "epoch": 1,
     "claimedAt": "2026-12-18T13:55:22.360Z",
-    "lastHeartbeatAt": "2026-12-18T17:04:57.054Z"
+    "lastHeartbeatAt": "2026-12-18T17:06:27.059Z"
   },
-  "snapshotVersion": 290,
+  "snapshotVersion": 293,
   "updatedAt": "2026-12-18T16:54:04.982Z",
   "createdAt": "2026-12-18T13:55:22.360Z",
   "requester": {
@@ -320,7 +320,7 @@
         "core-vite-adapter",
         "schema-version"
       ],
-      "state": "in_review",
+      "state": "ready",
       "blocker": null,
       "issueNumber": null,
       "issueId": null,
@@ -330,16 +330,16 @@
       "headSha": null,
       "headRef": null,
       "roundsUsed": 0,
-      "openFindings": null,
-      "checks": "pending",
-      "checksPassed": 16,
-      "checksTotal": 17,
+      "openFindings": 0,
+      "checks": "passed",
+      "checksPassed": 18,
+      "checksTotal": 20,
       "checksWaitStartedAt": "2026-12-18T16:54:04.981Z",
       "assignedAt": "2026-12-18T16:02:56.462Z",
       "attempts": 1,
       "retryGuidance": null,
       "closedPrs": [],
-      "updatedAt": "2026-12-18T17:04:53.670Z"
+      "updatedAt": "2026-12-18T17:06:25.435Z"
     },
     {
       "pieceId": "cli-matrix-ci",
@@ -658,7 +658,7 @@
       "attempt": 1,
       "headSha": "bb2bc836fa20b438b87b582dcaae9e1591c1b275",
       "reviewerSession": "e8f367e1-3bcd-4711-b801-47e15d47e126",
-      "state": "posted",
+      "state": "concluded",
       "counted": false,
       "verdict": {
         "schemaVersion": 2,
@@ -705,7 +705,7 @@
       "apiReviewReason": "TIMEOUT",
       "apiReviewFindingCount": null,
       "createdAt": "2026-12-18T16:12:12.742Z",
-      "updatedAt": "2026-12-18T16:47:22.949Z"
+      "updatedAt": "2026-12-18T17:06:25.436Z"
     },
     {
       "pieceId": "schema-version",
