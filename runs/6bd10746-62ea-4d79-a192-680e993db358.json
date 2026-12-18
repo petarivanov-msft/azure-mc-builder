@@ -14,9 +14,9 @@
     "deviceName": "18e27b63c72d",
     "epoch": 1,
     "claimedAt": "2026-12-18T13:55:22.360Z",
-    "lastHeartbeatAt": "2026-12-18T14:13:02.688Z"
+    "lastHeartbeatAt": "2026-12-18T14:13:28.693Z"
   },
-  "snapshotVersion": 84,
+  "snapshotVersion": 88,
   "updatedAt": "2026-12-18T14:12:59.116Z",
   "createdAt": "2026-12-18T13:55:22.360Z",
   "requester": {
@@ -493,15 +493,15 @@
       },
       "commentId": null,
       "followUpRef": null,
-      "apiReviewStatus": null,
-      "apiReviewHeadSha": null,
-      "apiReviewProviderRef": null,
-      "apiReviewRequestedAt": null,
+      "apiReviewStatus": "pending",
+      "apiReviewHeadSha": "99e192550c18a1d8b341a183ca1d8544381b3b68",
+      "apiReviewProviderRef": "RR_kwDORuqUA87_CIdv",
+      "apiReviewRequestedAt": "2026-12-18T14:13:26.310Z",
       "apiReviewCompletedAt": null,
       "apiReviewReason": null,
       "apiReviewFindingCount": null,
       "createdAt": "2026-12-18T14:08:22.769Z",
-      "updatedAt": "2026-12-18T14:12:59.117Z"
+      "updatedAt": "2026-12-18T14:13:27.191Z"
     }
   ],
   "costCheckpoints": [
@@ -607,6 +607,18 @@
       "attempts": 1,
       "reservedAt": "2026-12-18T14:08:22.080Z",
       "updatedAt": "2026-12-18T14:08:22.767Z"
+    },
+    {
+      "id": "7e4a0ca1-f307-4f17-821e-20a893f704ec",
+      "pieceId": "core-vite-adapter",
+      "kind": "request_copilot_review",
+      "subject": "copilot-review:81:99e192550c18a1d8b341a183ca1d8544381b3b68",
+      "state": "confirmed",
+      "providerRef": "RR_kwDORuqUA87_CIdv",
+      "problemCode": null,
+      "attempts": 1,
+      "reservedAt": "2026-12-18T14:13:26.311Z",
+      "updatedAt": "2026-12-18T14:13:27.189Z"
     }
   ],
   "activity": [
@@ -645,6 +657,18 @@
       "kind": "effect",
       "label": "Posted a comment",
       "occurredAt": "2026-12-18T14:08:22.767Z"
+    },
+    {
+      "pieceId": "core-vite-adapter",
+      "kind": "effect",
+      "label": "Scheduled a Copilot code review",
+      "occurredAt": "2026-12-18T14:13:27.189Z"
+    },
+    {
+      "pieceId": "core-vite-adapter",
+      "kind": "note",
+      "label": "Copilot API review: scheduled",
+      "occurredAt": "2026-12-18T14:13:27.191Z"
     }
   ]
 }
