@@ -14,9 +14,9 @@
     "deviceName": "18e27b63c72d",
     "epoch": 1,
     "claimedAt": "2026-12-18T13:54:06.970Z",
-    "lastHeartbeatAt": "2026-12-18T17:58:50.851Z"
+    "lastHeartbeatAt": "2026-12-18T17:59:22.857Z"
   },
-  "snapshotVersion": 713,
+  "snapshotVersion": 719,
   "updatedAt": "2026-12-18T17:58:48.590Z",
   "createdAt": "2026-12-18T13:54:06.970Z",
   "requester": {
@@ -454,7 +454,7 @@
         "catalog-validation",
         "ui-safety"
       ],
-      "state": "in_review",
+      "state": "revising",
       "blocker": null,
       "issueNumber": null,
       "issueId": null,
@@ -463,7 +463,7 @@
       "prUrl": null,
       "headSha": null,
       "headRef": null,
-      "roundsUsed": 1,
+      "roundsUsed": 2,
       "openFindings": null,
       "checks": "awaiting_approval",
       "checksPassed": 3,
@@ -473,7 +473,7 @@
       "attempts": 1,
       "retryGuidance": null,
       "closedPrs": [],
-      "updatedAt": "2026-12-18T17:53:43.126Z"
+      "updatedAt": "2026-12-18T17:59:21.885Z"
     },
     {
       "pieceId": "repo-ci-foundations",
@@ -1025,6 +1025,27 @@
       },
       "createdAt": "2026-12-18T17:54:12.946Z",
       "updatedAt": "2026-12-18T17:58:48.589Z"
+    },
+    {
+      "id": "59262fc3-95ac-4b51-8f3c-fa1879c291be",
+      "pieceId": "template-safety",
+      "role": "implementer",
+      "workMode": "github_managed",
+      "model": "auto",
+      "reasoningEffort": null,
+      "sessionId": null,
+      "sessionUrl": null,
+      "headSha": "b9b2b8110be3175e57bf63469438329747dbc0f9",
+      "pendingTurnId": "mention:fix:template-safety:2",
+      "providerState": null,
+      "observedAt": null,
+      "readMarker": null,
+      "turnEndedAt": null,
+      "active": true,
+      "usageSource": null,
+      "usage": null,
+      "createdAt": "2026-12-18T17:59:20.926Z",
+      "updatedAt": "2026-12-18T17:59:20.926Z"
     }
   ],
   "reviewRounds": [
@@ -1533,8 +1554,8 @@
       "attempt": 2,
       "headSha": "bcf5db33b2cced3a309d23a11b402ea58112e881",
       "reviewerSession": "7be6856d-9ef7-4dd5-b4f3-e9ce3a0e9749",
-      "state": "posted",
-      "counted": false,
+      "state": "followed_up",
+      "counted": true,
       "verdict": {
         "schemaVersion": 2,
         "pieceId": "template-safety",
@@ -1600,7 +1621,7 @@
       "apiReviewReason": null,
       "apiReviewFindingCount": null,
       "createdAt": "2026-12-18T17:54:13.849Z",
-      "updatedAt": "2026-12-18T17:58:48.591Z"
+      "updatedAt": "2026-12-18T17:59:21.885Z"
     }
   ],
   "costCheckpoints": [
@@ -2182,6 +2203,18 @@
       "attempts": 1,
       "reservedAt": "2026-12-18T17:54:12.947Z",
       "updatedAt": "2026-12-18T17:54:13.845Z"
+    },
+    {
+      "id": "a131a26d-9ee7-4fa8-ba68-326dec7d6f31",
+      "pieceId": "template-safety",
+      "kind": "post_comment",
+      "subject": "mention:fix:template-safety:2",
+      "state": "confirmed",
+      "providerRef": "7848972918",
+      "problemCode": null,
+      "attempts": 1,
+      "reservedAt": "2026-12-18T17:59:20.927Z",
+      "updatedAt": "2026-12-18T17:59:21.883Z"
     }
   ],
   "activity": [
@@ -2442,6 +2475,18 @@
       "kind": "effect",
       "label": "Posted a comment",
       "occurredAt": "2026-12-18T17:54:13.845Z"
+    },
+    {
+      "pieceId": "template-safety",
+      "kind": "note",
+      "label": "Workflow changes need your approval on GitHub",
+      "occurredAt": "2026-12-18T17:59:17.202Z"
+    },
+    {
+      "pieceId": "template-safety",
+      "kind": "effect",
+      "label": "Posted a comment",
+      "occurredAt": "2026-12-18T17:59:21.883Z"
     }
   ]
 }
