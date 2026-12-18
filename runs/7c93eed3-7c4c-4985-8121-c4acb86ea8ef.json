@@ -14,9 +14,9 @@
     "deviceName": "18e27b63c72d",
     "epoch": 1,
     "claimedAt": "2026-12-18T13:55:28.480Z",
-    "lastHeartbeatAt": "2026-12-18T17:10:51.093Z"
+    "lastHeartbeatAt": "2026-12-18T17:10:57.093Z"
   },
-  "snapshotVersion": 399,
+  "snapshotVersion": 402,
   "updatedAt": "2026-12-18T17:10:49.380Z",
   "createdAt": "2026-12-18T13:55:28.480Z",
   "requester": {
@@ -703,6 +703,27 @@
       },
       "createdAt": "2026-12-18T17:04:31.577Z",
       "updatedAt": "2026-12-18T17:08:42.567Z"
+    },
+    {
+      "id": "1125b357-ad1e-4236-bda0-71d9a553868a",
+      "pieceId": "version-process-footer",
+      "role": "reviewer",
+      "workMode": "github_managed",
+      "model": "auto",
+      "reasoningEffort": null,
+      "sessionId": null,
+      "sessionUrl": null,
+      "headSha": "56c811ff10b65a82340e106144805b895663e617",
+      "pendingTurnId": "mention:review:version-process-footer:4",
+      "providerState": null,
+      "observedAt": null,
+      "readMarker": null,
+      "turnEndedAt": null,
+      "active": true,
+      "usageSource": null,
+      "usage": null,
+      "createdAt": "2026-12-18T17:10:54.562Z",
+      "updatedAt": "2026-12-18T17:10:54.562Z"
     }
   ],
   "reviewRounds": [
@@ -867,6 +888,26 @@
       "apiReviewFindingCount": null,
       "createdAt": "2026-12-18T17:04:32.399Z",
       "updatedAt": "2026-12-18T17:08:42.567Z"
+    },
+    {
+      "pieceId": "version-process-footer",
+      "attempt": 4,
+      "headSha": "56c811ff10b65a82340e106144805b895663e617",
+      "reviewerSession": "1125b357-ad1e-4236-bda0-71d9a553868a",
+      "state": "reviewing",
+      "counted": false,
+      "verdict": null,
+      "commentId": null,
+      "followUpRef": null,
+      "apiReviewStatus": null,
+      "apiReviewHeadSha": null,
+      "apiReviewProviderRef": null,
+      "apiReviewRequestedAt": null,
+      "apiReviewCompletedAt": null,
+      "apiReviewReason": null,
+      "apiReviewFindingCount": null,
+      "createdAt": "2026-12-18T17:10:55.428Z",
+      "updatedAt": "2026-12-18T17:10:55.428Z"
     }
   ],
   "costCheckpoints": [
@@ -1240,6 +1281,18 @@
       "attempts": 1,
       "reservedAt": "2026-12-18T17:04:31.578Z",
       "updatedAt": "2026-12-18T17:04:32.398Z"
+    },
+    {
+      "id": "8a028d0b-8ac7-4da5-a308-43dffe555d1b",
+      "pieceId": "version-process-footer",
+      "kind": "post_comment",
+      "subject": "mention:review:version-process-footer:4",
+      "state": "confirmed",
+      "providerRef": "7847717800",
+      "problemCode": null,
+      "attempts": 1,
+      "reservedAt": "2026-12-18T17:10:54.563Z",
+      "updatedAt": "2026-12-18T17:10:55.426Z"
     }
   ],
   "activity": [
@@ -1458,6 +1511,12 @@
       "kind": "state",
       "label": "Working",
       "occurredAt": "2026-12-18T17:10:49.380Z"
+    },
+    {
+      "pieceId": "version-process-footer",
+      "kind": "effect",
+      "label": "Posted a comment",
+      "occurredAt": "2026-12-18T17:10:55.427Z"
     }
   ]
 }
