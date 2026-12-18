@@ -14,9 +14,9 @@
     "deviceName": "18e27b63c72d",
     "epoch": 1,
     "claimedAt": "2026-12-18T13:54:18.719Z",
-    "lastHeartbeatAt": "2026-12-18T17:34:56.575Z"
+    "lastHeartbeatAt": "2026-12-18T17:36:26.609Z"
   },
-  "snapshotVersion": 432,
+  "snapshotVersion": 436,
   "updatedAt": "2026-12-18T17:33:49.886Z",
   "createdAt": "2026-12-18T13:54:18.719Z",
   "requester": {
@@ -658,20 +658,24 @@
       "role": "implementer",
       "workMode": "github_managed",
       "model": "auto",
+      "modelSource": "provider",
       "reasoningEffort": null,
-      "sessionId": null,
+      "sessionId": "f9cd4694-bbc1-44de-93c2-c8a0fc61f0ba",
       "sessionUrl": null,
       "headSha": "67a9eb448f5ca5d2c9199d83a7e531ce9c94a6c8",
       "pendingTurnId": "mention:fix:policy-integration:1",
-      "providerState": null,
-      "observedAt": null,
-      "readMarker": null,
+      "providerState": "in_progress",
+      "observedAt": "2026-12-18T17:36:26.351Z",
+      "readMarker": 1797615342223,
       "turnEndedAt": null,
       "active": true,
-      "usageSource": null,
-      "usage": null,
+      "usageSource": "tasks_api",
+      "usage": {
+        "aiCredits": 0.64509445,
+        "premiumRequests": null
+      },
       "createdAt": "2026-12-18T17:34:54.518Z",
-      "updatedAt": "2026-12-18T17:34:54.518Z"
+      "updatedAt": "2026-12-18T17:36:26.351Z"
     }
   ],
   "reviewRounds": [
@@ -1157,6 +1161,23 @@
       "observationMarker": 1797613222431,
       "createdAt": "2026-12-18T16:56:16.788Z",
       "updatedAt": "2026-12-18T17:00:27.452Z"
+    },
+    {
+      "stage": "implementation",
+      "runSessionId": "03f4d1e9-4c20-4086-9115-c4987756857e",
+      "source": "tasks_api",
+      "sourceId": "f9cd4694-bbc1-44de-93c2-c8a0fc61f0ba",
+      "usage": {
+        "aiCredits": 0.64509445,
+        "premiumRequests": null
+      },
+      "sourceCoverage": {
+        "aiCredits": 0.64509445,
+        "premiumRequests": null
+      },
+      "observationMarker": 1797615381074,
+      "createdAt": "2026-12-18T17:36:26.352Z",
+      "updatedAt": "2026-12-18T17:36:26.352Z"
     }
   ],
   "conflictStage": null,
