@@ -14,10 +14,10 @@
     "deviceName": "18e27b63c72d",
     "epoch": 1,
     "claimedAt": "2026-12-18T13:55:28.480Z",
-    "lastHeartbeatAt": "2026-12-18T16:36:54.800Z"
+    "lastHeartbeatAt": "2026-12-18T16:42:00.863Z"
   },
-  "snapshotVersion": 332,
-  "updatedAt": "2026-12-18T15:41:37.857Z",
+  "snapshotVersion": 349,
+  "updatedAt": "2026-12-18T16:42:00.103Z",
   "createdAt": "2026-12-18T13:55:28.480Z",
   "requester": {
     "login": "petarivanov-msft",
@@ -55,9 +55,9 @@
     }
   },
   "status": {
-    "state": "working",
-    "resumeState": null,
-    "attentionCode": null,
+    "state": "needs_attention",
+    "resumeState": "working",
+    "attentionCode": "PIECES_BLOCKED",
     "attentionNote": null,
     "pendingFeedback": null,
     "planCorrectionUsed": false,
@@ -339,7 +339,7 @@
         "generator-provenance"
       ],
       "state": "in_review",
-      "blocker": null,
+      "blocker": "reviewer_failed",
       "issueNumber": null,
       "issueId": null,
       "issueUrl": null,
@@ -357,7 +357,7 @@
       "attempts": 1,
       "retryGuidance": null,
       "closedPrs": [],
-      "updatedAt": "2026-12-18T15:41:37.858Z"
+      "updatedAt": "2026-12-18T16:42:00.102Z"
     },
     {
       "pieceId": "strict-ts-config",
@@ -640,19 +640,19 @@
       "sessionId": "43435033-877d-4543-a8a8-a6bf8ab49c14",
       "sessionUrl": null,
       "headSha": "7b679a5d3ff735b3ff7f6396fafc9bbbdf62de2f",
-      "pendingTurnId": "mention:review:version-process-footer:1",
-      "providerState": "in_progress",
-      "observedAt": "2026-12-18T16:36:24.430Z",
+      "pendingTurnId": null,
+      "providerState": "failed",
+      "observedAt": "2026-12-18T16:42:00.096Z",
       "readMarker": 1797608574323,
       "turnEndedAt": null,
-      "active": true,
+      "active": false,
       "usageSource": "tasks_api",
       "usage": {
         "aiCredits": 2.829372,
         "premiumRequests": null
       },
       "createdAt": "2026-12-18T15:42:08.469Z",
-      "updatedAt": "2026-12-18T16:36:24.430Z"
+      "updatedAt": "2026-12-18T16:42:00.101Z"
     }
   ],
   "reviewRounds": [
@@ -763,7 +763,7 @@
       "attempt": 1,
       "headSha": "7b679a5d3ff735b3ff7f6396fafc9bbbdf62de2f",
       "reviewerSession": "1150c576-3923-4dbe-a43a-256fa77c4515",
-      "state": "reviewing",
+      "state": "failed",
       "counted": false,
       "verdict": null,
       "commentId": null,
@@ -776,7 +776,7 @@
       "apiReviewReason": null,
       "apiReviewFindingCount": null,
       "createdAt": "2026-12-18T15:42:09.248Z",
-      "updatedAt": "2026-12-18T15:42:09.248Z"
+      "updatedAt": "2026-12-18T16:42:00.102Z"
     }
   ],
   "costCheckpoints": [
@@ -929,9 +929,9 @@
         "aiCredits": 2.829372,
         "premiumRequests": null
       },
-      "observationMarker": 1797611780866,
+      "observationMarker": 1797612117503,
       "createdAt": "2026-12-18T15:42:38.527Z",
-      "updatedAt": "2026-12-18T16:36:24.431Z"
+      "updatedAt": "2026-12-18T16:42:00.097Z"
     }
   ],
   "conflictStage": null,
@@ -1244,6 +1244,18 @@
       "kind": "effect",
       "label": "Posted a comment",
       "occurredAt": "2026-12-18T15:42:09.247Z"
+    },
+    {
+      "pieceId": "version-process-footer",
+      "kind": "note",
+      "label": "Copilot had to stop work due to a timeout.",
+      "occurredAt": "2026-12-18T16:42:00.102Z"
+    },
+    {
+      "pieceId": null,
+      "kind": "state",
+      "label": "Needs attention",
+      "occurredAt": "2026-12-18T16:42:00.104Z"
     }
   ]
 }
