@@ -14,10 +14,10 @@
     "deviceName": "18e27b63c72d",
     "epoch": 1,
     "claimedAt": "2026-12-18T14:37:43.596Z",
-    "lastHeartbeatAt": "2026-12-18T14:44:00.995Z"
+    "lastHeartbeatAt": "2026-12-18T14:44:12.996Z"
   },
-  "snapshotVersion": 29,
-  "updatedAt": "2026-12-18T14:44:00.128Z",
+  "snapshotVersion": 32,
+  "updatedAt": "2026-12-18T14:44:12.475Z",
   "createdAt": "2026-12-18T14:37:43.596Z",
   "requester": {
     "login": "petarivanov-msft",
@@ -55,7 +55,7 @@
     }
   },
   "status": {
-    "state": "awaiting_approval",
+    "state": "working",
     "resumeState": null,
     "attentionCode": null,
     "attentionNote": null,
@@ -223,13 +223,182 @@
       },
       "headSha": "f691ea71d4f85f430ab2240b2b3edc39817aa609",
       "outsideFiles": 0,
-      "decision": null,
+      "decision": "approve",
       "feedback": null,
-      "decidedAt": null,
+      "decidedAt": "2026-12-18T14:44:12.474Z",
       "createdAt": "2026-12-18T14:44:00.126Z"
     }
   ],
-  "pieces": [],
+  "pieces": [
+    {
+      "pieceId": "analyzer-baseline",
+      "ordinal": 1,
+      "title": "Establish a clean PSScriptAnalyzer baseline",
+      "scope": "Add a root PSScriptAnalyzerSettings.psd1 with the issue's required documented rules, pin the analyzer version for reproducible local and CI use, fix in-scope findings, and add only narrowly justified suppressions for intentional behavior.",
+      "acceptanceChecks": [
+        "The checked-in settings include every security, global-state, ShouldProcess, approved-verb, empty-catch, and unused-variable rule named by issue #74.",
+        "A local analyzer run over scripts/, e2e/, and deploy.ps1 has zero unaddressed errors.",
+        "Any suppression is scoped to the affected code and records why the pattern is intentional."
+      ],
+      "dependsOn": [],
+      "state": "pending",
+      "blocker": null,
+      "issueNumber": null,
+      "issueId": null,
+      "issueUrl": null,
+      "prNumber": null,
+      "prUrl": null,
+      "headSha": null,
+      "headRef": null,
+      "roundsUsed": 0,
+      "openFindings": null,
+      "checks": null,
+      "checksPassed": null,
+      "checksTotal": null,
+      "checksWaitStartedAt": null,
+      "assignedAt": null,
+      "attempts": 0,
+      "retryGuidance": null,
+      "closedPrs": [],
+      "updatedAt": "2026-12-18T14:44:12.474Z"
+    },
+    {
+      "pieceId": "analyzer-ci",
+      "ordinal": 2,
+      "title": "Run analyzer and upload SARIF in CI",
+      "scope": "Add a fast PowerShell analysis job to .github/workflows/ci.yml that installs the pinned PSScriptAnalyzer version, uses the checked-in settings, fails on analyzer errors, uploads SARIF to code scanning when produced, and becomes an input to the summary job.",
+      "acceptanceChecks": [
+        "CI analyzes the same PowerShell paths and settings as the documented local command.",
+        "SARIF is uploaded to code scanning with only the permissions required by that step.",
+        "The CI Result summary includes PSScriptAnalyzer and fails when the analyzer job fails."
+      ],
+      "dependsOn": [
+        "analyzer-baseline"
+      ],
+      "state": "pending",
+      "blocker": null,
+      "issueNumber": null,
+      "issueId": null,
+      "issueUrl": null,
+      "prNumber": null,
+      "prUrl": null,
+      "headSha": null,
+      "headRef": null,
+      "roundsUsed": 0,
+      "openFindings": null,
+      "checks": null,
+      "checksPassed": null,
+      "checksTotal": null,
+      "checksWaitStartedAt": null,
+      "assignedAt": null,
+      "attempts": 0,
+      "retryGuidance": null,
+      "closedPrs": [],
+      "updatedAt": "2026-12-18T14:44:12.474Z"
+    },
+    {
+      "pieceId": "embedded-parser",
+      "ordinal": 3,
+      "title": "Parse every embedded PowerShell script",
+      "scope": "Add a generic Vitest test that imports the template and schema catalogs, gathers all Script/nxScript TestScript/GetScript/SetScript values plus PowerShell-bearing default values and examples, and parses every item with Parser.ParseInput in one labeled pwsh invocation. Remove the specialized template parser assertion only if generic coverage supersedes it.",
+      "acceptanceChecks": [
+        "Every Script and nxScript resource exported by the template catalog contributes all non-empty script properties.",
+        "PowerShell-bearing defaultValue and placeholder fields from the Script/nxScript schema catalog are included.",
+        "Failures identify the template or schema, resource, and property, and the test fails if no scripts are discovered."
+      ],
+      "dependsOn": [],
+      "state": "pending",
+      "blocker": null,
+      "issueNumber": null,
+      "issueId": null,
+      "issueUrl": null,
+      "prNumber": null,
+      "prUrl": null,
+      "headSha": null,
+      "headRef": null,
+      "roundsUsed": 0,
+      "openFindings": null,
+      "checks": null,
+      "checksPassed": null,
+      "checksTotal": null,
+      "checksWaitStartedAt": null,
+      "assignedAt": null,
+      "attempts": 0,
+      "retryGuidance": null,
+      "closedPrs": [],
+      "updatedAt": "2026-12-18T14:44:12.474Z"
+    },
+    {
+      "pieceId": "runtime-contracts",
+      "ordinal": 4,
+      "title": "Cover pure runtime helpers in existing tests",
+      "scope": "Extend e2e/test-official-runtime.ps1, which is already run through Vitest, with focused offline cases for pure runtime helpers including ConvertTo-McVersion and any uncovered edge cases of Get-McModuleManifest and Assert-McEvaluation. Do not add Pester or a parallel harness.",
+      "acceptanceChecks": [
+        "New runtime helper logic is exercised through the existing isolated module-scoped contract test.",
+        "Version normalization and invalid-version cases are covered for ConvertTo-McVersion.",
+        "Existing manifest and evaluation behavior remains covered and failures do not contact Azure or require native modules."
+      ],
+      "dependsOn": [
+        "analyzer-baseline"
+      ],
+      "state": "pending",
+      "blocker": null,
+      "issueNumber": null,
+      "issueId": null,
+      "issueUrl": null,
+      "prNumber": null,
+      "prUrl": null,
+      "headSha": null,
+      "headRef": null,
+      "roundsUsed": 0,
+      "openFindings": null,
+      "checks": null,
+      "checksPassed": null,
+      "checksTotal": null,
+      "checksWaitStartedAt": null,
+      "assignedAt": null,
+      "attempts": 0,
+      "retryGuidance": null,
+      "closedPrs": [],
+      "updatedAt": "2026-12-18T14:44:12.474Z"
+    },
+    {
+      "pieceId": "contributor-policy",
+      "ordinal": 5,
+      "title": "Document PowerShell quality requirements",
+      "scope": "Update CONTRIBUTING.md with the PSScriptAnalyzer command, generic embedded-script test command, existing real-host role, and an explicit requirement that new or changed runtime logic include focused unit tests.",
+      "acceptanceChecks": [
+        "Contributors can run the same analyzer settings and parser test used by CI.",
+        "The pull request checklist states that PowerShell runtime changes require unit tests.",
+        "The documentation explains that static and isolated tests complement rather than replace the real-host matrix."
+      ],
+      "dependsOn": [
+        "analyzer-ci",
+        "embedded-parser",
+        "runtime-contracts"
+      ],
+      "state": "pending",
+      "blocker": null,
+      "issueNumber": null,
+      "issueId": null,
+      "issueUrl": null,
+      "prNumber": null,
+      "prUrl": null,
+      "headSha": null,
+      "headRef": null,
+      "roundsUsed": 0,
+      "openFindings": null,
+      "checks": null,
+      "checksPassed": null,
+      "checksTotal": null,
+      "checksWaitStartedAt": null,
+      "assignedAt": null,
+      "attempts": 0,
+      "retryGuidance": null,
+      "closedPrs": [],
+      "updatedAt": "2026-12-18T14:44:12.474Z"
+    }
+  ],
   "sessions": [
     {
       "id": "96192125-a3a5-4006-be4d-a88166f2a86a",
@@ -304,6 +473,12 @@
       "kind": "state",
       "label": "Awaiting approval",
       "occurredAt": "2026-12-18T14:44:00.128Z"
+    },
+    {
+      "pieceId": null,
+      "kind": "state",
+      "label": "Working",
+      "occurredAt": "2026-12-18T14:44:12.476Z"
     }
   ]
 }
