@@ -14,7 +14,7 @@ import { TemplateGallery } from './TemplateGallery';
 import { ErrorBoundary } from './ErrorBoundary';
 import { useConfigStore } from '../store/configStore';
 import { generateBundle } from '../generators';
-import { validateOfficialConfig } from '../generators/officialProjectGenerator';
+import { generator, validateOfficialConfig } from '../generators/officialProjectGenerator';
 
 const App: React.FC = () => {
   const store = useConfigStore();
@@ -250,6 +250,17 @@ const App: React.FC = () => {
           onClose={() => setTemplateOpen(false)}
           onLoad={(config) => store.loadTemplate(config)}
         />
+
+        <footer style={{
+          padding: '8px 20px',
+          borderTop: '1px solid #e8e8e8',
+          background: '#fff',
+          color: '#666',
+          fontSize: '12px',
+          textAlign: 'right',
+        }}>
+          Azure MC Builder application version {generator.version}
+        </footer>
       </div>
     </FluentProvider>
   );

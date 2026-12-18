@@ -16,6 +16,9 @@ describe('every catalog resource through the sole authoring workflow', () => {
         expect(saved.platform).toBe(schema.platform);
         expect(saved.mode).toBe(mode);
         expect(saved.dependencies).toContainEqual({ name: schema.moduleName, version: schema.moduleVersion });
+        expect(saved.generator).toEqual(expect.objectContaining({
+          name: expect.any(String), version: expect.any(String), commit: expect.any(String),
+        }));
         expect(saved.project.policyId).toBe(config.project!.policyId);
         expect(saved.project).not.toHaveProperty('workflow');
         expect(files['Configuration.ps1']).toContain(`${schema.resourceName} 'Test${schema.resourceName}'`);
@@ -41,7 +44,12 @@ describe('saved templates and real browser downloads', () => {
       }
       const blob = await generateBundle(config);
       const zip = await JSZip.loadAsync(await blob.arrayBuffer());
+      const exported = JSON.parse(await zip.file('config.json')!.async('string'));
+      expect(exported.generator).toEqual(expect.objectContaining({
+        name: expect.any(String), version: expect.any(String), commit: expect.any(String),
+      }));
       const imported = parseConfiguration(await zip.file('config.json')!.async('string'));
+      expect(imported).not.toHaveProperty('generator');
       expect(imported.project).toEqual(config.project);
       expect(imported.resources.map(r => r.id)).toEqual(config.resources.map(r => r.id));
       const source = await zip.file('Configuration.ps1')!.async('string');

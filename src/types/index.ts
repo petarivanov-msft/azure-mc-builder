@@ -1,6 +1,12 @@
 export type Platform = 'Windows' | 'Linux';
 export type ConfigMode = 'Audit' | 'AuditAndSet';
 
+export interface GeneratorMetadata {
+  name: string;
+  version: string;
+  commit: string;
+}
+
 export interface ProjectSettings {
   schemaVersion: 2;
   policyId: string;
