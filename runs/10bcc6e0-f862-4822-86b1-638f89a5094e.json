@@ -14,9 +14,9 @@
     "deviceName": "18e27b63c72d",
     "epoch": 1,
     "claimedAt": "2026-12-18T13:54:06.970Z",
-    "lastHeartbeatAt": "2026-12-18T18:19:47.021Z"
+    "lastHeartbeatAt": "2026-12-18T18:20:15.023Z"
   },
-  "snapshotVersion": 810,
+  "snapshotVersion": 813,
   "updatedAt": "2026-12-18T18:19:45.770Z",
   "createdAt": "2026-12-18T13:54:06.970Z",
   "requester": {
@@ -1100,6 +1100,27 @@
       },
       "createdAt": "2026-12-18T18:12:35.844Z",
       "updatedAt": "2026-12-18T18:19:45.769Z"
+    },
+    {
+      "id": "25e21cae-f794-4a3a-9353-44145a99958c",
+      "pieceId": "repo-ci-foundations",
+      "role": "reviewer",
+      "workMode": "github_managed",
+      "model": "auto",
+      "reasoningEffort": null,
+      "sessionId": null,
+      "sessionUrl": null,
+      "headSha": "182b4e90bc1a1abf1788875e5e5ad96a28c3ae66",
+      "pendingTurnId": "mention:review:repo-ci-foundations:1",
+      "providerState": null,
+      "observedAt": null,
+      "readMarker": null,
+      "turnEndedAt": null,
+      "active": true,
+      "usageSource": null,
+      "usage": null,
+      "createdAt": "2026-12-18T18:20:13.785Z",
+      "updatedAt": "2026-12-18T18:20:13.785Z"
     }
   ],
   "reviewRounds": [
@@ -1283,6 +1304,26 @@
       "apiReviewFindingCount": null,
       "createdAt": "2026-12-18T14:54:48.209Z",
       "updatedAt": "2026-12-18T15:52:27.417Z"
+    },
+    {
+      "pieceId": "repo-ci-foundations",
+      "attempt": 1,
+      "headSha": "182b4e90bc1a1abf1788875e5e5ad96a28c3ae66",
+      "reviewerSession": "25e21cae-f794-4a3a-9353-44145a99958c",
+      "state": "reviewing",
+      "counted": false,
+      "verdict": null,
+      "commentId": null,
+      "followUpRef": null,
+      "apiReviewStatus": null,
+      "apiReviewHeadSha": null,
+      "apiReviewProviderRef": null,
+      "apiReviewRequestedAt": null,
+      "apiReviewCompletedAt": null,
+      "apiReviewReason": null,
+      "apiReviewFindingCount": null,
+      "createdAt": "2026-12-18T18:20:14.776Z",
+      "updatedAt": "2026-12-18T18:20:14.776Z"
     },
     {
       "pieceId": "runtime-publishing",
@@ -2410,6 +2451,18 @@
       "attempts": 1,
       "reservedAt": "2026-12-18T18:12:35.851Z",
       "updatedAt": "2026-12-18T18:12:36.927Z"
+    },
+    {
+      "id": "881df5b9-650d-471b-aa55-375b9cf6f741",
+      "pieceId": "repo-ci-foundations",
+      "kind": "post_comment",
+      "subject": "mention:review:repo-ci-foundations:1",
+      "state": "confirmed",
+      "providerRef": "7849477838",
+      "problemCode": null,
+      "attempts": 1,
+      "reservedAt": "2026-12-18T18:20:13.787Z",
+      "updatedAt": "2026-12-18T18:20:14.774Z"
     }
   ],
   "activity": [
@@ -2700,6 +2753,12 @@
       "kind": "effect",
       "label": "Posted a comment",
       "occurredAt": "2026-12-18T18:12:36.929Z"
+    },
+    {
+      "pieceId": "repo-ci-foundations",
+      "kind": "effect",
+      "label": "Posted a comment",
+      "occurredAt": "2026-12-18T18:20:14.775Z"
     }
   ]
 }
