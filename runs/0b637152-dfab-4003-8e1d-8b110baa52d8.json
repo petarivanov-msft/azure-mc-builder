@@ -14,10 +14,10 @@
     "deviceName": "18e27b63c72d",
     "epoch": 1,
     "claimedAt": "2026-12-18T14:37:43.596Z",
-    "lastHeartbeatAt": "2026-12-18T14:51:07.201Z"
+    "lastHeartbeatAt": "2026-12-18T14:51:35.206Z"
   },
-  "snapshotVersion": 61,
-  "updatedAt": "2026-12-18T14:44:12.475Z",
+  "snapshotVersion": 66,
+  "updatedAt": "2026-12-18T14:51:33.798Z",
   "createdAt": "2026-12-18T14:37:43.596Z",
   "requester": {
     "login": "petarivanov-msft",
@@ -64,7 +64,7 @@
     "pull": {
       "number": 83,
       "url": "https://github.com/petarivanov-msft/azure-mc-builder/pull/83",
-      "headSha": "f691ea71d4f85f430ab2240b2b3edc39817aa609",
+      "headSha": "bd4f6e1d08adcc7119d00b4311a1f0395b21935c",
       "draft": true
     }
   },
@@ -241,7 +241,7 @@
         "Any suppression is scoped to the affected code and records why the pattern is intentional."
       ],
       "dependsOn": [],
-      "state": "implementing",
+      "state": "in_review",
       "blocker": null,
       "issueNumber": null,
       "issueId": null,
@@ -260,7 +260,7 @@
       "attempts": 1,
       "retryGuidance": null,
       "closedPrs": [],
-      "updatedAt": "2026-12-18T14:44:19.881Z"
+      "updatedAt": "2026-12-18T14:51:33.799Z"
     },
     {
       "pieceId": "analyzer-ci",
@@ -435,19 +435,19 @@
       "sessionId": "e7ce2335-08ef-498e-a0c5-c0ba66094560",
       "sessionUrl": null,
       "headSha": "f691ea71d4f85f430ab2240b2b3edc39817aa609",
-      "pendingTurnId": "mention:implement:analyzer-baseline:1",
-      "providerState": "in_progress",
-      "observedAt": "2026-12-18T14:51:03.225Z",
+      "pendingTurnId": null,
+      "providerState": "completed",
+      "observedAt": "2026-12-18T14:51:33.309Z",
       "readMarker": 1797605093862,
-      "turnEndedAt": null,
-      "active": true,
+      "turnEndedAt": "2026-12-18T14:51:33.309Z",
+      "active": false,
       "usageSource": "tasks_api",
       "usage": {
-        "aiCredits": 46.818797,
+        "aiCredits": 47.216097,
         "premiumRequests": null
       },
       "createdAt": "2026-12-18T14:44:19.145Z",
-      "updatedAt": "2026-12-18T14:51:03.225Z"
+      "updatedAt": "2026-12-18T14:51:33.798Z"
     }
   ],
   "reviewRounds": [],
@@ -475,16 +475,16 @@
       "source": "tasks_api",
       "sourceId": "e7ce2335-08ef-498e-a0c5-c0ba66094560",
       "usage": {
-        "aiCredits": 29.713880000000003,
+        "aiCredits": 30.111179999999997,
         "premiumRequests": null
       },
       "sourceCoverage": {
-        "aiCredits": 46.818797,
+        "aiCredits": 47.216097,
         "premiumRequests": null
       },
-      "observationMarker": 1797605460486,
+      "observationMarker": 1797605490804,
       "createdAt": "2026-12-18T14:44:48.768Z",
-      "updatedAt": "2026-12-18T14:51:03.226Z"
+      "updatedAt": "2026-12-18T14:51:33.310Z"
     }
   ],
   "conflictStage": null,
