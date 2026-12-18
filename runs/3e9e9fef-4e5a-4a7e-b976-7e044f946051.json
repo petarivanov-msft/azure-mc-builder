@@ -14,9 +14,9 @@
     "deviceName": "18e27b63c72d",
     "epoch": 1,
     "claimedAt": "2026-12-18T13:54:18.719Z",
-    "lastHeartbeatAt": "2026-12-18T17:50:46.768Z"
+    "lastHeartbeatAt": "2026-12-18T17:51:18.782Z"
   },
-  "snapshotVersion": 501,
+  "snapshotVersion": 504,
   "updatedAt": "2026-12-18T17:50:46.105Z",
   "createdAt": "2026-12-18T13:54:18.719Z",
   "requester": {
@@ -726,6 +726,27 @@
       },
       "createdAt": "2026-12-18T17:45:10.792Z",
       "updatedAt": "2026-12-18T17:50:46.105Z"
+    },
+    {
+      "id": "f4ce702b-c96c-4ca5-b7cf-164ecc82abfd",
+      "pieceId": "policy-integration",
+      "role": "reviewer",
+      "workMode": "github_managed",
+      "model": "auto",
+      "reasoningEffort": null,
+      "sessionId": null,
+      "sessionUrl": null,
+      "headSha": "0b4faa2c66c6fa269385a39cdc6e343f7abf5cbb",
+      "pendingTurnId": "mention:review:policy-integration:3",
+      "providerState": null,
+      "observedAt": null,
+      "readMarker": null,
+      "turnEndedAt": null,
+      "active": true,
+      "usageSource": null,
+      "usage": null,
+      "createdAt": "2026-12-18T17:51:16.518Z",
+      "updatedAt": "2026-12-18T17:51:16.518Z"
     }
   ],
   "reviewRounds": [
@@ -1093,6 +1114,26 @@
       "apiReviewFindingCount": null,
       "createdAt": "2026-12-18T17:40:31.354Z",
       "updatedAt": "2026-12-18T17:45:11.642Z"
+    },
+    {
+      "pieceId": "policy-integration",
+      "attempt": 3,
+      "headSha": "0b4faa2c66c6fa269385a39cdc6e343f7abf5cbb",
+      "reviewerSession": "f4ce702b-c96c-4ca5-b7cf-164ecc82abfd",
+      "state": "reviewing",
+      "counted": false,
+      "verdict": null,
+      "commentId": null,
+      "followUpRef": null,
+      "apiReviewStatus": null,
+      "apiReviewHeadSha": null,
+      "apiReviewProviderRef": null,
+      "apiReviewRequestedAt": null,
+      "apiReviewCompletedAt": null,
+      "apiReviewReason": null,
+      "apiReviewFindingCount": null,
+      "createdAt": "2026-12-18T17:51:17.332Z",
+      "updatedAt": "2026-12-18T17:51:17.332Z"
     }
   ],
   "costCheckpoints": [
@@ -1625,6 +1666,18 @@
       "attempts": 1,
       "reservedAt": "2026-12-18T17:45:10.792Z",
       "updatedAt": "2026-12-18T17:45:11.640Z"
+    },
+    {
+      "id": "29dbbc88-06eb-454c-990c-0294945efd7d",
+      "pieceId": "policy-integration",
+      "kind": "post_comment",
+      "subject": "mention:review:policy-integration:3",
+      "state": "confirmed",
+      "providerRef": "7848774742",
+      "problemCode": null,
+      "attempts": 1,
+      "reservedAt": "2026-12-18T17:51:16.519Z",
+      "updatedAt": "2026-12-18T17:51:17.330Z"
     }
   ],
   "activity": [
@@ -1837,6 +1890,12 @@
       "kind": "effect",
       "label": "Posted a comment",
       "occurredAt": "2026-12-18T17:45:11.640Z"
+    },
+    {
+      "pieceId": "policy-integration",
+      "kind": "effect",
+      "label": "Posted a comment",
+      "occurredAt": "2026-12-18T17:51:17.331Z"
     }
   ]
 }
