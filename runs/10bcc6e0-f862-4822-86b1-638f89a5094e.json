@@ -14,9 +14,9 @@
     "deviceName": "18e27b63c72d",
     "epoch": 1,
     "claimedAt": "2026-12-18T13:54:06.970Z",
-    "lastHeartbeatAt": "2026-12-18T15:51:57.910Z"
+    "lastHeartbeatAt": "2026-12-18T15:52:27.913Z"
   },
-  "snapshotVersion": 324,
+  "snapshotVersion": 327,
   "updatedAt": "2026-12-18T15:49:50.611Z",
   "createdAt": "2026-12-18T13:54:06.970Z",
   "requester": {
@@ -347,7 +347,7 @@
         "Intentional schema differences are documented with a reason and pinned-module drift fails CI."
       ],
       "dependsOn": [],
-      "state": "in_review",
+      "state": "ready",
       "blocker": null,
       "issueNumber": null,
       "issueId": null,
@@ -357,8 +357,8 @@
       "headSha": null,
       "headRef": null,
       "roundsUsed": 2,
-      "openFindings": null,
-      "checks": "pending",
+      "openFindings": 1,
+      "checks": "failed",
       "checksPassed": 6,
       "checksTotal": 17,
       "checksWaitStartedAt": "2026-12-18T15:49:50.611Z",
@@ -366,7 +366,7 @@
       "attempts": 1,
       "retryGuidance": null,
       "closedPrs": [],
-      "updatedAt": "2026-12-18T15:51:55.870Z"
+      "updatedAt": "2026-12-18T15:52:27.416Z"
     },
     {
       "pieceId": "ui-safety",
@@ -865,7 +865,7 @@
       "attempt": 3,
       "headSha": "1920ba9a643715e7df74e14762974bd91a7e71db",
       "reviewerSession": "41c638cd-6322-42fc-88c5-e3be6151d473",
-      "state": "posted",
+      "state": "concluded",
       "counted": false,
       "verdict": {
         "schemaVersion": 2,
@@ -907,7 +907,7 @@
       "apiReviewReason": "TIMEOUT",
       "apiReviewFindingCount": null,
       "createdAt": "2026-12-18T14:54:48.209Z",
-      "updatedAt": "2026-12-18T15:42:13.182Z"
+      "updatedAt": "2026-12-18T15:52:27.417Z"
     }
   ],
   "costCheckpoints": [
