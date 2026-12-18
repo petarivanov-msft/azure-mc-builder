@@ -14,10 +14,10 @@
     "deviceName": "18e27b63c72d",
     "epoch": 1,
     "claimedAt": "2026-12-18T13:54:06.970Z",
-    "lastHeartbeatAt": "2026-12-18T16:56:00.969Z"
+    "lastHeartbeatAt": "2026-12-18T16:56:04.972Z"
   },
-  "snapshotVersion": 442,
-  "updatedAt": "2026-12-18T16:52:24.338Z",
+  "snapshotVersion": 447,
+  "updatedAt": "2026-12-18T16:56:03.058Z",
   "createdAt": "2026-12-18T13:54:06.970Z",
   "requester": {
     "login": "petarivanov-msft",
@@ -64,7 +64,7 @@
     "pull": {
       "number": 79,
       "url": "https://github.com/petarivanov-msft/azure-mc-builder/pull/79",
-      "headSha": "2f3e6e893513e2be26f63ff41b0c912506cc9c5d",
+      "headSha": "c14bbc67832e5989fd1008c383d78acc9dfebebd",
       "draft": true
     }
   },
@@ -787,19 +787,19 @@
       "sessionId": "d3d52318-3732-46be-ae9c-9a8208103c2e",
       "sessionUrl": null,
       "headSha": "2f3e6e893513e2be26f63ff41b0c912506cc9c5d",
-      "pendingTurnId": "mention:review:runtime-publishing:1",
-      "providerState": "in_progress",
-      "observedAt": "2026-12-18T16:55:30.754Z",
+      "pendingTurnId": null,
+      "providerState": "completed",
+      "observedAt": "2026-12-18T16:56:02.322Z",
       "readMarker": 1797612822405,
-      "turnEndedAt": null,
-      "active": true,
+      "turnEndedAt": "2026-12-18T16:56:02.321Z",
+      "active": false,
       "usageSource": "tasks_api",
       "usage": {
-        "aiCredits": 32.92076975,
+        "aiCredits": 33.12097045,
         "premiumRequests": null
       },
       "createdAt": "2026-12-18T16:52:54.257Z",
-      "updatedAt": "2026-12-18T16:55:30.754Z"
+      "updatedAt": "2026-12-18T16:56:03.057Z"
     }
   ],
   "reviewRounds": [
@@ -989,9 +989,68 @@
       "attempt": 1,
       "headSha": "2f3e6e893513e2be26f63ff41b0c912506cc9c5d",
       "reviewerSession": "ca318ca2-bcd5-49d5-a9e5-bfb324a2b957",
-      "state": "reviewing",
+      "state": "posted",
       "counted": false,
-      "verdict": null,
+      "verdict": {
+        "schemaVersion": 2,
+        "pieceId": "runtime-publishing",
+        "round": 1,
+        "headSha": "2f3e6e893513e2be26f63ff41b0c912506cc9c5d",
+        "verdict": "changes_requested",
+        "criteriaChecks": [
+          {
+            "index": 1,
+            "status": "fail",
+            "evidence": "Initialize-McTools resolves locked manifests and imports GuestConfiguration, but does not verify module-tree digests or available signatures before module code executes. scripts/toolchain.lock.json contains versions and only GuestConfiguration's compatibility patch has source digests."
+          },
+          {
+            "index": 2,
+            "status": "pass",
+            "evidence": "Runtime regressions cover SAS and user-assigned managed-identity paths, subscription and management-group policy scope, and verify that no automatic role grant is performed. Documentation describes owner-provisioned storage access."
+          },
+          {
+            "index": 3,
+            "status": "pass",
+            "evidence": "The WhatIf regression asserts no storage CLI writes; publishing tests verify credentials are absent from logs and reject tampered uploaded bytes before policy definition publication."
+          },
+          {
+            "index": 4,
+            "status": "fail",
+            "evidence": "The scheduled workflow publishes and republishes but does not exercise a release change/guard, does not remove its empty container, and no workflow or script makes toolchain drift visible. The current sandbox run had zero jobs and yielded no live qualification evidence."
+          },
+          {
+            "index": 5,
+            "status": "pass",
+            "evidence": "README.md and SECURITY.md document archived PSDscResources and the prerelease Linux compiler; the PowerShell 7.6 floor is documented and checked in CI; the GuestConfiguration patch is digest-guarded; and non-en-US AuditPolicySubcategory evaluation is refused with regression coverage."
+          }
+        ],
+        "findings": [
+          {
+            "severity": "high",
+            "criterionIndex": 1,
+            "path": "scripts/McBuilder.psm1",
+            "line": 141,
+            "summary": "Locked module versions are resolved but restored module contents and signatures are not verified before execution.",
+            "suggestion": "Record and verify the pinned module content digests and validate available signatures before importing or executing restored modules. Add a regression proving that modified cached module content is rejected before its code runs."
+          },
+          {
+            "severity": "medium",
+            "criterionIndex": 4,
+            "path": ".github/workflows/azure-publish-sandbox.yml",
+            "line": 47,
+            "summary": "The OIDC qualification publishes and republishes only the same release; it never exercises the release guard, and cleanup leaves the sandbox container behind.",
+            "suggestion": "Add a safe release-change guard check to the sandbox flow and delete the now-empty sandbox container during cleanup, checking the CLI exit status."
+          },
+          {
+            "severity": "medium",
+            "criterionIndex": 4,
+            "path": "scripts/toolchain.lock.json",
+            "line": 1,
+            "summary": "The toolchain lock has no scheduled drift or patch-obsolescence signal, so updates to pinned dependencies and the compatibility patch can remain invisible.",
+            "suggestion": "Add an automated scheduled check that reports newer compatible tool versions and detects when the GuestConfiguration compatibility patch is obsolete."
+          }
+        ]
+      },
       "commentId": null,
       "followUpRef": null,
       "apiReviewStatus": null,
@@ -1002,7 +1061,7 @@
       "apiReviewReason": null,
       "apiReviewFindingCount": null,
       "createdAt": "2026-12-18T16:52:55.620Z",
-      "updatedAt": "2026-12-18T16:52:55.620Z"
+      "updatedAt": "2026-12-18T16:56:03.058Z"
     }
   ],
   "costCheckpoints": [
@@ -1165,16 +1224,16 @@
       "source": "tasks_api",
       "sourceId": "d3d52318-3732-46be-ae9c-9a8208103c2e",
       "usage": {
-        "aiCredits": 1.856148349999998,
+        "aiCredits": 2.0563490500000015,
         "premiumRequests": null
       },
       "sourceCoverage": {
-        "aiCredits": 32.92076975,
+        "aiCredits": 33.12097045,
         "premiumRequests": null
       },
-      "observationMarker": 1797612927575,
+      "observationMarker": 1797612959026,
       "createdAt": "2026-12-18T16:53:26.997Z",
-      "updatedAt": "2026-12-18T16:55:30.755Z"
+      "updatedAt": "2026-12-18T16:56:02.323Z"
     }
   ],
   "conflictStage": null,
