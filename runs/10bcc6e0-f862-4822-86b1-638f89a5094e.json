@@ -14,10 +14,10 @@
     "deviceName": "18e27b63c72d",
     "epoch": 1,
     "claimedAt": "2026-12-18T13:54:06.970Z",
-    "lastHeartbeatAt": "2026-12-18T18:11:34.949Z"
+    "lastHeartbeatAt": "2026-12-18T18:11:38.950Z"
   },
-  "snapshotVersion": 770,
-  "updatedAt": "2026-12-18T18:08:02.432Z",
+  "snapshotVersion": 773,
+  "updatedAt": "2026-12-18T18:11:35.574Z",
   "createdAt": "2026-12-18T13:54:06.970Z",
   "requester": {
     "login": "petarivanov-msft",
@@ -64,7 +64,7 @@
     "pull": {
       "number": 79,
       "url": "https://github.com/petarivanov-msft/azure-mc-builder/pull/79",
-      "headSha": "0ce2206d5482e88b0be40f74e4b1ec5d10c81caf",
+      "headSha": "13860daac52ac3c4304e78472c5c7ccb635d41f7",
       "draft": true
     }
   },
@@ -1062,19 +1062,19 @@
       "sessionId": "d3d52318-3732-46be-ae9c-9a8208103c2e",
       "sessionUrl": null,
       "headSha": "0ce2206d5482e88b0be40f74e4b1ec5d10c81caf",
-      "pendingTurnId": "mention:review:template-safety:3",
+      "pendingTurnId": null,
       "providerState": "completed",
       "observedAt": "2026-12-18T18:11:34.874Z",
       "readMarker": 1797617358737,
       "turnEndedAt": "2026-12-18T18:11:34.874Z",
-      "active": true,
+      "active": false,
       "usageSource": "tasks_api",
       "usage": {
         "aiCredits": 301.3419706,
         "premiumRequests": null
       },
       "createdAt": "2026-12-18T18:08:33.661Z",
-      "updatedAt": "2026-12-18T18:11:34.874Z"
+      "updatedAt": "2026-12-18T18:11:35.574Z"
     }
   ],
   "reviewRounds": [
@@ -1657,9 +1657,55 @@
       "attempt": 3,
       "headSha": "0ce2206d5482e88b0be40f74e4b1ec5d10c81caf",
       "reviewerSession": "62fafcbd-b9f8-48e0-bb11-bc30fdb88aff",
-      "state": "reviewing",
+      "state": "posted",
       "counted": false,
-      "verdict": null,
+      "verdict": {
+        "schemaVersion": 2,
+        "pieceId": "template-safety",
+        "round": 3,
+        "headSha": "0ce2206d5482e88b0be40f74e4b1ec5d10c81caf",
+        "verdict": "changes_requested",
+        "criteriaChecks": [
+          {
+            "index": 1,
+            "status": "fail",
+            "evidence": "Match rules now fail closed and Include scenarios exist, but the generated package's behavior in both Include directions has not been qualified on Ubuntu, Debian, and Azure Linux."
+          },
+          {
+            "index": 2,
+            "status": "fail",
+            "evidence": "The rollback test still mocks sysctl and uses a temporary file; no disposable-host assignment, real runtime and persistent rollback, or reboot test was added or run."
+          },
+          {
+            "index": 3,
+            "status": "pass",
+            "evidence": "CIS and Network Security claims are qualified, stock-host expectations are listed, and the world-writable check's paths, depth and regular-file-only scope are stated in the gallery and documentation."
+          },
+          {
+            "index": 4,
+            "status": "pass",
+            "evidence": "The corrected SSH, sysctl, scripted audit and UID checks use shared check sources for TestScript and GetScript."
+          }
+        ],
+        "findings": [
+          {
+            "severity": "medium",
+            "criterionIndex": 1,
+            "path": "e2e/linux/behavior.ps1",
+            "line": 66,
+            "summary": "The real-package Include scenarios and new Match scenarios have not been successfully run on the three required supported Linux families. Mocked scripts and direct OpenSSH probes do not establish the Machine Configuration resource verdicts across those hosts.",
+            "suggestion": "Run the existing compliant and drifted Include and Match behavior scenarios through the official package on disposable systemd Ubuntu, Debian, and Azure Linux hosts with the supported PowerShell and pinned modules, and record the results."
+          },
+          {
+            "severity": "medium",
+            "criterionIndex": 2,
+            "path": "src/generators/__tests__/linuxTemplates.test.ts",
+            "line": 214,
+            "summary": "Rollback coverage remains a simulation that replaces sysctl and restores a temporary file. It cannot verify assignment removal, real kernel and persistent settings, or the documented post-reboot result.",
+            "suggestion": "Add and run a disposable-host test that records actual values and configuration, applies assignment and remediation, removes the assignment, follows the documented rollback, and verifies runtime and persistent state including after reboot."
+          }
+        ]
+      },
       "commentId": null,
       "followUpRef": null,
       "apiReviewStatus": null,
@@ -1670,7 +1716,7 @@
       "apiReviewReason": null,
       "apiReviewFindingCount": null,
       "createdAt": "2026-12-18T18:08:35.023Z",
-      "updatedAt": "2026-12-18T18:08:35.023Z"
+      "updatedAt": "2026-12-18T18:11:35.576Z"
     }
   ],
   "costCheckpoints": [
