@@ -14,9 +14,9 @@
     "deviceName": "18e27b63c72d",
     "epoch": 1,
     "claimedAt": "2026-12-18T13:54:18.719Z",
-    "lastHeartbeatAt": "2026-12-18T14:23:20.805Z"
+    "lastHeartbeatAt": "2026-12-18T14:23:54.811Z"
   },
-  "snapshotVersion": 128,
+  "snapshotVersion": 134,
   "updatedAt": "2026-12-18T14:23:20.713Z",
   "createdAt": "2026-12-18T13:54:18.719Z",
   "requester": {
@@ -246,7 +246,7 @@
         "Parameter targets follow resource removal and cloning without stale references"
       ],
       "dependsOn": [],
-      "state": "in_review",
+      "state": "revising",
       "blocker": null,
       "issueNumber": null,
       "issueId": null,
@@ -255,17 +255,17 @@
       "prUrl": null,
       "headSha": null,
       "headRef": null,
-      "roundsUsed": 0,
+      "roundsUsed": 1,
       "openFindings": null,
-      "checks": null,
-      "checksPassed": null,
-      "checksTotal": null,
+      "checks": "awaiting_approval",
+      "checksPassed": 3,
+      "checksTotal": 3,
       "checksWaitStartedAt": null,
       "assignedAt": "2026-12-18T14:00:20.361Z",
       "attempts": 1,
       "retryGuidance": null,
       "closedPrs": [],
-      "updatedAt": "2026-12-18T14:14:40.228Z"
+      "updatedAt": "2026-12-18T14:23:52.898Z"
     },
     {
       "pieceId": "parameter-editor",
@@ -451,6 +451,27 @@
       },
       "createdAt": "2026-12-18T14:15:11.381Z",
       "updatedAt": "2026-12-18T14:23:20.713Z"
+    },
+    {
+      "id": "87b5427f-6c88-4623-a1f4-2a155c72c4ad",
+      "pieceId": "parameter-model",
+      "role": "implementer",
+      "workMode": "github_managed",
+      "model": "auto",
+      "reasoningEffort": null,
+      "sessionId": null,
+      "sessionUrl": null,
+      "headSha": "b0d3ee9c2d5f35aa9c21cafdd3b222d2b368637f",
+      "pendingTurnId": "mention:fix:parameter-model:1",
+      "providerState": null,
+      "observedAt": null,
+      "readMarker": null,
+      "turnEndedAt": null,
+      "active": true,
+      "usageSource": null,
+      "usage": null,
+      "createdAt": "2026-12-18T14:23:52.176Z",
+      "updatedAt": "2026-12-18T14:23:52.176Z"
     }
   ],
   "reviewRounds": [
@@ -459,8 +480,8 @@
       "attempt": 1,
       "headSha": "8ff7caace59e9aeef201c3f3cea48db64b7d542d",
       "reviewerSession": "72aaa236-1aa8-453f-a3c1-0e6cf8e79632",
-      "state": "posted",
-      "counted": false,
+      "state": "followed_up",
+      "counted": true,
       "verdict": {
         "schemaVersion": 2,
         "pieceId": "parameter-model",
@@ -510,7 +531,7 @@
       "apiReviewReason": null,
       "apiReviewFindingCount": null,
       "createdAt": "2026-12-18T14:15:12.556Z",
-      "updatedAt": "2026-12-18T14:23:20.714Z"
+      "updatedAt": "2026-12-18T14:23:52.898Z"
     }
   ],
   "costCheckpoints": [
@@ -616,6 +637,30 @@
       "attempts": 1,
       "reservedAt": "2026-12-18T14:15:11.388Z",
       "updatedAt": "2026-12-18T14:15:12.547Z"
+    },
+    {
+      "id": "3b2ed041-934c-472a-bcd5-ecaea255a1f0",
+      "pieceId": "parameter-model",
+      "kind": "approve_workflow_run",
+      "subject": "approve:50314344643:b0d3ee9c2d5f35aa9c21cafdd3b222d2b368637f",
+      "state": "failed",
+      "providerRef": null,
+      "problemCode": "ACCESS_DENIED",
+      "attempts": 1,
+      "reservedAt": "2026-12-18T14:23:48.828Z",
+      "updatedAt": "2026-12-18T14:23:49.083Z"
+    },
+    {
+      "id": "eec5bb74-d1d7-4112-bf4a-6c7f7c447947",
+      "pieceId": "parameter-model",
+      "kind": "post_comment",
+      "subject": "mention:fix:parameter-model:1",
+      "state": "confirmed",
+      "providerRef": "7843185555",
+      "problemCode": null,
+      "attempts": 1,
+      "reservedAt": "2026-12-18T14:23:52.180Z",
+      "updatedAt": "2026-12-18T14:23:52.892Z"
     }
   ],
   "activity": [
@@ -654,6 +699,12 @@
       "kind": "effect",
       "label": "Posted a comment",
       "occurredAt": "2026-12-18T14:15:12.549Z"
+    },
+    {
+      "pieceId": "parameter-model",
+      "kind": "effect",
+      "label": "Posted a comment",
+      "occurredAt": "2026-12-18T14:23:52.893Z"
     }
   ]
 }
