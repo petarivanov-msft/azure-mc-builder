@@ -14,10 +14,10 @@
     "deviceName": "18e27b63c72d",
     "epoch": 1,
     "claimedAt": "2026-12-18T15:53:26.011Z",
-    "lastHeartbeatAt": "2026-12-18T16:53:38.952Z"
+    "lastHeartbeatAt": "2026-12-18T16:57:28.988Z"
   },
-  "snapshotVersion": 72,
-  "updatedAt": "2026-12-18T16:52:31.526Z",
+  "snapshotVersion": 81,
+  "updatedAt": "2026-12-18T16:57:28.864Z",
   "createdAt": "2026-12-18T15:53:26.011Z",
   "requester": {
     "login": "petarivanov-msft",
@@ -55,10 +55,10 @@
     }
   },
   "status": {
-    "state": "planning",
-    "resumeState": null,
-    "attentionCode": null,
-    "attentionNote": null,
+    "state": "needs_attention",
+    "resumeState": "planning",
+    "attentionCode": "PLANNING_FAILED",
+    "attentionNote": "The bundled validator command was blocked twice by the Software Factory workspace policy, even after the requested retry. May I proceed using `submit_plan`'s built-in validation (after independent structural checks), or should this run remain blocked until the bundled command is allowlisted?",
     "pendingFeedback": "Allow the validator invocation and retry",
     "planCorrectionUsed": false,
     "pull": null
@@ -127,16 +127,19 @@
       "sessionId": "f0c1850c-6040-4f43-a639-3477b0ca9044",
       "sessionUrl": null,
       "headSha": "7f5311f7b45388d53c23c0c1b73dd837c1f9a273",
-      "pendingTurnId": "planner_initial",
-      "providerState": "in_progress",
-      "observedAt": "2026-12-18T16:53:37.686Z",
+      "pendingTurnId": null,
+      "providerState": "failed",
+      "observedAt": "2026-12-18T16:57:24.849Z",
       "readMarker": null,
-      "turnEndedAt": null,
-      "active": true,
-      "usageSource": null,
-      "usage": null,
+      "turnEndedAt": "2026-12-18T16:57:24.849Z",
+      "active": false,
+      "usageSource": "sdk",
+      "usage": {
+        "aiCredits": 9.63865,
+        "premiumRequests": 1
+      },
       "createdAt": "2026-12-18T16:52:37.532Z",
-      "updatedAt": "2026-12-18T16:53:37.686Z"
+      "updatedAt": "2026-12-18T16:57:28.863Z"
     }
   ],
   "reviewRounds": [],
@@ -174,6 +177,23 @@
       "observationMarker": 1797611843173,
       "createdAt": "2026-12-18T16:37:23.176Z",
       "updatedAt": "2026-12-18T16:37:23.176Z"
+    },
+    {
+      "stage": "planning",
+      "runSessionId": "f66864d3-3bde-43f9-8533-1534b4101a9f",
+      "source": "sdk",
+      "sourceId": "f0c1850c-6040-4f43-a639-3477b0ca9044",
+      "usage": {
+        "aiCredits": 9.63865,
+        "premiumRequests": 1
+      },
+      "sourceCoverage": {
+        "aiCredits": 9.63865,
+        "premiumRequests": 1
+      },
+      "observationMarker": 1797613044849,
+      "createdAt": "2026-12-18T16:57:24.850Z",
+      "updatedAt": "2026-12-18T16:57:24.850Z"
     }
   ],
   "conflictStage": null,
@@ -497,6 +517,42 @@
       "kind": "tool",
       "label": "Searched",
       "occurredAt": "2026-12-18T16:53:37.686Z"
+    },
+    {
+      "pieceId": null,
+      "kind": "tool",
+      "label": "Ran a command",
+      "occurredAt": "2026-12-18T16:55:08.464Z"
+    },
+    {
+      "pieceId": null,
+      "kind": "tool",
+      "label": "Edited files",
+      "occurredAt": "2026-12-18T16:56:49.095Z"
+    },
+    {
+      "pieceId": null,
+      "kind": "tool",
+      "label": "Ran a command",
+      "occurredAt": "2026-12-18T16:56:54.090Z"
+    },
+    {
+      "pieceId": null,
+      "kind": "tool",
+      "label": "Used a tool",
+      "occurredAt": "2026-12-18T16:57:24.810Z"
+    },
+    {
+      "pieceId": null,
+      "kind": "note",
+      "label": "Waiting for requester input",
+      "occurredAt": "2026-12-18T16:57:24.812Z"
+    },
+    {
+      "pieceId": null,
+      "kind": "state",
+      "label": "Needs attention",
+      "occurredAt": "2026-12-18T16:57:28.864Z"
     }
   ]
 }
