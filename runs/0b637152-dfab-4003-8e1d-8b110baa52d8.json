@@ -14,10 +14,10 @@
     "deviceName": "18e27b63c72d",
     "epoch": 1,
     "claimedAt": "2026-12-18T14:37:43.596Z",
-    "lastHeartbeatAt": "2026-12-18T17:59:12.854Z"
+    "lastHeartbeatAt": "2026-12-18T17:59:44.858Z"
   },
-  "snapshotVersion": 335,
-  "updatedAt": "2026-12-18T17:55:38.203Z",
+  "snapshotVersion": 340,
+  "updatedAt": "2026-12-18T17:59:43.739Z",
   "createdAt": "2026-12-18T14:37:43.596Z",
   "requester": {
     "login": "petarivanov-msft",
@@ -64,7 +64,7 @@
     "pull": {
       "number": 83,
       "url": "https://github.com/petarivanov-msft/azure-mc-builder/pull/83",
-      "headSha": "643c4170a2e26e3fe78ef937fde9b2adc617d9ab",
+      "headSha": "f646064afee2b9c55752af632fb91b3610706b78",
       "draft": true
     }
   },
@@ -660,19 +660,19 @@
       "sessionId": "83fd8f11-0fe6-43d0-a63e-f36a523aa846",
       "sessionUrl": null,
       "headSha": "643c4170a2e26e3fe78ef937fde9b2adc617d9ab",
-      "pendingTurnId": "mention:review:runtime-contracts:2",
-      "providerState": "in_progress",
-      "observedAt": "2026-12-18T17:59:09.524Z",
+      "pendingTurnId": null,
+      "providerState": "completed",
+      "observedAt": "2026-12-18T17:59:43.047Z",
       "readMarker": 1797616614550,
-      "turnEndedAt": null,
-      "active": true,
+      "turnEndedAt": "2026-12-18T17:59:43.046Z",
+      "active": false,
       "usageSource": "tasks_api",
       "usage": {
-        "aiCredits": 31.6339226,
+        "aiCredits": 35.4806466,
         "premiumRequests": null
       },
       "createdAt": "2026-12-18T17:56:07.917Z",
-      "updatedAt": "2026-12-18T17:59:09.524Z"
+      "updatedAt": "2026-12-18T17:59:43.738Z"
     }
   ],
   "reviewRounds": [
@@ -865,9 +865,33 @@
       "attempt": 2,
       "headSha": "643c4170a2e26e3fe78ef937fde9b2adc617d9ab",
       "reviewerSession": "22345559-50da-405a-a382-2c18e4de7b73",
-      "state": "reviewing",
+      "state": "posted",
       "counted": false,
-      "verdict": null,
+      "verdict": {
+        "schemaVersion": 2,
+        "pieceId": "runtime-contracts",
+        "round": 2,
+        "headSha": "643c4170a2e26e3fe78ef937fde9b2adc617d9ab",
+        "verdict": "approve",
+        "criteriaChecks": [
+          {
+            "index": 1,
+            "status": "pass",
+            "evidence": "Vitest invokes the existing PowerShell contract against a temporary generated project; the new helper assertions execute in the imported module scope."
+          },
+          {
+            "index": 2,
+            "status": "pass",
+            "evidence": "The contract covers two-, three-, and four-part normalization, prerelease suffixes, and malformed or empty versions; the targeted suite passed."
+          },
+          {
+            "index": 3,
+            "status": "pass",
+            "evidence": "Existing manifest and evaluation assertions remain, and empty-reasons ID checks now reject missing resources. The targeted 17-test suite passed with local fixtures and mocks."
+          }
+        ],
+        "findings": []
+      },
       "commentId": null,
       "followUpRef": null,
       "apiReviewStatus": null,
@@ -878,7 +902,7 @@
       "apiReviewReason": null,
       "apiReviewFindingCount": null,
       "createdAt": "2026-12-18T17:56:08.664Z",
-      "updatedAt": "2026-12-18T17:56:08.664Z"
+      "updatedAt": "2026-12-18T17:59:43.740Z"
     }
   ],
   "costCheckpoints": [
@@ -1058,16 +1082,16 @@
       "source": "tasks_api",
       "sourceId": "83fd8f11-0fe6-43d0-a63e-f36a523aa846",
       "usage": {
-        "aiCredits": 4.756468499999997,
+        "aiCredits": 8.603192499999999,
         "premiumRequests": null
       },
       "sourceCoverage": {
-        "aiCredits": 31.6339226,
+        "aiCredits": 35.4806466,
         "premiumRequests": null
       },
-      "observationMarker": 1797616745385,
+      "observationMarker": 1797616775864,
       "createdAt": "2026-12-18T17:56:37.667Z",
-      "updatedAt": "2026-12-18T17:59:09.525Z"
+      "updatedAt": "2026-12-18T17:59:43.047Z"
     }
   ],
   "conflictStage": null,
