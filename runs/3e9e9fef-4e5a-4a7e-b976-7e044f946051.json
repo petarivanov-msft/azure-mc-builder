@@ -14,10 +14,10 @@
     "deviceName": "18e27b63c72d",
     "epoch": 1,
     "claimedAt": "2026-12-18T13:54:18.719Z",
-    "lastHeartbeatAt": "2026-12-18T14:37:34.951Z"
+    "lastHeartbeatAt": "2026-12-18T14:37:38.952Z"
   },
-  "snapshotVersion": 187,
-  "updatedAt": "2026-12-18T14:30:57.922Z",
+  "snapshotVersion": 190,
+  "updatedAt": "2026-12-18T14:37:35.366Z",
   "createdAt": "2026-12-18T13:54:18.719Z",
   "requester": {
     "login": "petarivanov-msft",
@@ -64,7 +64,7 @@
     "pull": {
       "number": 80,
       "url": "https://github.com/petarivanov-msft/azure-mc-builder/pull/80",
-      "headSha": "c2a43c83ab0e6a09197c7c9f0adab6f9ac642fed",
+      "headSha": "3f606afafa02bee9db56d95530bbd4499aa2a72b",
       "draft": true
     }
   },
@@ -488,19 +488,19 @@
       "sessionId": "71853759-f179-4923-ad27-9c685b2321f3",
       "sessionUrl": null,
       "headSha": "c2a43c83ab0e6a09197c7c9f0adab6f9ac642fed",
-      "pendingTurnId": "mention:review:parameter-model:2",
+      "pendingTurnId": null,
       "providerState": "completed",
       "observedAt": "2026-12-18T14:37:34.646Z",
       "readMarker": 1797604335357,
       "turnEndedAt": "2026-12-18T14:37:34.645Z",
-      "active": true,
+      "active": false,
       "usageSource": "tasks_api",
       "usage": {
         "aiCredits": 132.175343,
         "premiumRequests": null
       },
       "createdAt": "2026-12-18T14:31:28.176Z",
-      "updatedAt": "2026-12-18T14:37:34.646Z"
+      "updatedAt": "2026-12-18T14:37:35.365Z"
     }
   ],
   "reviewRounds": [
@@ -567,9 +567,38 @@
       "attempt": 2,
       "headSha": "c2a43c83ab0e6a09197c7c9f0adab6f9ac642fed",
       "reviewerSession": "66533a51-5291-438f-a5bc-699fda9f2ea8",
-      "state": "reviewing",
+      "state": "posted",
       "counted": false,
-      "verdict": null,
+      "verdict": {
+        "schemaVersion": 2,
+        "pieceId": "parameter-model",
+        "round": 2,
+        "headSha": "c2a43c83ab0e6a09197c7c9f0adab6f9ac642fed",
+        "verdict": "approve",
+        "criteriaChecks": [
+          {
+            "index": 1,
+            "status": "pass",
+            "evidence": "parseConfiguration initializes parameters to [] and only reads a present field."
+          },
+          {
+            "index": 2,
+            "status": "pass",
+            "evidence": "Store, persistence, official config.json, and ZIP round-trip tests preserve all parameter fields and history state."
+          },
+          {
+            "index": 3,
+            "status": "pass",
+            "evidence": "Central validation rejects malformed, duplicate, dangling, unsupported, enum-invalid, default-mismatched, and empty-ID parameters."
+          },
+          {
+            "index": 4,
+            "status": "pass",
+            "evidence": "Stable targetResourceId handling survives rename and property updates; platform/resource deletion cleans references and cloning stays on the original target."
+          }
+        ],
+        "findings": []
+      },
       "commentId": null,
       "followUpRef": null,
       "apiReviewStatus": null,
@@ -580,7 +609,7 @@
       "apiReviewReason": null,
       "apiReviewFindingCount": null,
       "createdAt": "2026-12-18T14:31:28.983Z",
-      "updatedAt": "2026-12-18T14:31:28.983Z"
+      "updatedAt": "2026-12-18T14:37:35.367Z"
     }
   ],
   "costCheckpoints": [
