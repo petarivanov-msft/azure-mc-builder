@@ -14,9 +14,9 @@
     "deviceName": "18e27b63c72d",
     "epoch": 1,
     "claimedAt": "2026-12-18T13:55:22.360Z",
-    "lastHeartbeatAt": "2026-12-18T16:04:28.300Z"
+    "lastHeartbeatAt": "2026-12-18T16:04:32.299Z"
   },
-  "snapshotVersion": 214,
+  "snapshotVersion": 216,
   "updatedAt": "2026-12-18T15:49:23.531Z",
   "createdAt": "2026-12-18T13:55:22.360Z",
   "requester": {
@@ -565,14 +565,17 @@
       "headSha": "9720b5672b1f52ea42f75a63baed64756651505c",
       "pendingTurnId": "mention:implement:node-cli:1",
       "providerState": "in_progress",
-      "observedAt": "2026-12-18T16:03:57.410Z",
+      "observedAt": "2026-12-18T16:04:29.262Z",
       "readMarker": 1797609819533,
       "turnEndedAt": null,
       "active": true,
-      "usageSource": null,
-      "usage": null,
+      "usageSource": "tasks_api",
+      "usage": {
+        "aiCredits": 3.288734,
+        "premiumRequests": null
+      },
       "createdAt": "2026-12-18T16:02:55.733Z",
-      "updatedAt": "2026-12-18T16:03:57.410Z"
+      "updatedAt": "2026-12-18T16:04:29.262Z"
     }
   ],
   "reviewRounds": [
@@ -851,6 +854,23 @@
       "observationMarker": 1797606917759,
       "createdAt": "2026-12-18T15:13:18.546Z",
       "updatedAt": "2026-12-18T15:15:21.414Z"
+    },
+    {
+      "stage": "implementation",
+      "runSessionId": "6a2f21c9-214a-48c3-a53d-040192d01211",
+      "source": "tasks_api",
+      "sourceId": "449390d6-8c68-47f1-b3a4-6cfd55170000",
+      "usage": {
+        "aiCredits": 3.288734,
+        "premiumRequests": null
+      },
+      "sourceCoverage": {
+        "aiCredits": 3.288734,
+        "premiumRequests": null
+      },
+      "observationMarker": 1797609864210,
+      "createdAt": "2026-12-18T16:04:29.263Z",
+      "updatedAt": "2026-12-18T16:04:29.263Z"
     }
   ],
   "conflictStage": null,
