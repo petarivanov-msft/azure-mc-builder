@@ -1,0 +1,75 @@
+{
+  "schemaVersion": 1,
+  "kind": "software-factory-run",
+  "runId": "f2c76e89-4b0c-4176-882f-ba8663db230a",
+  "provider": "github",
+  "repository": {
+    "repositoryId": "1189778435",
+    "owner": "petarivanov-msft",
+    "name": "azure-mc-builder",
+    "defaultBranch": "main"
+  },
+  "ownership": {
+    "deviceId": "1c555d24-7d97-45de-8e07-384608bed970",
+    "deviceName": "18e27b63c72d",
+    "epoch": 1,
+    "claimedAt": "2026-12-18T17:19:06.570Z",
+    "lastHeartbeatAt": "2026-12-18T17:19:08.229Z"
+  },
+  "snapshotVersion": 1,
+  "updatedAt": "2026-12-18T17:19:06.570Z",
+  "createdAt": "2026-12-18T17:19:06.570Z",
+  "requester": {
+    "login": "petarivanov-msft",
+    "githubId": "35989401"
+  },
+  "workItem": {
+    "key": "85",
+    "parentIssueNumber": 85,
+    "title": "Add path-based filtering and per-OS jobs to CI/CD to cut unnecessary runtime",
+    "issueUrl": "https://github.com/petarivanov-msft/azure-mc-builder/issues/85"
+  },
+  "config": {
+    "workMode": "factory_managed",
+    "customInstructions": null,
+    "planner": {
+      "model": "mai-code-2",
+      "reasoningEffort": null
+    },
+    "implementer": {
+      "model": "mai-code-2",
+      "reasoningEffort": null
+    },
+    "reviewer": {
+      "model": "mai-code-2",
+      "reasoningEffort": null,
+      "sameFamily": true
+    },
+    "merger": {
+      "model": "mai-code-2",
+      "reasoningEffort": null
+    },
+    "conflictLimits": {
+      "maxAttempts": 3,
+      "timeoutMs": 1800000
+    }
+  },
+  "status": {
+    "state": "planning",
+    "resumeState": null,
+    "attentionCode": null,
+    "attentionNote": null,
+    "pendingFeedback": null,
+    "planCorrectionUsed": false,
+    "pull": null
+  },
+  "revisions": [],
+  "pieces": [],
+  "sessions": [],
+  "reviewRounds": [],
+  "costCheckpoints": [],
+  "conflictStage": null,
+  "conflictAttempts": [],
+  "effects": [],
+  "activity": []
+}

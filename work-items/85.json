@@ -9,12 +9,19 @@
   "createdInFactory": true,
   "origin": "composer",
   "createdAt": "2026-12-18T17:19:03.000Z",
-  "updatedAt": "2026-12-18T17:19:03.995Z",
+  "updatedAt": "2026-12-18T17:19:06.572Z",
   "createdBy": {
     "ownerAlias": "petarivanov-msft",
     "deviceId": "1c555d24-7d97-45de-8e07-384608bed970",
     "deviceName": "18e27b63c72d"
   },
   "attachments": [],
-  "runs": []
+  "runs": [
+    {
+      "runId": "f2c76e89-4b0c-4176-882f-ba8663db230a",
+      "relation": "parent",
+      "state": "planning",
+      "startedAt": "2026-12-18T17:19:06.570Z"
+    }
+  ]
 }
