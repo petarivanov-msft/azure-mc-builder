@@ -51,6 +51,25 @@ provides editor IntelliSense and validation for hand-authored configuration file
 }
 ```
 
+### Headless CLI
+
+From a checkout, run `npm ci` to install dependencies and build the CLI. The package is private and is
+not published to npm. Use Node.js 20.19+ or 22.12+ as required by the build tooling.
+
+```sh
+npx mc-builder list-templates
+npx mc-builder validate --config config.json
+npx mc-builder export --config config.json --output ./project
+npx mc-builder export --config config.json --output ./project.zip --zip
+```
+
+Validation uses the same import migration and official readiness checks as the browser. Templates are
+listed in catalog order with platform and resource count, separated by tabs. Export stages the complete
+source project before publishing it; the output path must not already exist. Remove or choose another
+path to export again. Commands return exit code 0 on success and 1 with an error on stderr on failure.
+An older configuration without project metadata receives a new policy identity when imported; save the
+exported `config.json` to preserve that identity for future exports.
+
 ## Build, Test, Publish
 
 The browser never generates a final MOF, metaconfig or policy definition. The DSC compiler and
