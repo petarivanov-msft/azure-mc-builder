@@ -10,6 +10,18 @@ $module = Import-Module (Join-Path $ProjectPath 'McBuilder.psm1') -PassThru -For
         try { & $action | Out-Null } catch { $caught = $_ }
         Assert ($null -ne $caught -and $caught.Exception.Message -match $pattern) "Expected '$pattern'; received '$caught'"
     }
+    foreach ($versionCase in @(
+        @('2.12', '2.12.0.0'),
+        @('2.12.0', '2.12.0.0'),
+        @('2.12.0.0', '2.12.0.0'),
+        @('2.12-preview.7', '2.12.0.0'),
+        @('2.12.1-preview.7', '2.12.1.0')
+    )) {
+        Assert ((ConvertTo-McVersion $versionCase[0]).ToString() -eq $versionCase[1]) "Expected $($versionCase[0]) to normalize to $($versionCase[1])"
+    }
+    foreach ($invalidVersion in @('', 'not-a-version', '2..12', '1.2.3.4.5')) {
+        Assert ($null -eq (ConvertTo-McVersion $invalidVersion)) "Expected '$invalidVersion' to be rejected as a version"
+    }
     $project = Read-McProject $root
     $null = New-Item -ItemType Directory -Path $project.Output -Force
     $package = Join-Path $project.Output "$($project.Release).zip"
@@ -54,6 +66,15 @@ $module = Import-Module (Join-Path $ProjectPath 'McBuilder.psm1') -PassThru -For
     $evaluation = @{ complianceStatus = $false; resources = @(@{ complianceStatus = $false; reasons = @(@{ code = 'ExpectedDrift'; phrase = 'Marker absent' }) }) }
     $result = Assert-McEvaluation $evaluation 1
     Assert ($result.complianceStatus -eq $false) 'Expected drift should not be an execution failure'
+    $identifiedEvaluation = @{ complianceStatus = 'Compliant'; resources = @(@{ complianceStatus = 'Compliant'
+        properties = @{ ResourceId = '[Registry]Marker' }; reasons = @(@{ code = 'ExpectedDrift'; phrase = 'Marker absent' }) }) }
+    $null = Assert-McEvaluation $identifiedEvaluation 1 @('[Registry]Marker')
+    Throws { Assert-McEvaluation $identifiedEvaluation 1 @('[Registry]Other') } 'absent'
+    $noReasons = @{ complianceStatus = 'Compliant'; resources = @(@{ complianceStatus = 'Compliant'
+        properties = @{ ResourceId = '[Registry]Marker'; Reasons = @() }; reasons = @() }) }
+    $null = Assert-McEvaluation $noReasons 1 @('[Registry]Marker')
+    Throws { Assert-McEvaluation $noReasons 1 @('[Registry]Other') } 'absent'
+    Throws { Assert-McApplyReport $noReasons 1 @('[Registry]Other') } 'absent'
     Throws { Assert-McEvaluation $null 1 } 'no result'
     Throws { Assert-McEvaluation @{ complianceStatus = 'Unknown'; resources = @() } 1 } 'invalid'
     Throws { Assert-McEvaluation @{ complianceStatus = $false; resources = @() } 1 } 'resources'
@@ -101,6 +122,7 @@ $module = Import-Module (Join-Path $ProjectPath 'McBuilder.psm1') -PassThru -For
     Assert ((Get-McModuleManifest $cache 'Az.Accounts' '5.3.3') -like '*Az.Accounts.psd1') '3-part lock must resolve'
     Assert ($null -eq (Get-McModuleManifest $cache 'PSDscResources' '2.12.1.0')) 'A different version must not resolve'
     Assert ($null -eq (Get-McModuleManifest $cache 'Missing' '1.0.0')) 'A missing module must not resolve'
+    Assert ($null -eq (Get-McModuleManifest $cache 'PSDscResources' 'invalid')) 'An invalid version must not resolve'
     Remove-Item -LiteralPath $cache -Recurse -Force
 
     $feedCache = Join-Path $project.Output 'feed-cache'

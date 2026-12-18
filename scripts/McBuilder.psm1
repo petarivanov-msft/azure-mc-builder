@@ -339,13 +339,13 @@ function Assert-McEvaluation {
                 $detail = Get-McReasonText @($resource)
                 throw "Resource evaluation failed: $($reason['code'])$(if ($detail) { " - $detail" })"
             }
-            $returnedIds = @($resources | ForEach-Object {
-                if ($_['properties']) { $_['properties']['ResourceId'] } else { $_['ResourceId'] }
-            })
-            foreach ($id in $ExpectedIds) {
-                if ($id -notin $returnedIds) { throw "Expected resource '$id' is absent from the evaluation result." }
-            }
         }
+    }
+    $returnedIds = @($resources | ForEach-Object {
+        if ($_['properties']) { $_['properties']['ResourceId'] } else { $_['ResourceId'] }
+    })
+    foreach ($id in $ExpectedIds) {
+        if ($id -notin $returnedIds) { throw "Expected resource '$id' is absent from the evaluation result." }
     }
     $data
 }
@@ -406,6 +406,7 @@ function Assert-McApplyReport {
 
 function New-McPolicy {
     [CmdletBinding()]
+    [System.Diagnostics.CodeAnalysis.SuppressMessageAttribute('PSUseShouldProcessForStateChangingFunctions', '', Justification = 'New-McPolicy generates a local policy artifact and does not publish or change external state.')]
     param([Parameter(Mandatory)][string]$ProjectPath, [Parameter(Mandatory)][uri]$ContentUri,
         [switch]$UseSystemAssignedIdentity, [switch]$RestoreTools, [string]$Repository)
     if ($ContentUri.Scheme -cne 'https' -and -not ($ContentUri.IsLoopback -and $ContentUri.Scheme -eq 'http')) { throw 'Package URI must use HTTPS (HTTP is allowed only for loopback tests).' }
