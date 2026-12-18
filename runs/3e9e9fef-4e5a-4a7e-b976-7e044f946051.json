@@ -14,10 +14,10 @@
     "deviceName": "18e27b63c72d",
     "epoch": 1,
     "claimedAt": "2026-12-18T13:54:18.719Z",
-    "lastHeartbeatAt": "2026-12-18T14:22:48.801Z"
+    "lastHeartbeatAt": "2026-12-18T14:23:20.805Z"
   },
-  "snapshotVersion": 123,
-  "updatedAt": "2026-12-18T14:14:40.227Z",
+  "snapshotVersion": 128,
+  "updatedAt": "2026-12-18T14:23:20.713Z",
   "createdAt": "2026-12-18T13:54:18.719Z",
   "requester": {
     "login": "petarivanov-msft",
@@ -64,7 +64,7 @@
     "pull": {
       "number": 80,
       "url": "https://github.com/petarivanov-msft/azure-mc-builder/pull/80",
-      "headSha": "8ff7caace59e9aeef201c3f3cea48db64b7d542d",
+      "headSha": "b0d3ee9c2d5f35aa9c21cafdd3b222d2b368637f",
       "draft": true
     }
   },
@@ -438,19 +438,19 @@
       "sessionId": "71853759-f179-4923-ad27-9c685b2321f3",
       "sessionUrl": null,
       "headSha": "8ff7caace59e9aeef201c3f3cea48db64b7d542d",
-      "pendingTurnId": "mention:review:parameter-model:1",
-      "providerState": "in_progress",
-      "observedAt": "2026-12-18T14:22:48.749Z",
+      "pendingTurnId": null,
+      "providerState": "completed",
+      "observedAt": "2026-12-18T14:23:19.921Z",
       "readMarker": 1797603350038,
-      "turnEndedAt": null,
-      "active": true,
+      "turnEndedAt": "2026-12-18T14:23:19.921Z",
+      "active": false,
       "usageSource": "tasks_api",
       "usage": {
         "aiCredits": 93.745843,
         "premiumRequests": null
       },
       "createdAt": "2026-12-18T14:15:11.381Z",
-      "updatedAt": "2026-12-18T14:22:48.751Z"
+      "updatedAt": "2026-12-18T14:23:20.713Z"
     }
   ],
   "reviewRounds": [
@@ -459,9 +459,47 @@
       "attempt": 1,
       "headSha": "8ff7caace59e9aeef201c3f3cea48db64b7d542d",
       "reviewerSession": "72aaa236-1aa8-453f-a3c1-0e6cf8e79632",
-      "state": "reviewing",
+      "state": "posted",
       "counted": false,
-      "verdict": null,
+      "verdict": {
+        "schemaVersion": 2,
+        "pieceId": "parameter-model",
+        "round": 1,
+        "headSha": "8ff7caace59e9aeef201c3f3cea48db64b7d542d",
+        "verdict": "changes_requested",
+        "criteriaChecks": [
+          {
+            "index": 1,
+            "status": "pass",
+            "evidence": "parseConfiguration defaults an absent parameters field to [] and configStore initializes fresh state with an empty collection."
+          },
+          {
+            "index": 2,
+            "status": "pass",
+            "evidence": "Store, persistence, export, and ZIP round-trip tests preserve parameters; full tests, lint, and build pass."
+          },
+          {
+            "index": 3,
+            "status": "fail",
+            "evidence": "A present targetResourceId of '' is accepted by parser fallback and semantic validation instead of being rejected as malformed."
+          },
+          {
+            "index": 4,
+            "status": "pass",
+            "evidence": "Rename uses stable resource IDs, deletion removes targeted parameters, and cloning leaves the original parameter bound to the original resource."
+          }
+        ],
+        "findings": [
+          {
+            "severity": "medium",
+            "criterionIndex": 3,
+            "path": "src/utils/configuration.ts",
+            "line": 132,
+            "summary": "An explicitly present but empty targetResourceId is silently treated as a missing legacy field and repaired from mutable resource metadata.",
+            "suggestion": "Migrate only when targetResourceId is undefined, and reject an empty string. Apply the same defined-vs-empty distinction in semantic validation so official export cannot accept an inconsistent stable reference."
+          }
+        ]
+      },
       "commentId": null,
       "followUpRef": null,
       "apiReviewStatus": null,
@@ -472,7 +510,7 @@
       "apiReviewReason": null,
       "apiReviewFindingCount": null,
       "createdAt": "2026-12-18T14:15:12.556Z",
-      "updatedAt": "2026-12-18T14:15:12.556Z"
+      "updatedAt": "2026-12-18T14:23:20.714Z"
     }
   ],
   "costCheckpoints": [
@@ -523,9 +561,9 @@
         "aiCredits": 93.745843,
         "premiumRequests": null
       },
-      "observationMarker": 1797603766487,
+      "observationMarker": 1797603796978,
       "createdAt": "2026-12-18T14:15:41.863Z",
-      "updatedAt": "2026-12-18T14:22:48.751Z"
+      "updatedAt": "2026-12-18T14:23:19.922Z"
     }
   ],
   "conflictStage": null,
