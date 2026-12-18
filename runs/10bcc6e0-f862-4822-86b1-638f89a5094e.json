@@ -14,10 +14,10 @@
     "deviceName": "18e27b63c72d",
     "epoch": 1,
     "claimedAt": "2026-12-18T13:54:06.970Z",
-    "lastHeartbeatAt": "2026-12-18T17:58:46.851Z"
+    "lastHeartbeatAt": "2026-12-18T17:58:50.851Z"
   },
-  "snapshotVersion": 708,
-  "updatedAt": "2026-12-18T17:53:43.125Z",
+  "snapshotVersion": 713,
+  "updatedAt": "2026-12-18T17:58:48.590Z",
   "createdAt": "2026-12-18T13:54:06.970Z",
   "requester": {
     "login": "petarivanov-msft",
@@ -64,7 +64,7 @@
     "pull": {
       "number": 79,
       "url": "https://github.com/petarivanov-msft/azure-mc-builder/pull/79",
-      "headSha": "bcf5db33b2cced3a309d23a11b402ea58112e881",
+      "headSha": "b9b2b8110be3175e57bf63469438329747dbc0f9",
       "draft": true
     }
   },
@@ -1012,19 +1012,19 @@
       "sessionId": "d3d52318-3732-46be-ae9c-9a8208103c2e",
       "sessionUrl": null,
       "headSha": "bcf5db33b2cced3a309d23a11b402ea58112e881",
-      "pendingTurnId": "mention:review:template-safety:2",
-      "providerState": "in_progress",
-      "observedAt": "2026-12-18T17:58:17.150Z",
+      "pendingTurnId": null,
+      "providerState": "completed",
+      "observedAt": "2026-12-18T17:58:47.935Z",
       "readMarker": 1797616509489,
-      "turnEndedAt": null,
-      "active": true,
+      "turnEndedAt": "2026-12-18T17:58:47.935Z",
+      "active": false,
       "usageSource": "tasks_api",
       "usage": {
         "aiCredits": 244.0707171,
         "premiumRequests": null
       },
       "createdAt": "2026-12-18T17:54:12.946Z",
-      "updatedAt": "2026-12-18T17:58:17.150Z"
+      "updatedAt": "2026-12-18T17:58:48.589Z"
     }
   ],
   "reviewRounds": [
@@ -1533,9 +1533,63 @@
       "attempt": 2,
       "headSha": "bcf5db33b2cced3a309d23a11b402ea58112e881",
       "reviewerSession": "7be6856d-9ef7-4dd5-b4f3-e9ce3a0e9749",
-      "state": "reviewing",
+      "state": "posted",
       "counted": false,
-      "verdict": null,
+      "verdict": {
+        "schemaVersion": 2,
+        "pieceId": "template-safety",
+        "round": 2,
+        "headSha": "bcf5db33b2cced3a309d23a11b402ea58112e881",
+        "verdict": "changes_requested",
+        "criteriaChecks": [
+          {
+            "index": 1,
+            "status": "fail",
+            "evidence": "sshd -T evaluates Include and Match only for root at loopback; a Match User admin override can still be reported compliant. Native Include scenarios have not been qualified on the three requested Linux families."
+          },
+          {
+            "index": 2,
+            "status": "fail",
+            "evidence": "Forwarding and strict rp_filter were removed from the default, with warnings and rollback instructions, but the new rollback test mocks sysctl and does not exercise assignment removal, real persistence, or a reboot on a disposable host."
+          },
+          {
+            "index": 3,
+            "status": "fail",
+            "evidence": "CIS and Network Security claims are clarified and stock-host expectations are listed, but the world-writable audit is still described as covering system paths without its depth and file-type limits."
+          },
+          {
+            "index": 4,
+            "status": "pass",
+            "evidence": "The corrected SSH, sysctl, scripted audit and UID checks derive TestScript and GetScript from shared check sources; focused tests cover paired verdicts and reasons."
+          }
+        ],
+        "findings": [
+          {
+            "severity": "high",
+            "criterionIndex": 1,
+            "path": "src/templates/linuxSshHardening.ts",
+            "line": 10,
+            "summary": "All three settings are evaluated only for root from loopback. For example, global PasswordAuthentication no followed by Match User admin and PasswordAuthentication yes yields a compliant password check even though the admin connection permits passwords.",
+            "suggestion": "Avoid reporting unqualified compliance for unexamined Match contexts: evaluate the relevant configured contexts or fail closed when they cannot be covered, and add real sshd Include and non-root Match regressions. Document any remaining limitations and qualify behavior on Ubuntu, Debian, and Azure Linux."
+          },
+          {
+            "severity": "medium",
+            "criterionIndex": 2,
+            "path": "src/generators/__tests__/linuxTemplates.test.ts",
+            "line": 214,
+            "summary": "The rollback regression replaces sysctl with an in-memory function and restores a temporary file; it does not prove that the documented removal and rollback procedure restores real runtime and persistent values.",
+            "suggestion": "Add and run a disposable-host test that records the actual values and configuration, applies the assignment and remediation, removes the assignment, performs the documented rollback, and verifies runtime and persistent state including after reboot."
+          },
+          {
+            "severity": "medium",
+            "criterionIndex": 3,
+            "path": "docs/TEMPLATES.md",
+            "line": 166,
+            "summary": "The world-writable audit is described as checking system paths generally, but it only checks regular files up to depth three under /usr and /etc; deeper files and directories are not checked.",
+            "suggestion": "Describe the exact paths, depth and file-type limitations in the template documentation and user-visible description, or widen the check and add matching behavior tests."
+          }
+        ]
+      },
       "commentId": null,
       "followUpRef": null,
       "apiReviewStatus": null,
@@ -1546,7 +1600,7 @@
       "apiReviewReason": null,
       "apiReviewFindingCount": null,
       "createdAt": "2026-12-18T17:54:13.849Z",
-      "updatedAt": "2026-12-18T17:54:13.849Z"
+      "updatedAt": "2026-12-18T17:58:48.591Z"
     }
   ],
   "costCheckpoints": [
@@ -1869,9 +1923,9 @@
         "aiCredits": 244.0707171,
         "premiumRequests": null
       },
-      "observationMarker": 1797616694247,
+      "observationMarker": 1797616724834,
       "createdAt": "2026-12-18T17:54:44.010Z",
-      "updatedAt": "2026-12-18T17:58:17.150Z"
+      "updatedAt": "2026-12-18T17:58:47.936Z"
     }
   ],
   "conflictStage": null,
