@@ -14,9 +14,9 @@
     "deviceName": "18e27b63c72d",
     "epoch": 1,
     "claimedAt": "2026-12-18T13:54:06.970Z",
-    "lastHeartbeatAt": "2026-12-18T15:52:27.913Z"
+    "lastHeartbeatAt": "2026-12-18T15:53:02.217Z"
   },
-  "snapshotVersion": 327,
+  "snapshotVersion": 330,
   "updatedAt": "2026-12-18T15:49:50.611Z",
   "createdAt": "2026-12-18T13:54:06.970Z",
   "requester": {
@@ -382,7 +382,7 @@
       "dependsOn": [
         "catalog-validation"
       ],
-      "state": "pending",
+      "state": "implementing",
       "blocker": null,
       "issueNumber": null,
       "issueId": null,
@@ -397,11 +397,11 @@
       "checksPassed": null,
       "checksTotal": null,
       "checksWaitStartedAt": null,
-      "assignedAt": null,
-      "attempts": 0,
+      "assignedAt": "2026-12-18T15:53:00.149Z",
+      "attempts": 1,
       "retryGuidance": null,
       "closedPrs": [],
-      "updatedAt": "2026-12-18T14:01:53.229Z"
+      "updatedAt": "2026-12-18T15:53:00.149Z"
     },
     {
       "pieceId": "runtime-publishing",
@@ -725,6 +725,27 @@
       },
       "createdAt": "2026-12-18T14:54:47.340Z",
       "updatedAt": "2026-12-18T15:11:37.296Z"
+    },
+    {
+      "id": "419631c3-7f46-47ad-b77b-2f11115fa31a",
+      "pieceId": "ui-safety",
+      "role": "implementer",
+      "workMode": "github_managed",
+      "model": "auto",
+      "reasoningEffort": null,
+      "sessionId": null,
+      "sessionUrl": null,
+      "headSha": "f13a892dc7c1b62a9dba83d0f0cc03f25f39c710",
+      "pendingTurnId": "mention:implement:ui-safety:1",
+      "providerState": null,
+      "observedAt": null,
+      "readMarker": null,
+      "turnEndedAt": null,
+      "active": true,
+      "usageSource": null,
+      "usage": null,
+      "createdAt": "2026-12-18T15:52:59.273Z",
+      "updatedAt": "2026-12-18T15:52:59.273Z"
     }
   ],
   "reviewRounds": [
@@ -1141,6 +1162,18 @@
       "attempts": 1,
       "reservedAt": "2026-12-18T15:12:04.918Z",
       "updatedAt": "2026-12-18T15:12:05.570Z"
+    },
+    {
+      "id": "d3e9faa0-77cc-4edc-84b3-bffb98616b1f",
+      "pieceId": "ui-safety",
+      "kind": "post_comment",
+      "subject": "mention:implement:ui-safety:1",
+      "state": "confirmed",
+      "providerRef": "7845615479",
+      "problemCode": null,
+      "attempts": 1,
+      "reservedAt": "2026-12-18T15:52:59.273Z",
+      "updatedAt": "2026-12-18T15:53:00.147Z"
     }
   ],
   "activity": [
@@ -1257,6 +1290,12 @@
       "kind": "state",
       "label": "Working",
       "occurredAt": "2026-12-18T15:49:50.612Z"
+    },
+    {
+      "pieceId": "ui-safety",
+      "kind": "effect",
+      "label": "Posted a comment",
+      "occurredAt": "2026-12-18T15:53:00.148Z"
     }
   ]
 }
