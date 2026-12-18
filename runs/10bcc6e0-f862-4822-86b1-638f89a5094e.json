@@ -14,10 +14,10 @@
     "deviceName": "18e27b63c72d",
     "epoch": 1,
     "claimedAt": "2026-12-18T13:54:06.970Z",
-    "lastHeartbeatAt": "2026-12-18T13:59:48.470Z"
+    "lastHeartbeatAt": "2026-12-18T14:00:58.499Z"
   },
-  "snapshotVersion": 24,
-  "updatedAt": "2026-12-18T13:54:40.411Z",
+  "snapshotVersion": 32,
+  "updatedAt": "2026-12-18T14:00:57.772Z",
   "createdAt": "2026-12-18T13:54:06.970Z",
   "requester": {
     "login": "petarivanov-msft",
@@ -55,7 +55,7 @@
     }
   },
   "status": {
-    "state": "planning",
+    "state": "awaiting_approval",
     "resumeState": null,
     "attentionCode": null,
     "attentionNote": null,
@@ -64,11 +64,276 @@
     "pull": {
       "number": 79,
       "url": "https://github.com/petarivanov-msft/azure-mc-builder/pull/79",
-      "headSha": "82365d5a062267cec9a03a9385ab27ef53cc011f",
+      "headSha": "9e0138a68fa75ba18874771a6a9598fa458a4063",
       "draft": true
     }
   },
-  "revisions": [],
+  "revisions": [
+    {
+      "revision": 1,
+      "plan": {
+        "schemaVersion": 2,
+        "issueNumber": 78,
+        "summary": "Resolve the 34-issue review backlog in six dependency-ordered pieces, starting with trustworthy catalog and validation behavior, then UI safety, runtime and publishing controls, template semantics, CI and repository foundations, and finally headless generation and Machine Configuration parameters.",
+        "goal": "Close issues 44-77 while preserving the single official authoring pipeline and requiring evidence appropriate to each user, host, supply-chain, accessibility, and Azure risk.",
+        "nonGoals": [
+          "Do not implement a second DSC compiler, package builder, or policy generator.",
+          "Do not automatically grant Azure RBAC, create assignments, or delete tenant resources.",
+          "Do not require live Azure credentials in ordinary fork pull request checks.",
+          "Do not perform a broad visual redesign outside issues 57-65.",
+          "Do not replace archived PSDscResources without a separately approved migration decision."
+        ],
+        "constraints": [
+          "Keep browser, generated project, and CLI export behavior derived from one validated source-project pipeline.",
+          "Use native Windows and systemd Linux hosts for resource, remediation, and template behavior that mocks cannot prove.",
+          "Use OIDC and a disposable least-privilege sandbox for real Azure publication; never store sandbox secrets in repository files.",
+          "Owner-only repository and Azure settings must be explicitly verified because code alone cannot enable them.",
+          "Run npm test, npm run lint, and npm run build for every applicable implementation piece.",
+          "Do not alter files under docs/plans/issue-78 after this planning session except through an approved plan revision."
+        ],
+        "risks": [
+          {
+            "risk": "A grouped piece may become too broad to review or bisect.",
+            "mitigation": "Limit each piece to the named child issues and make separately reviewable, tested commits inside the same pull request."
+          },
+          {
+            "risk": "Mocked schema, module, UI, or Azure behavior may differ on real hosts.",
+            "mitigation": "Retain tool-backed conformance, component and browser tests, disposable native hosts, and opt-in OIDC Azure qualification."
+          },
+          {
+            "risk": "Integrity or publication hardening may block supported environments.",
+            "mitigation": "Preserve explicit fallback modes, validate signed and mirrored modules, and emit actionable diagnostics without weakening fail-closed checks."
+          },
+          {
+            "risk": "UI recovery and identity changes may overwrite drafts or publish to the wrong policy definition.",
+            "mitigation": "Test blocked storage, corrupt drafts, confirmation, undo, import identity choice, validation, and stable export identity."
+          },
+          {
+            "risk": "SSH or sysctl changes may alter host connectivity or security unexpectedly.",
+            "mitigation": "Test effective configuration on disposable systemd hosts and require opt-in warnings and rollback guidance for dangerous remediation."
+          },
+          {
+            "risk": "Owner-controlled settings or infrastructure may remain incomplete after code review.",
+            "mitigation": "Track repository rules, security settings, OIDC federation, and sandbox cleanup as explicit verification prerequisites."
+          }
+        ],
+        "pieces": [
+          {
+            "id": "catalog-validation",
+            "title": "Fix catalog correctness and consolidate validation",
+            "scope": "Resolve #44-#47 and #66. Correct credential, SecurityPolicyDsc, enum, key/mandatory and registry metadata; remove or sanitize unsupported credential values on import/export; implement tool-backed comparison with pinned DSC modules, all-properties compile fixtures, and an explicit intentional-difference allow-list; replace the three divergent validators with one pure issue-returning validator used by the store and generators.",
+            "targetPaths": [
+              "src/schemas",
+              "src/types",
+              "src/utils",
+              "src/store",
+              "src/generators",
+              "scripts/restore.ps1",
+              "scripts/toolchain.lock.json",
+              ".github/workflows/ci.yml",
+              "docs/OFFICIAL-AUTHORING.md"
+            ],
+            "acceptanceChecks": [
+              "All catalog properties and values compile as validated by #44-#46, including all-properties variants on Windows and Linux.",
+              "Registry paths follow documented hive forms and invalid imported values are reported by the shared validator.",
+              "UI, source generation, import, and project export use the same validator and report all errors consistently.",
+              "Intentional schema differences are documented with a reason and pinned-module drift fails CI."
+            ],
+            "verification": [
+              "Run focused catalog, validation, generator, and migration Vitest suites.",
+              "Compile every all-properties resource project on disposable Windows and Linux hosts.",
+              "Run npm test, npm run lint, and npm run build."
+            ],
+            "dependsOn": [],
+            "visualEvidenceRequired": false
+          },
+          {
+            "id": "ui-safety",
+            "title": "Make the editor resilient, accessible, and testable",
+            "scope": "Resolve #57-#65. Fix string-array editing and enum arrays, blocked and corrupt storage recovery, keyboard resource actions and history shortcuts, labels and accessible names, contrast/focus/landmarks/responsive behavior, template replacement confirmation and undo, editable or regenerable policy identity, and the small UI polish batch. Add jsdom component tests, Playwright regression flows, axe gates, coverage reporting, and a lockfile-pinned browser toolchain.",
+            "targetPaths": [
+              "src/components",
+              "src/store",
+              "src/utils",
+              "src/types",
+              "src/schemas",
+              "e2e/smoke",
+              "package.json",
+              "package-lock.json",
+              "vite.config.ts",
+              ".github/workflows/ci.yml"
+            ],
+            "acceptanceChecks": [
+              "Array typing, paste, removal, blocked storage, corrupt-draft recovery, shortcuts, template confirmation, and identity handling have regression tests.",
+              "The main editor flow works keyboard-only and axe reports no unapproved serious or critical violations.",
+              "Component tests and coverage run in normal CI, and the smoke flow uses accessible-name queries.",
+              "The editor remains usable at 320 px and with forced colors; preview scrolling is keyboard accessible."
+            ],
+            "verification": [
+              "Run focused component and store Vitest suites.",
+              "Run the Playwright keyboard, blocked-storage, responsive, and axe smoke scenarios.",
+              "Run npm test, npm run lint, and npm run build."
+            ],
+            "dependsOn": [
+              "catalog-validation"
+            ],
+            "visualEvidenceRequired": true
+          },
+          {
+            "id": "runtime-publishing",
+            "title": "Harden evaluation, tool integrity, and publication",
+            "scope": "Resolve #48-#56. Unconditionally enforce expected evaluation resources; verify pinned module content and available signatures before execution; add managed-identity package access, management-group publication, dry-run, redacted verbose logging, upload verification and input validation; add OIDC Azure end-to-end qualification and cleanup; record PSDscResources support status; automate toolchain update and patch-obsolescence signals; align the PowerShell floor and handle non-en-US evaluation with a tested fix or precise refusal.",
+            "targetPaths": [
+              "scripts",
+              "deploy.ps1",
+              "e2e",
+              "src/generators",
+              "package.json",
+              ".github/workflows",
+              "docs/OFFICIAL-AUTHORING.md",
+              "docs/PERMISSIONS.md",
+              "docs/ARCHITECTURE.md",
+              "README.md",
+              "SECURITY.md"
+            ],
+            "acceptanceChecks": [
+              "Incomplete evaluations fail for every result shape and restored module tampering fails before module code executes.",
+              "SAS and managed-identity modes and subscription and management-group scopes are covered, with no automatic role grant.",
+              "Dry runs perform no Azure writes, logs contain no credentials, and uploaded bytes are verified before definition publication.",
+              "A scheduled OIDC sandbox test proves publish, republish, release guard, and cleanup, and toolchain drift is visible.",
+              "PSDscResources, prerelease compiler, compatibility patch, PowerShell floor, and non-en-US behavior have documented tested decisions."
+            ],
+            "verification": [
+              "Run PowerShell runtime contract, nativeCompiler, and nativeRuntime tests on disposable Windows and Linux hosts.",
+              "Run the matrix policy check for SAS, identity, and management-group output.",
+              "Run the opt-in live Azure sandbox workflow and inspect cleanup artifacts.",
+              "Run npm test, npm run lint, and npm run build."
+            ],
+            "dependsOn": [
+              "catalog-validation"
+            ],
+            "visualEvidenceRequired": false
+          },
+          {
+            "id": "template-safety",
+            "title": "Correct dangerous or misleading template semantics",
+            "scope": "Resolve #68-#70. Replace literal SSH line checks with evaluation of effective sshd configuration including Include and Match behavior; make ip_forward remediation opt-in or safely guarded and provide rollback guidance; make all high-risk template behavior visible in the editor and docs; qualify CIS terminology with a mapping or rename claims, correct Network Security wording or behavior, state stock-host expectations, and share PowerShell check logic between GetScript and TestScript.",
+            "targetPaths": [
+              "src/templates",
+              "src/components",
+              "src/schemas/linux",
+              "src/generators/__tests__",
+              "e2e/linux",
+              "e2e/matrix",
+              "docs/TEMPLATES.md",
+              "docs/ARCHITECTURE.md",
+              "README.md"
+            ],
+            "acceptanceChecks": [
+              "SSH compliance reflects effective included values in both compliant and drifted directions across supported Linux families.",
+              "Forwarding and other dangerous remediation requires an explicit informed choice and a documented tested rollback.",
+              "CIS claims are mapped or reworded and Network Security semantics and stock-host expectations are accurate.",
+              "Template GetScript and TestScript evaluate a shared source for each corrected scripted check."
+            ],
+            "verification": [
+              "Run focused template and generated-script Vitest suites.",
+              "Run disposable systemd Linux behavior and remediation tests on Ubuntu, Debian, and Azure Linux.",
+              "Run the full export matrix plus npm run lint and npm run build."
+            ],
+            "dependsOn": [
+              "catalog-validation",
+              "ui-safety"
+            ],
+            "visualEvidenceRequired": true
+          },
+          {
+            "id": "repo-ci-foundations",
+            "title": "Make documentation, repository, and CI maintenance trustworthy",
+            "scope": "Resolve #67 and #71-#75. Derive or check catalog, template, and toolchain documentation; verify main protection and required CI, secret scanning and push protection; add community templates as appropriate; remediate dependency alerts and tune Dependabot; pin actions, browser tooling, and test images; add PSScriptAnalyzer and parse all embedded PowerShell; remove stale scaffold/ignore content; and record/export generator metadata. Keep owner-only settings as explicit verification evidence.",
+            "targetPaths": [
+              ".github",
+              ".gitignore",
+              "eslint.config.js",
+              "package.json",
+              "package-lock.json",
+              "src/generators",
+              "src/templates",
+              "scripts",
+              "e2e",
+              "docs",
+              "README.md",
+              "CONTRIBUTING.md",
+              "SECURITY.md",
+              "FUTURE.md"
+            ],
+            "acceptanceChecks": [
+              "CI fails on documentation drift, runtime high or critical advisories, PowerShell analysis errors, and unapproved mutable supply-chain references.",
+              "Repository settings show main is protected and secret scanning and push protection are enabled; owner evidence is captured in the PR.",
+              "Dependency, Dependabot, action, browser, image, and cleanup outcomes meet #72-#75.",
+              "Generated projects include the current generator version and no unused scaffold or stale ignore material remains."
+            ],
+            "verification": [
+              "Run documentation consistency, dependency audit, PowerShell analysis, script parsing, lint, unit, and build checks.",
+              "Verify GitHub ruleset, required status, secret scanning, and push-protection settings via read-only repository APIs.",
+              "Run the full Windows/Linux CI matrix after pinning or updating dependencies and tooling."
+            ],
+            "dependsOn": [
+              "ui-safety",
+              "runtime-publishing",
+              "template-safety"
+            ],
+            "visualEvidenceRequired": false
+          },
+          {
+            "id": "headless-parameters",
+            "title": "Add a headless generator and policy parameters",
+            "scope": "Resolve #76-#77 after common contracts are stable. Extract a pure core whose generator accepts runtime and lock contents as inputs; keep thin Vite and Node adapters; add CLI validation, listing, directory and ZIP export with byte-for-byte browser equivalence; use it for matrix export; publish the config schema and generator version; model, validate, import/export, compile-default and expose Machine Configuration parameters in policy generation and generated assignment docs.",
+            "targetPaths": [
+              "src/generators",
+              "src/components",
+              "src/schemas",
+              "src/store",
+              "src/types",
+              "src/utils",
+              "scripts",
+              "e2e/matrix",
+              "bin",
+              "package.json",
+              "package-lock.json",
+              ".github/workflows/ci.yml",
+              "README.md",
+              "FUTURE.md",
+              "docs/OFFICIAL-AUTHORING.md"
+            ],
+            "acceptanceChecks": [
+              "Node export and browser download produce byte-equivalent project files and CI uses the CLI for the export matrix.",
+              "config.json has a published schema and generator version and invalid hand-edited projects use the shared validator.",
+              "A supported property can be marked as a validated parameter and survives UI import and export.",
+              "Generated policy definitions contain parameters, defaults agree with compiled values, and assignment examples show overrides."
+            ],
+            "verification": [
+              "Run unit and integration tests for browser and Node adapters, CLI commands, schema, byte equivalence, and parameter validation.",
+              "Run the export and policy matrices and inspect parameter presence.",
+              "Run npm test, npm run lint, and npm run build."
+            ],
+            "dependsOn": [
+              "catalog-validation",
+              "ui-safety",
+              "runtime-publishing",
+              "repo-ci-foundations"
+            ],
+            "visualEvidenceRequired": true
+          }
+        ]
+      },
+      "headSha": "9e0138a68fa75ba18874771a6a9598fa458a4063",
+      "outsideFiles": 0,
+      "decision": null,
+      "feedback": null,
+      "decidedAt": null,
+      "createdAt": "2026-12-18T14:00:57.770Z"
+    }
+  ],
   "pieces": [],
   "sessions": [
     {
@@ -81,19 +346,19 @@
       "sessionId": "f9400fac-6e29-43ca-af4d-e081dcd110fb",
       "sessionUrl": null,
       "headSha": null,
-      "pendingTurnId": "assign:plan:1",
-      "providerState": "in_progress",
-      "observedAt": "2026-12-18T13:59:48.404Z",
+      "pendingTurnId": null,
+      "providerState": "completed",
+      "observedAt": "2026-12-18T14:00:57.078Z",
       "readMarker": 1797602099592,
-      "turnEndedAt": null,
-      "active": true,
+      "turnEndedAt": "2026-12-18T14:00:57.078Z",
+      "active": false,
       "usageSource": "tasks_api",
       "usage": {
-        "aiCredits": 15.3376465,
+        "aiCredits": 20.3194265,
         "premiumRequests": null
       },
       "createdAt": "2026-12-18T13:54:07.758Z",
-      "updatedAt": "2026-12-18T13:59:48.404Z"
+      "updatedAt": "2026-12-18T14:00:57.772Z"
     }
   ],
   "reviewRounds": [],
@@ -104,16 +369,16 @@
       "source": "tasks_api",
       "sourceId": "f9400fac-6e29-43ca-af4d-e081dcd110fb",
       "usage": {
-        "aiCredits": 15.3376465,
+        "aiCredits": 20.3194265,
         "premiumRequests": null
       },
       "sourceCoverage": {
-        "aiCredits": 15.3376465,
+        "aiCredits": 20.3194265,
         "premiumRequests": null
       },
-      "observationMarker": 1797602386552,
+      "observationMarker": 1797602455508,
       "createdAt": "2026-12-18T13:55:41.933Z",
-      "updatedAt": "2026-12-18T13:59:48.405Z"
+      "updatedAt": "2026-12-18T14:00:57.079Z"
     }
   ],
   "conflictStage": null,
@@ -138,6 +403,12 @@
       "kind": "effect",
       "label": "Assigned Copilot",
       "occurredAt": "2026-12-18T13:54:09.477Z"
+    },
+    {
+      "pieceId": null,
+      "kind": "state",
+      "label": "Awaiting approval",
+      "occurredAt": "2026-12-18T14:00:57.773Z"
     }
   ]
 }
