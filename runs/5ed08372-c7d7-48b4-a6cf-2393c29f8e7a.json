@@ -14,9 +14,9 @@
     "deviceName": "18e27b63c72d",
     "epoch": 1,
     "claimedAt": "2026-12-18T15:53:26.011Z",
-    "lastHeartbeatAt": "2026-12-18T17:09:53.088Z"
+    "lastHeartbeatAt": "2026-12-18T17:10:01.087Z"
   },
-  "snapshotVersion": 114,
+  "snapshotVersion": 119,
   "updatedAt": "2026-12-18T17:09:51.586Z",
   "createdAt": "2026-12-18T15:53:26.011Z",
   "requester": {
@@ -286,7 +286,7 @@
         "Existing saved configurations require no migration."
       ],
       "dependsOn": [],
-      "state": "pending",
+      "state": "implementing",
       "blocker": null,
       "issueNumber": null,
       "issueId": null,
@@ -301,11 +301,11 @@
       "checksPassed": null,
       "checksTotal": null,
       "checksWaitStartedAt": null,
-      "assignedAt": null,
-      "attempts": 0,
+      "assignedAt": "2026-12-18T17:09:58.138Z",
+      "attempts": 1,
       "retryGuidance": null,
       "closedPrs": [],
-      "updatedAt": "2026-12-18T17:09:51.585Z"
+      "updatedAt": "2026-12-18T17:09:58.141Z"
     },
     {
       "pieceId": "fluent-feedback-downloads",
@@ -576,6 +576,28 @@
       },
       "createdAt": "2026-12-18T17:03:44.511Z",
       "updatedAt": "2026-12-18T17:08:47.134Z"
+    },
+    {
+      "id": "ec1bf75f-c336-42f3-8cba-5faf8bffaa8e",
+      "pieceId": "schema-driven-editors",
+      "role": "implementer",
+      "workMode": "factory_managed",
+      "model": "mai-code-2",
+      "modelSource": "configured",
+      "reasoningEffort": "xhigh",
+      "sessionId": "e850b9f1-f44c-42e8-9cf8-042ed95da875",
+      "sessionUrl": null,
+      "headSha": "55e2dd70508923d9ef656ef07ce610ecc0dabfdb",
+      "pendingTurnId": "implement_piece",
+      "providerState": "in_progress",
+      "observedAt": "2026-12-18T17:09:59.118Z",
+      "readMarker": null,
+      "turnEndedAt": null,
+      "active": true,
+      "usageSource": null,
+      "usage": null,
+      "createdAt": "2026-12-18T17:09:58.140Z",
+      "updatedAt": "2026-12-18T17:09:59.119Z"
     }
   ],
   "reviewRounds": [],
