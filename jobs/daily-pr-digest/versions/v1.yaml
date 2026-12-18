@@ -1,0 +1,23 @@
+schemaVersion: 1
+kind: software-factory-job-version
+jobId: daily-pr-digest
+version: 1
+savedAt: 2026-12-18T13:52:22.877Z
+note: Created from Daily PR & Review Digest template
+contractSnapshot:
+  cron: 0 8 * * *
+  timezone: UTC
+  targetBranch: main
+  model: auto
+  reasoningEffort: low
+  runtime: factory_managed
+  skills: []
+  mcpServers: []
+  outputPolicy: report_only
+instructions: |-
+  # Daily PR & Review Digest
+
+  1. List open pull requests in the target repository sorted by age and review wait time.
+  2. Flag PRs with failing checks, merge conflicts, or unanswered review questions.
+  3. Include a concise summary of recent commits and stalled work on the target branch.
+  4. Produce a report only — take no write actions on any platform.

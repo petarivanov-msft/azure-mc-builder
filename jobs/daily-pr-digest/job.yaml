@@ -1,0 +1,20 @@
+schemaVersion: 1
+kind: software-factory-job
+id: daily-pr-digest
+name: daily-pr-digest
+description: Summarize open pull requests waiting on review, held CI checks, and recent repository activity on the target branch.
+status: active
+currentVersion: 1
+createdAt: 2026-12-18T13:52:22.877Z
+updatedAt: 2026-12-18T13:52:22.877Z
+deletedAt: null
+contract:
+  cron: 0 8 * * *
+  timezone: UTC
+  targetBranch: main
+  model: auto
+  reasoningEffort: low
+  runtime: factory_managed
+  skills: []
+  mcpServers: []
+  outputPolicy: report_only
