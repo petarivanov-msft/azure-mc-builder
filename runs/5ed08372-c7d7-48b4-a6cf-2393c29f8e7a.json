@@ -14,10 +14,10 @@
     "deviceName": "18e27b63c72d",
     "epoch": 1,
     "claimedAt": "2026-12-18T15:53:26.011Z",
-    "lastHeartbeatAt": "2026-12-18T16:33:56.761Z"
+    "lastHeartbeatAt": "2026-12-18T16:37:28.834Z"
   },
-  "snapshotVersion": 41,
-  "updatedAt": "2026-12-18T16:32:50.150Z",
+  "snapshotVersion": 56,
+  "updatedAt": "2026-12-18T16:37:26.976Z",
   "createdAt": "2026-12-18T15:53:26.011Z",
   "requester": {
     "login": "petarivanov-msft",
@@ -55,10 +55,10 @@
     }
   },
   "status": {
-    "state": "planning",
-    "resumeState": null,
-    "attentionCode": null,
-    "attentionNote": null,
+    "state": "needs_attention",
+    "resumeState": "planning",
+    "attentionCode": "PLANNING_FAILED",
+    "attentionNote": "The workspace policy blocked the required validate-plan.mjs command before execution. Will you allow the bundled validator invocation, or grant a policy override so I can validate and submit the written plan?\nChoices:\n1. Allow the validator invocation and retry\n2. Grant a policy override and retry\n3. Continue without bundled validation (not recommended)",
     "pendingFeedback": null,
     "planCorrectionUsed": false,
     "pull": null
@@ -102,16 +102,19 @@
       "sessionId": "875c54aa-0a4d-4bc7-a1fe-dc397960e478",
       "sessionUrl": null,
       "headSha": "7f5311f7b45388d53c23c0c1b73dd837c1f9a273",
-      "pendingTurnId": "planner_initial",
-      "providerState": "in_progress",
-      "observedAt": "2026-12-18T16:33:56.008Z",
+      "pendingTurnId": null,
+      "providerState": "failed",
+      "observedAt": "2026-12-18T16:37:23.173Z",
       "readMarker": null,
-      "turnEndedAt": null,
-      "active": true,
-      "usageSource": null,
-      "usage": null,
+      "turnEndedAt": "2026-12-18T16:37:23.173Z",
+      "active": false,
+      "usageSource": "sdk",
+      "usage": {
+        "aiCredits": 10.01622,
+        "premiumRequests": 1
+      },
       "createdAt": "2026-12-18T16:32:55.975Z",
-      "updatedAt": "2026-12-18T16:33:56.008Z"
+      "updatedAt": "2026-12-18T16:37:26.975Z"
     }
   ],
   "reviewRounds": [],
@@ -132,6 +135,23 @@
       "observationMarker": 1797609458806,
       "createdAt": "2026-12-18T15:57:38.807Z",
       "updatedAt": "2026-12-18T15:57:38.807Z"
+    },
+    {
+      "stage": "planning",
+      "runSessionId": "74987773-0f4d-4c8e-ae0a-6de9c6bf6e20",
+      "source": "sdk",
+      "sourceId": "875c54aa-0a4d-4bc7-a1fe-dc397960e478",
+      "usage": {
+        "aiCredits": 10.01622,
+        "premiumRequests": 1
+      },
+      "sourceCoverage": {
+        "aiCredits": 10.01622,
+        "premiumRequests": 1
+      },
+      "observationMarker": 1797611843173,
+      "createdAt": "2026-12-18T16:37:23.176Z",
+      "updatedAt": "2026-12-18T16:37:23.176Z"
     }
   ],
   "conflictStage": null,
@@ -311,6 +331,78 @@
       "kind": "tool",
       "label": "Ran a command",
       "occurredAt": "2026-12-18T16:33:56.008Z"
+    },
+    {
+      "pieceId": null,
+      "kind": "tool",
+      "label": "Used a tool",
+      "occurredAt": "2026-12-18T16:34:36.578Z"
+    },
+    {
+      "pieceId": null,
+      "kind": "tool",
+      "label": "Searched",
+      "occurredAt": "2026-12-18T16:34:36.580Z"
+    },
+    {
+      "pieceId": null,
+      "kind": "tool",
+      "label": "Ran a command",
+      "occurredAt": "2026-12-18T16:34:36.582Z"
+    },
+    {
+      "pieceId": null,
+      "kind": "tool",
+      "label": "Searched",
+      "occurredAt": "2026-12-18T16:35:11.895Z"
+    },
+    {
+      "pieceId": null,
+      "kind": "tool",
+      "label": "Used a tool",
+      "occurredAt": "2026-12-18T16:35:11.897Z"
+    },
+    {
+      "pieceId": null,
+      "kind": "tool",
+      "label": "Edited files",
+      "occurredAt": "2026-12-18T16:36:45.225Z"
+    },
+    {
+      "pieceId": null,
+      "kind": "tool",
+      "label": "Ran a command",
+      "occurredAt": "2026-12-18T16:36:48.718Z"
+    },
+    {
+      "pieceId": null,
+      "kind": "tool",
+      "label": "Used a tool",
+      "occurredAt": "2026-12-18T16:37:01.755Z"
+    },
+    {
+      "pieceId": null,
+      "kind": "tool",
+      "label": "Ran a command",
+      "occurredAt": "2026-12-18T16:37:01.756Z"
+    },
+    {
+      "pieceId": null,
+      "kind": "tool",
+      "label": "Used a tool",
+      "occurredAt": "2026-12-18T16:37:23.106Z"
+    },
+    {
+      "pieceId": null,
+      "kind": "note",
+      "label": "Waiting for requester input",
+      "occurredAt": "2026-12-18T16:37:23.109Z"
+    },
+    {
+      "pieceId": null,
+      "kind": "state",
+      "label": "Needs attention",
+      "occurredAt": "2026-12-18T16:37:26.976Z"
     }
   ]
 }
