@@ -33,6 +33,24 @@ The downloaded ZIP is an **authoring project**, not a deployable Machine Configu
 | `deploy.ps1`, `McBuilder.psm1` | Shared publishing wrapper and runtime |
 | `README.md` | Platform- and mode-specific instructions |
 
+### Configuration JSON Schema
+
+The published [config.json JSON Schema](https://petarivanov-msft.github.io/azure-mc-builder/config.schema.json)
+provides editor IntelliSense and validation for hand-authored configuration files. Add its URL as the top-level
+`$schema` property:
+
+```json
+{
+  "$schema": "https://petarivanov-msft.github.io/azure-mc-builder/config.schema.json",
+  "configName": "Example",
+  "platform": "Windows",
+  "mode": "Audit",
+  "version": "1.0.0",
+  "description": "",
+  "resources": []
+}
+```
+
 ## Build, Test, Publish
 
 The browser never generates a final MOF, metaconfig or policy definition. The DSC compiler and
