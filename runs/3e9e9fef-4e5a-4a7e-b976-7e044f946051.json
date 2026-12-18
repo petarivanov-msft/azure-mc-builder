@@ -14,10 +14,10 @@
     "deviceName": "18e27b63c72d",
     "epoch": 1,
     "claimedAt": "2026-12-18T13:54:18.719Z",
-    "lastHeartbeatAt": "2026-12-18T15:59:26.267Z"
+    "lastHeartbeatAt": "2026-12-18T15:59:58.269Z"
   },
-  "snapshotVersion": 325,
-  "updatedAt": "2026-12-18T15:54:13.458Z",
+  "snapshotVersion": 330,
+  "updatedAt": "2026-12-18T15:59:57.326Z",
   "createdAt": "2026-12-18T13:54:18.719Z",
   "requester": {
     "login": "petarivanov-msft",
@@ -64,7 +64,7 @@
     "pull": {
       "number": 80,
       "url": "https://github.com/petarivanov-msft/azure-mc-builder/pull/80",
-      "headSha": "4efa8aae9d98dc8eb642280111cdc63140841f7a",
+      "headSha": "689ff3500b1b20af42dcf27a7a6992b8b81133fa",
       "draft": true
     }
   },
@@ -588,19 +588,19 @@
       "sessionId": "5c918d79-0cdd-41c7-b24b-cd794d2f2584",
       "sessionUrl": null,
       "headSha": "4efa8aae9d98dc8eb642280111cdc63140841f7a",
-      "pendingTurnId": "mention:review:parameter-editor:2",
-      "providerState": "in_progress",
-      "observedAt": "2026-12-18T15:59:26.185Z",
+      "pendingTurnId": null,
+      "providerState": "completed",
+      "observedAt": "2026-12-18T15:59:56.623Z",
       "readMarker": 1797609343368,
-      "turnEndedAt": null,
-      "active": true,
+      "turnEndedAt": "2026-12-18T15:59:56.623Z",
+      "active": false,
       "usageSource": "tasks_api",
       "usage": {
         "aiCredits": 98.2953603,
         "premiumRequests": null
       },
       "createdAt": "2026-12-18T15:54:46.433Z",
-      "updatedAt": "2026-12-18T15:59:26.185Z"
+      "updatedAt": "2026-12-18T15:59:57.326Z"
     }
   ],
   "reviewRounds": [
@@ -688,9 +688,43 @@
       "attempt": 2,
       "headSha": "4efa8aae9d98dc8eb642280111cdc63140841f7a",
       "reviewerSession": "082d7ebc-6a2d-4c3f-ae07-f51fe1c81c73",
-      "state": "reviewing",
+      "state": "posted",
       "counted": false,
-      "verdict": null,
+      "verdict": {
+        "schemaVersion": 2,
+        "pieceId": "parameter-editor",
+        "round": 2,
+        "headSha": "4efa8aae9d98dc8eb642280111cdc63140841f7a",
+        "verdict": "approve",
+        "criteriaChecks": [
+          {
+            "index": 1,
+            "status": "pass",
+            "evidence": "PropertyPanel metadata edits call a metadata-only upsert, preserving compiled values and mismatch errors."
+          },
+          {
+            "index": 2,
+            "status": "pass",
+            "evidence": "Enum selectors, schema allowed values, cleared-value fallbacks, and centralized inline errors are verified by store tests and editor evidence."
+          },
+          {
+            "index": 3,
+            "status": "pass",
+            "evidence": "The expose control uses isPolicyParameterSupportedProperty and disables unsupported properties with an explanation."
+          },
+          {
+            "index": 4,
+            "status": "pass",
+            "evidence": "History and persistence tests cover removal and undo; AppLayout now depends on parameters so validation clears after removal."
+          },
+          {
+            "index": 5,
+            "status": "pass",
+            "evidence": "Store and ZIP round-trips preserve fields, and OutputPreview now generates Project config.json from the current parameters."
+          }
+        ],
+        "findings": []
+      },
       "commentId": null,
       "followUpRef": null,
       "apiReviewStatus": null,
@@ -701,7 +735,7 @@
       "apiReviewReason": null,
       "apiReviewFindingCount": null,
       "createdAt": "2026-12-18T15:54:47.378Z",
-      "updatedAt": "2026-12-18T15:54:47.378Z"
+      "updatedAt": "2026-12-18T15:59:57.327Z"
     },
     {
       "pieceId": "parameter-model",
@@ -961,9 +995,9 @@
         "aiCredits": 98.2953603,
         "premiumRequests": null
       },
-      "observationMarker": 1797609563491,
+      "observationMarker": 1797609593990,
       "createdAt": "2026-12-18T15:55:18.149Z",
-      "updatedAt": "2026-12-18T15:59:26.186Z"
+      "updatedAt": "2026-12-18T15:59:56.624Z"
     }
   ],
   "conflictStage": null,
