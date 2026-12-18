@@ -14,9 +14,9 @@
     "deviceName": "18e27b63c72d",
     "epoch": 1,
     "claimedAt": "2026-12-18T13:55:22.360Z",
-    "lastHeartbeatAt": "2026-12-18T14:07:52.585Z"
+    "lastHeartbeatAt": "2026-12-18T14:08:24.587Z"
   },
-  "snapshotVersion": 60,
+  "snapshotVersion": 63,
   "updatedAt": "2026-12-18T14:07:52.561Z",
   "createdAt": "2026-12-18T13:55:22.360Z",
   "requester": {
@@ -426,9 +426,51 @@
       },
       "createdAt": "2026-12-18T14:01:46.368Z",
       "updatedAt": "2026-12-18T14:07:52.561Z"
+    },
+    {
+      "id": "614a633b-2845-4d82-bf0a-9b4343872821",
+      "pieceId": "core-vite-adapter",
+      "role": "reviewer",
+      "workMode": "github_managed",
+      "model": "auto",
+      "reasoningEffort": null,
+      "sessionId": null,
+      "sessionUrl": null,
+      "headSha": "e0ac654ed4ce8ae2a0851b8824b057a86993ceb0",
+      "pendingTurnId": "mention:review:core-vite-adapter:1",
+      "providerState": null,
+      "observedAt": null,
+      "readMarker": null,
+      "turnEndedAt": null,
+      "active": true,
+      "usageSource": null,
+      "usage": null,
+      "createdAt": "2026-12-18T14:08:22.079Z",
+      "updatedAt": "2026-12-18T14:08:22.079Z"
     }
   ],
-  "reviewRounds": [],
+  "reviewRounds": [
+    {
+      "pieceId": "core-vite-adapter",
+      "attempt": 1,
+      "headSha": "e0ac654ed4ce8ae2a0851b8824b057a86993ceb0",
+      "reviewerSession": "614a633b-2845-4d82-bf0a-9b4343872821",
+      "state": "reviewing",
+      "counted": false,
+      "verdict": null,
+      "commentId": null,
+      "followUpRef": null,
+      "apiReviewStatus": null,
+      "apiReviewHeadSha": null,
+      "apiReviewProviderRef": null,
+      "apiReviewRequestedAt": null,
+      "apiReviewCompletedAt": null,
+      "apiReviewReason": null,
+      "apiReviewFindingCount": null,
+      "createdAt": "2026-12-18T14:08:22.769Z",
+      "updatedAt": "2026-12-18T14:08:22.769Z"
+    }
+  ],
   "costCheckpoints": [
     {
       "stage": "planning",
@@ -503,6 +545,18 @@
       "attempts": 1,
       "reservedAt": "2026-12-18T14:01:46.369Z",
       "updatedAt": "2026-12-18T14:01:47.172Z"
+    },
+    {
+      "id": "6f55115d-8ecb-45e5-99f4-cce74ff6ab3c",
+      "pieceId": "core-vite-adapter",
+      "kind": "post_comment",
+      "subject": "mention:review:core-vite-adapter:1",
+      "state": "confirmed",
+      "providerRef": "7842775995",
+      "problemCode": null,
+      "attempts": 1,
+      "reservedAt": "2026-12-18T14:08:22.080Z",
+      "updatedAt": "2026-12-18T14:08:22.767Z"
     }
   ],
   "activity": [
@@ -535,6 +589,12 @@
       "kind": "effect",
       "label": "Posted a comment",
       "occurredAt": "2026-12-18T14:01:47.172Z"
+    },
+    {
+      "pieceId": "core-vite-adapter",
+      "kind": "effect",
+      "label": "Posted a comment",
+      "occurredAt": "2026-12-18T14:08:22.767Z"
     }
   ]
 }
