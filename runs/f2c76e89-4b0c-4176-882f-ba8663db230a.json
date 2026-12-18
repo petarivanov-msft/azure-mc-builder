@@ -14,10 +14,10 @@
     "deviceName": "18e27b63c72d",
     "epoch": 1,
     "claimedAt": "2026-12-18T17:19:06.570Z",
-    "lastHeartbeatAt": "2026-12-18T17:22:42.266Z"
+    "lastHeartbeatAt": "2026-12-18T17:24:16.283Z"
   },
-  "snapshotVersion": 30,
-  "updatedAt": "2026-12-18T17:22:40.886Z",
+  "snapshotVersion": 33,
+  "updatedAt": "2026-12-18T17:24:16.247Z",
   "createdAt": "2026-12-18T17:19:06.570Z",
   "requester": {
     "login": "petarivanov-msft",
@@ -55,7 +55,7 @@
     }
   },
   "status": {
-    "state": "awaiting_approval",
+    "state": "working",
     "resumeState": null,
     "attentionCode": null,
     "attentionNote": null,
@@ -206,13 +206,156 @@
       },
       "headSha": "2e262f7ff4b48d66414b8b4fa983ffad7cbe3d09",
       "outsideFiles": 0,
-      "decision": null,
+      "decision": "approve",
       "feedback": null,
-      "decidedAt": null,
+      "decidedAt": "2026-12-18T17:24:16.245Z",
       "createdAt": "2026-12-18T17:22:40.883Z"
     }
   ],
-  "pieces": [],
+  "pieces": [
+    {
+      "pieceId": "detect-changes",
+      "ordinal": 1,
+      "title": "Add fail-safe change detection and baseline inventory",
+      "scope": "In the existing CI workflow, inventory the current jobs and needs graph, record baseline durations in the implementation PR, add pull-request change classification for docs/non-code, Windows, Linux, shared, full, and unclassified paths, and make all non-PR events select the full suite. Preserve current action pinning style and retain existing PR cancellation semantics.",
+      "acceptanceChecks": [
+        "Detector outputs cover docs/non-code, Windows-specific, Linux-specific, shared, and unclassified groups.",
+        "Workflow, runtime, generator, lock/configuration, and unknown files force full=true.",
+        "Main pushes, schedules, and workflow_dispatch runs always force the full suite.",
+        "PR concurrency retains cancel-in-progress while deployment and main runs are not cancelled.",
+        "The implementation PR contains the pre-change job graph and approximate baseline durations."
+      ],
+      "dependsOn": [],
+      "state": "pending",
+      "blocker": null,
+      "issueNumber": null,
+      "issueId": null,
+      "issueUrl": null,
+      "prNumber": null,
+      "prUrl": null,
+      "headSha": null,
+      "headRef": null,
+      "roundsUsed": 0,
+      "openFindings": null,
+      "checks": null,
+      "checksPassed": null,
+      "checksTotal": null,
+      "checksWaitStartedAt": null,
+      "assignedAt": null,
+      "attempts": 0,
+      "retryGuidance": null,
+      "closedPrs": [],
+      "updatedAt": "2026-12-18T17:24:16.246Z"
+    },
+    {
+      "pieceId": "route-os-jobs",
+      "ordinal": 2,
+      "title": "Route OS and heavy jobs through the stable gate",
+      "scope": "Use detector decisions to gate heavy export, native, e2e, and browser jobs and separate mixed-OS matrices when needed so irrelevant runners never start. Docs-only PRs retain a successful lightweight/reporting path. Update CI Result to treat only expected skips as success, fail ordinary failures/cancellations, and keep its name and deployment dependencies unchanged.",
+      "acceptanceChecks": [
+        "Docs-only PRs skip native Windows/Linux, e2e, and browser jobs and still receive a successful CI Result.",
+        "Windows-only and Linux-only PRs run matching jobs and skip the opposite native and browser lanes.",
+        "Shared, generator, runtime, lock, workflow, and unclassified changes run every existing full-suite job.",
+        "CI Result still runs with if: always(), accepts expected skips, and fails unexpected or unsuccessful needs results.",
+        "Deploy and live-check remain gated by successful CI Result on main."
+      ],
+      "dependsOn": [
+        "detect-changes"
+      ],
+      "state": "pending",
+      "blocker": null,
+      "issueNumber": null,
+      "issueId": null,
+      "issueUrl": null,
+      "prNumber": null,
+      "prUrl": null,
+      "headSha": null,
+      "headRef": null,
+      "roundsUsed": 0,
+      "openFindings": null,
+      "checks": null,
+      "checksPassed": null,
+      "checksTotal": null,
+      "checksWaitStartedAt": null,
+      "assignedAt": null,
+      "attempts": 0,
+      "retryGuidance": null,
+      "closedPrs": [],
+      "updatedAt": "2026-12-18T17:24:16.246Z"
+    },
+    {
+      "pieceId": "cache-parallelize",
+      "ordinal": 3,
+      "title": "Add cache reuse and safe parallelism",
+      "scope": "Add OS-scoped GitHub Actions caches for PowerShell modules under the configured MC_MODULE_CACHE/.modules location and Playwright browsers, while retaining setup-node npm caching. Derive keys from package-lock.json and scripts/toolchain.lock.json, wire each consumer to the cached path, and remove artificial serial dependencies without bypassing artifact or deployment prerequisites.",
+      "acceptanceChecks": [
+        "npm caching remains active wherever Node dependencies are installed.",
+        "PowerShell cache paths use MC_MODULE_CACHE or the existing restore -CachePath interface and are OS-specific.",
+        "Playwright browser caches are OS-specific and do not replace browser/package installation checks.",
+        "Cache keys include package-lock.json and toolchain.lock.json as appropriate.",
+        "Independent post-build jobs start without unnecessary chaining; artifact and deployment dependencies remain."
+      ],
+      "dependsOn": [
+        "route-os-jobs"
+      ],
+      "state": "pending",
+      "blocker": null,
+      "issueNumber": null,
+      "issueId": null,
+      "issueUrl": null,
+      "prNumber": null,
+      "prUrl": null,
+      "headSha": null,
+      "headRef": null,
+      "roundsUsed": 0,
+      "openFindings": null,
+      "checks": null,
+      "checksPassed": null,
+      "checksTotal": null,
+      "checksWaitStartedAt": null,
+      "assignedAt": null,
+      "attempts": 0,
+      "retryGuidance": null,
+      "closedPrs": [],
+      "updatedAt": "2026-12-18T17:24:16.246Z"
+    },
+    {
+      "pieceId": "document-verify",
+      "ordinal": 4,
+      "title": "Document and prove filtered scenarios",
+      "scope": "Update CONTRIBUTING.md with the path groups, fail-safe behavior, intentional skips, ci-full manual override, cache expectations, and how to request a full run. Add the before/after graph, per-category measured durations, and cache-hit evidence to the implementation PR; validate all routing scenarios and that full-suite coverage is unchanged.",
+      "acceptanceChecks": [
+        "Contributor documentation lists docs/non-code, Windows, Linux, shared, workflow, unclassified, and full-run event behavior.",
+        "The documentation explains how to force a full run and that CI Result is the required check.",
+        "PR evidence contains before/after graphs and approximate durations for docs-only, Windows-only, Linux-only, and shared changes.",
+        "A second unchanged run demonstrates each introduced cache can hit.",
+        "Actionlint and the repository's lint, tests, build, and available full native/e2e suite pass."
+      ],
+      "dependsOn": [
+        "cache-parallelize"
+      ],
+      "state": "pending",
+      "blocker": null,
+      "issueNumber": null,
+      "issueId": null,
+      "issueUrl": null,
+      "prNumber": null,
+      "prUrl": null,
+      "headSha": null,
+      "headRef": null,
+      "roundsUsed": 0,
+      "openFindings": null,
+      "checks": null,
+      "checksPassed": null,
+      "checksTotal": null,
+      "checksWaitStartedAt": null,
+      "assignedAt": null,
+      "attempts": 0,
+      "retryGuidance": null,
+      "closedPrs": [],
+      "updatedAt": "2026-12-18T17:24:16.246Z"
+    }
+  ],
   "sessions": [
     {
       "id": "c4e255f3-a67d-49af-ad4f-126b2e8b46de",
@@ -408,6 +551,12 @@
       "kind": "state",
       "label": "Awaiting approval",
       "occurredAt": "2026-12-18T17:22:40.887Z"
+    },
+    {
+      "pieceId": null,
+      "kind": "state",
+      "label": "Working",
+      "occurredAt": "2026-12-18T17:24:16.247Z"
     }
   ]
 }
