@@ -40,6 +40,37 @@ describe('pinned module catalog conformance manifest', () => {
     });
   }
 
+  it('accepts matching key-only native metadata as mandatory', () => {
+    const schema = structuredClone(allSchemas.find(item => item.resourceName === 'Registry')!);
+    const directory = mkdtempSync(join(tmpdir(), 'mc-catalog-'));
+    try {
+      const catalog = join(directory, 'catalog.json');
+      const native = join(directory, 'native.json');
+      writeFileSync(catalog, JSON.stringify({ schemas: [schema], intentionalDifferences: [] }));
+      writeFileSync(native, JSON.stringify({
+        resources: [{
+          resourceName: schema.resourceName,
+          properties: schema.properties.map(property => ({
+            name: property.name,
+            type: property.type === 'string[]' ? '[string[]]' :
+              property.type === 'boolean' ? '[bool]' :
+                property.type === 'integer' ? '[uint32]' : '[string]',
+            values: property.enumValues ?? [],
+            isKey: property.isKey,
+            isMandatory: false,
+          })),
+        }],
+      }));
+      const result = spawnSync('pwsh', [
+        '-NoProfile', '-NonInteractive', '-File', resolve('scripts', 'restore.ps1'),
+        '-CachePath', directory, '-CatalogPath', catalog, '-NativeMetadataPath', native,
+      ], { encoding: 'utf8', timeout: 60_000 });
+      expect(result.status, `${result.stdout}\n${result.stderr}`).toBe(0);
+    } finally {
+      rmSync(directory, { recursive: true, force: true });
+    }
+  });
+
   it('fails conformance when a native key flag is swapped with a mandatory flag', () => {
     const schema = structuredClone(allSchemas.find(item => item.resourceName === 'Registry')!);
     schema.properties.find(property => property.name === 'Key')!.required = false;

@@ -57,8 +57,9 @@ function Compare-CatalogProperty {
     if ($Key -ne [bool]$Property.isKey) {
         $failures.Add("KEY $id catalog=$($Property.isKey) module=$Key")
     }
-    if ($Mandatory -ne [bool]$Property.required) {
-        $failures.Add("MANDATORY $id catalog=$($Property.required) module=$Mandatory")
+    $nativeMandatory = $Key -or $Mandatory
+    if ($nativeMandatory -ne [bool]$Property.required) {
+        $failures.Add("MANDATORY $id catalog=$($Property.required) module=$nativeMandatory")
     }
     if ($Property.enumValues -and $NativeValues.Count) {
         $moduleOnly = @($NativeValues | Where-Object { $_ -cnotin $Property.enumValues })
