@@ -1,4 +1,4 @@
-#Requires -Version 7.2
+#Requires -Version 7.6
 <#
 .SYNOPSIS
     Generates the Azure Policy definition for one validated project offline and checks it against the package.
@@ -34,5 +34,13 @@ if ($policy.properties.policyRule.then.effect -ne $expectedEffect) { $problems +
 if (($policy | ConvertTo-Json -Depth 100) -match 'virtualMachineScaleSets') { $problems += 'policy targets VM scale sets' }
 $hasArcParameter = [bool]$policy.properties.parameters.PSObject.Properties['IncludeArcMachines']
 if ($hasArcParameter -ne [bool]$config.project.includeArc) { $problems += "IncludeArcMachines parameter present=$hasArcParameter but includeArc=$($config.project.includeArc)" }
+if (-not $ExpectRefusal) {
+    $identityId = '/subscriptions/00000000-0000-0000-0000-000000000001/resourceGroups/mc-policy-check/providers/Microsoft.ManagedIdentity/userAssignedIdentities/package-reader'
+    $managed = New-McPolicy -ProjectPath $Dir -ContentUri 'https://example.invalid/package.zip' `
+        -ManagedIdentityResourceId $identityId 3>$null
+    $managedJson = Get-Content -LiteralPath $managed.Path -Raw
+    if ($managedJson -notmatch [regex]::Escape($identityId)) { $problems += 'policy does not contain the requested managed identity' }
+    if ($managedJson -match 'sig=') { $problems += 'managed identity policy contains a SAS token' }
+}
 if ($problems.Count) { Write-Output ($problems -join '; '); exit 1 }
 Write-Output 'ok'

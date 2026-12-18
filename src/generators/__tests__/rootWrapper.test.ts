@@ -16,7 +16,10 @@ it('repository deploy wrapper delegates project arguments without an alternate d
     for (const parameter of ['-ProjectPath', '-OfficialProjectPath']) {
       const result = spawnSync('pwsh', ['-NoProfile', '-NonInteractive', '-File', join(dir, 'deploy.ps1'),
         parameter, dir, '-TenantId', 'test-tenant', '-SubscriptionId', 'test-subscription',
-        '-StorageAccountName', 'teststorage', '-UseAzureCli', '-SasExpiryDays', '2'],
+        '-StorageAccountName', 'teststorage', '-UseAzureCli', '-SasExpiryDays', '2',
+        '-ManagementGroupId', 'platform', '-ManagedIdentityResourceId',
+        '/subscriptions/00000000-0000-0000-0000-000000000001/resourceGroups/mc/providers/Microsoft.ManagedIdentity/userAssignedIdentities/reader',
+        '-WhatIf'],
       { encoding: 'utf8', timeout: 60_000, windowsHide: true });
       expect(result.error).toBeUndefined();
       expect(result.status, result.stderr).toBe(0);
@@ -26,6 +29,9 @@ it('repository deploy wrapper delegates project arguments without an alternate d
       expect(args.SubscriptionId).toBe('test-subscription');
       expect(args.SasExpiryDays).toBe(2);
       expect(args.UseAzureCli.IsPresent).toBe(true);
+      expect(args.ManagementGroupId).toBe('platform');
+      expect(args.ManagedIdentityResourceId).toContain('userAssignedIdentities/reader');
+      expect(args.WhatIf.IsPresent).toBe(true);
     }
     const source = readFileSync(join(dir, 'deploy.ps1'), 'utf8');
     expect(source).not.toMatch(/\$(ConfigPath|PackagePath|StorageAuthMode)\b/);

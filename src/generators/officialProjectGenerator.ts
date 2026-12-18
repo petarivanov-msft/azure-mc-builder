@@ -9,6 +9,7 @@ import compiler from '../../scripts/compile.ps1?raw';
 import packager from '../../scripts/package.ps1?raw';
 import tester from '../../scripts/test.ps1?raw';
 import deployer from '../../scripts/deploy.ps1?raw';
+import deploymentStatus from '../../scripts/deployment-status.ps1?raw';
 import lock from '../../scripts/toolchain.lock.json';
 
 export function validateOfficialConfig(config: ConfigurationState): void {
@@ -40,6 +41,7 @@ export function getOfficialProjectFiles(input: ConfigurationState): Record<strin
     'package.ps1': packager,
     'test.ps1': tester,
     'deploy.ps1': deployer,
+    'deployment-status.ps1': deploymentStatus,
     'README.md': generateOfficialReadme(config),
     '.gitignore': '.modules/\noutput/\n*.zip\n',
   };
@@ -60,7 +62,7 @@ The exact same runtime is used by the browser export, repository wrappers and CI
 
 ## 1. Build (does not configure this computer)
 
-Use PowerShell 7.2+ on a qualified Windows or Ubuntu authoring host, not Windows PowerShell 5.1 or macOS.
+Use PowerShell 7.6+ on a qualified Windows or Ubuntu authoring host, not Windows PowerShell 5.1 or macOS.
 Compilation of every resource is qualified in CI on its own OS; cross-OS compilation is not promised.
 The lock selects GuestConfiguration 4.12.0 and PSDesiredStateConfiguration 2.0.7 (Windows) / 3.0.0-beta1 (Linux).
 The isolated cache applies a hash-pinned one-line guard for an upstream 4.12.0 non-VMSS policy generation defect;
@@ -84,8 +86,8 @@ Do not edit generated metaconfig or policy formats. Change the source and rebuil
 Review source and resource modules first: Get/Test can execute arbitrary code.
 Run on a trusted **${config.platform}** test host. Copy the complete project and output directory if testing elsewhere.
 Evaluation needs an explicitly elevated shell: **Run as administrator** on Windows (the guest agent writes to C:\\ProgramData\\GuestConfig) or root on Linux.
-Windows localization errors are failures, not valid drift;
-use a qualified disposable host if resource localization fails on your workstation.
+Windows AuditPolicySubcategory evaluation depends on localized auditpol names. Evaluation of these resources
+is refused unless the Windows system locale is en-US; use an en-US Windows test host or remove those resources.
 The module cache is not part of the project input hash and can be restored on that host.
 
 \`\`\`powershell
@@ -101,19 +103,29 @@ requires rebuilding and testing again. Receipts prevent accidental stale publica
 ## 3. Publish a definition (does not assign or remediate)
 
 Provision private blob storage yourself. The publisher needs Storage Blob Data Contributor at account scope and
-Resource Policy Contributor at subscription scope. No account keys are listed, roles granted, or storage accounts created.
+Resource Policy Contributor at the selected subscription or management-group scope. No account keys are listed,
+roles granted, or storage accounts created.
 
 \`\`\`powershell
-pwsh ./deploy.ps1 -RestoreTools -TenantId 'Your-Tenant-ID' -SubscriptionId 'Your-Subscription-ID' -StorageAccountName 'YourStorageAccount'
+pwsh ./deploy.ps1 -RestoreTools -TenantId 'Your-Tenant-ID' -SubscriptionId 'Your-Subscription-ID' -StorageAccountName 'yourstorage'
 # Internal feed or mirror: add -Repository '<registered-repository-name>'
 \`\`\`
 
-Publishing uploads the tested bytes, creates an HTTPS-only read SAS (6 days), runs New-GuestConfigurationPolicy,
-checks its hash, and upserts definition **${id}**. Renew before expiry by rerunning deploy, not package.
+Publishing uploads the tested bytes, downloads and verifies the uploaded SHA256, runs New-GuestConfigurationPolicy,
+and upserts definition **${id}**. The default HTTPS-only read SAS expires in six days; renew by rerunning deploy,
+not package. Use -WhatIf to preview the operation without Azure writes.
+For long-lived access, use -ManagedIdentityResourceId with a user-assigned identity that has Storage Blob Data Reader
+on the package container and is attached to target machines; the generated definition contains no SAS credential.
+Alternatively use -UseSystemAssignedIdentity where that identity and storage permissions are configured.
+Pass -ManagementGroupId to publish the definition at management-group scope; the subscription remains required for storage.
+Check SAS lifetime before it expires with \`pwsh ./deployment-status.ps1 -WarningDays 2\`.
 Use -SkipLogin only after selecting the exact tenant/subscription. The runtime refuses a different Azure context.
 If already signed in with Azure CLI, -UseAzureCli explicitly reuses that login for storage and obtains a
 short-lived ARM token for the shared Az policy-upsert path. It never changes the CLI default subscription.
-Generated policy JSON contains a read credential: do not commit or publish the output directory.
+In SAS mode, generated policy JSON contains a read credential: do not commit or publish the output directory.
+The pinned PSDscResources 2.12.0.0 module is archived and unsupported by its maintainer. It remains pinned for
+reproducibility; its resources execute on target machines, so review their limitations and monitor for a qualified successor.
+The editor does not yet display per-module support badges.
 
 ## 4. Explicitly assign in a reviewed scope
 

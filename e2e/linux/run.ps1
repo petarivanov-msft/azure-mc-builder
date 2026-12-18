@@ -1,4 +1,4 @@
-#Requires -Version 7.2
+#Requires -Version 7.6
 <#
 .SYNOPSIS
     Runs the authoring matrix on a disposable Ubuntu host with systemd, in a container.

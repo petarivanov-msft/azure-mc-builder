@@ -30,6 +30,14 @@ jobs:
           node-version: 22
           cache: npm
       - run: npm ci
+      - name: Check supported PowerShell floor
+        shell: pwsh
+        run: |
+          $minimum = [version]'7.6'
+          if ($PSVersionTable.PSVersion -lt $minimum) {
+            throw "PowerShell $minimum or newer is required; runner has $($PSVersionTable.PSVersion)."
+          }
+          Write-Host "Testing supported PowerShell $($PSVersionTable.PSVersion)."
       - run: npm run lint
       - name: Run unit tests
         shell: bash

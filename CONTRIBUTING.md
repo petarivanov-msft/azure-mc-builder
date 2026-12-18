@@ -14,7 +14,7 @@ npm run lint     # ESLint
 npm run build    # Production build
 ```
 
-PowerShell 7.2+ (`pwsh`) is required for `npm test`. Runtime contract tests use isolated mocks and never contact
+PowerShell 7.6+ (`pwsh`) is required for `npm test`. Runtime contract tests use isolated mocks and never contact
 Azure or install modules. Native Windows/Ubuntu CI separately exercises real compilation and controlled packages.
 
 ## Architecture Overview

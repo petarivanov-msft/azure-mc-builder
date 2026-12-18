@@ -1,4 +1,4 @@
-#Requires -Version 7.2
+#Requires -Version 7.6
 <#
 .SYNOPSIS
     Checks that the Linux templates report the right verdict when a host is compliant and when it drifts.

@@ -37,7 +37,7 @@ The downloaded bundle includes PowerShell scripts that, when you run them:
 
 | Script | What it does | Requires |
 |--------|-------------|----------|
-| `package.ps1` | Explicitly restores locked modules, compiles DSC source and creates the package | PowerShell 7.2+, qualified host, module cache/PSGallery or an approved repository |
+| `package.ps1` | Explicitly restores locked modules, compiles DSC source and creates the package | PowerShell 7.6+, qualified host, module cache/PSGallery or an approved repository |
 | `test.ps1` | Executes Get/Test and, only with explicit flags, remediation | Trusted matching-OS test host; disposable host for Set |
 | `deploy.ps1` | Authenticates, uploads verified bytes, generates and upserts the policy definition | Existing storage, locked Az tools, Azure permissions |
 
@@ -52,6 +52,12 @@ The downloaded bundle includes PowerShell scripts that, when you run them:
 
 ## Security Considerations for Users
 
+The pinned `PSDscResources` 2.12.0.0 module is archived and unsupported by its maintainer. The Linux
+`PSDesiredStateConfiguration` compiler pin is the prerelease `3.0.0-beta1`; both are retained for reproducibility
+and qualification, not as a claim of upstream support. Review resource source and test on disposable hosts before
+deployment. The current toolchain lock pins versions, while receipts and package hashes only protect against
+accidental stale outputs; they are not signed attestations of restored module contents.
+
 ### SAS Tokens
 
 The authoring runtime enforces an explicit execution boundary: building does not evaluate the package;
@@ -60,9 +66,11 @@ can execute arbitrary code even in Audit mode, so review all source and use isol
 Publication requires matching build/validation fingerprints and explicit tenant/subscription IDs. Receipts protect
 against accidental stale deployment, not deliberate tampering. The publisher never assigns a policy or grants roles automatically.
 
-The single publishing runtime uses Microsoft Entra ID and an HTTPS-only, read-only blob SAS with a
+The default publishing mode uses Microsoft Entra ID and an HTTPS-only, read-only blob SAS with a
 **6-day default expiry**. `-SasExpiryDays` is limited to one through six days. Renew before expiry by redeploying
-the same validated bytes. There is no Shared Key mode or account-key fallback. Storage policies can impose stricter limits.
+the same validated bytes. `-ManagedIdentityResourceId` selects a user-assigned identity for package retrieval and
+stores a plain blob URI instead of a SAS. The target identity must be attached and granted Storage Blob Data Reader
+by an owner; this tool never grants roles. There is no Shared Key mode or account-key fallback.
 
 SAS URLs are read credentials stored in policy definitions. Keep sensitive material out of packages. Network restrictions must still allow target machines to download the package.
 
@@ -80,9 +88,10 @@ For production use, consider additionally enabling:
 
 ### Policy Definitions
 
-Generated Azure Policy definitions are created or updated **in place** at subscription scope, without deleting
-definitions or assignments. The official generator writes policy JSON under the source project's `output/policies`
-directory. It contains a SAS read credential: do not publish or commit output directories.
+Generated Azure Policy definitions are created or updated **in place** at subscription scope by default, or at an
+explicitly selected management group using `-ManagementGroupId`, without deleting definitions or assignments.
+The official generator writes policy JSON under the source project's `output/policies` directory. SAS mode contains
+a read credential; do not publish or commit output directories.
 
 ### AuditAndSet Mode
 

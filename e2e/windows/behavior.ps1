@@ -1,4 +1,4 @@
-#Requires -Version 7.2
+#Requires -Version 7.6
 <#
 .SYNOPSIS
     Checks that the Azure Update Manager settings templates report and correct the right things on Azure VMs and Arc servers.

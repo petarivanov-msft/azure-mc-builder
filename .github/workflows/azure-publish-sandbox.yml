@@ -1,0 +1,102 @@
+name: Azure Publisher Sandbox
+
+on:
+  schedule:
+    - cron: '0 2 * * 0'
+  workflow_dispatch:
+
+permissions:
+  contents: read
+  id-token: write
+
+concurrency:
+  group: azure-publish-sandbox
+  cancel-in-progress: false
+
+jobs:
+  publish:
+    name: OIDC publish, republish and cleanup
+    if: >-
+      ${{
+        vars.MC_AZURE_SANDBOX_CLIENT_ID != '' &&
+        vars.MC_AZURE_SANDBOX_TENANT_ID != '' &&
+        vars.MC_AZURE_SANDBOX_SUBSCRIPTION_ID != '' &&
+        vars.MC_AZURE_SANDBOX_STORAGE_ACCOUNT != ''
+      }}
+    runs-on: ubuntu-22.04
+    timeout-minutes: 45
+    env:
+      MC_NATIVE_RUNTIME: '1'
+      MC_NATIVE_REMEDIATE: '1'
+      MC_ARTIFACT_DIR: ${{ runner.temp }}/mc-azure-publish
+    steps:
+      - uses: actions/checkout@v6
+      - uses: actions/setup-node@v6
+        with:
+          node-version: 22
+          cache: npm
+      - run: npm ci
+      - name: Build and validate a disposable Linux package
+        run: npx vitest run src/generators/__tests__/nativeRuntime.test.ts --no-file-parallelism
+      - id: azure_login
+        uses: azure/login@v2
+        with:
+          client-id: ${{ vars.MC_AZURE_SANDBOX_CLIENT_ID }}
+          tenant-id: ${{ vars.MC_AZURE_SANDBOX_TENANT_ID }}
+          subscription-id: ${{ vars.MC_AZURE_SANDBOX_SUBSCRIPTION_ID }}
+      - name: Publish and republish the validated package
+        shell: pwsh
+        env:
+          TENANT_ID: ${{ vars.MC_AZURE_SANDBOX_TENANT_ID }}
+          SUBSCRIPTION_ID: ${{ vars.MC_AZURE_SANDBOX_SUBSCRIPTION_ID }}
+          STORAGE_ACCOUNT: ${{ vars.MC_AZURE_SANDBOX_STORAGE_ACCOUNT }}
+        run: |
+          $project = Join-Path $env:MC_ARTIFACT_DIR 'MCVerifyLinuxAudit'
+          $deploy = Join-Path $project 'deploy.ps1'
+          & $deploy -ProjectPath $project -TenantId $env:TENANT_ID -SubscriptionId $env:SUBSCRIPTION_ID `
+            -StorageAccountName $env:STORAGE_ACCOUNT -ContainerName 'mc-publish-sandbox' -UseAzureCli -RestoreTools -Confirm:$false
+          $deploymentPath = Join-Path $project 'output/deployment.json'
+          $first = Get-Content -LiteralPath $deploymentPath -Raw | ConvertFrom-Json
+          & $deploy -ProjectPath $project -TenantId $env:TENANT_ID -SubscriptionId $env:SUBSCRIPTION_ID `
+            -StorageAccountName $env:STORAGE_ACCOUNT -ContainerName 'mc-publish-sandbox' -UseAzureCli -RestoreTools -Confirm:$false
+          $second = Get-Content -LiteralPath $deploymentPath -Raw | ConvertFrom-Json
+          if ($first.definitionId -cne $second.definitionId) { throw 'Republish changed the policy definition ID.' }
+      - name: Remove sandbox policy definition and package
+        if: always() && steps.azure_login.outcome == 'success'
+        shell: pwsh
+        env:
+          SUBSCRIPTION_ID: ${{ vars.MC_AZURE_SANDBOX_SUBSCRIPTION_ID }}
+          STORAGE_ACCOUNT: ${{ vars.MC_AZURE_SANDBOX_STORAGE_ACCOUNT }}
+        run: |
+          $project = Join-Path $env:MC_ARTIFACT_DIR 'MCVerifyLinuxAudit'
+          $configPath = Join-Path $project 'config.json'
+          $buildPath = Join-Path $project 'output/build.json'
+          $deploymentPath = Join-Path $project 'output/deployment.json'
+          if ((Test-Path -LiteralPath $configPath) -and (Test-Path -LiteralPath $deploymentPath)) {
+            $config = Get-Content -LiteralPath $configPath -Raw | ConvertFrom-Json
+            az policy definition delete --name $config.project.definitionName --subscription $env:SUBSCRIPTION_ID --only-show-errors --output none
+            if ($LASTEXITCODE -ne 0) { throw 'Could not remove the sandbox policy definition.' }
+          }
+          if (Test-Path -LiteralPath $buildPath) {
+            $build = Get-Content -LiteralPath $buildPath -Raw | ConvertFrom-Json
+            $blobName = "$($build.releaseName)-$($build.packageHash.ToLowerInvariant()).zip"
+            $exists = az storage blob exists --account-name $env:STORAGE_ACCOUNT --container-name mc-publish-sandbox `
+              --name $blobName --auth-mode login --subscription $env:SUBSCRIPTION_ID --only-show-errors --output json
+            if ($LASTEXITCODE -ne 0) { throw 'Could not inspect the sandbox package blob during cleanup.' }
+            if (($exists | ConvertFrom-Json).exists) {
+              az storage blob delete --account-name $env:STORAGE_ACCOUNT --container-name mc-publish-sandbox `
+                --name $blobName --auth-mode login --subscription $env:SUBSCRIPTION_ID --only-show-errors --output none
+              if ($LASTEXITCODE -ne 0) { throw 'Could not remove the sandbox package blob.' }
+            }
+          }
+      - name: Save redacted sandbox evidence
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: azure-publish-sandbox
+          path: |
+            ${{ runner.temp }}/mc-azure-publish/MCVerifyLinuxAudit/output/deployment.json
+            ${{ runner.temp }}/mc-azure-publish/MCVerifyLinuxAudit/output/deployment.log
+            ${{ runner.temp }}/mc-azure-publish/MCVerifyLinuxAudit/output/validation.json
+          if-no-files-found: ignore
+          retention-days: 7

@@ -1,4 +1,4 @@
-#Requires -Version 7.2
+#Requires -Version 7.6
 param([Parameter(Mandatory)][string]$ProjectPath)
 $ErrorActionPreference = 'Stop'
 $module = Import-Module (Join-Path $ProjectPath 'McBuilder.psm1') -PassThru -Force
@@ -68,6 +68,10 @@ $module = Import-Module (Join-Path $ProjectPath 'McBuilder.psm1') -PassThru -For
             Assert-McEvaluation @{ complianceStatus = $true; resources = @($resourceShape) } 1 @('[Registry]Expected')
         } "Expected resource '.+' is absent"
     }
+    Throws {
+        Assert-McEvaluationCulture 'Windows' 'de-DE' @(@{ schemaName = 'AuditPolicySubcategory' })
+    } 'localized auditpol names.*en-US'
+    Assert-McEvaluationCulture 'Windows' 'en-US' @(@{ schemaName = 'AuditPolicySubcategory' })
     $expectedResource = @{ complianceStatus = $true; ResourceId = '[Registry]Expected'; reasons = @(); properties = @{ Reasons = @() } }
     $unexpectedResource = @{ complianceStatus = $true; ResourceId = '[Registry]Unexpected'; reasons = @(); properties = @{ Reasons = @() } }
     $null = Assert-McEvaluation @{ complianceStatus = $true; resources = @($expectedResource, $unexpectedResource) } 2 @('[Registry]Expected')
@@ -166,9 +170,10 @@ $module = Import-Module (Join-Path $ProjectPath 'McBuilder.psm1') -PassThru -For
     function script:Initialize-McTools { param($Project, [switch]$RestoreTools, [switch]$Azure, [string]$Repository) @{ Cache = $Project.Root } }
     function script:New-GuestConfigurationPolicy {
         param($PolicyId,$PolicyVersion,$ContentVersion,$ContentUri,$DisplayName,$Description,$Platform,$Mode,$Path,
-            [bool]$IncludeVMSS,[switch]$ExcludeArcMachines,[switch]$UseSystemAssignedIdentity,$LocalContentPath)
+            [bool]$IncludeVMSS,[switch]$ExcludeArcMachines,[switch]$UseSystemAssignedIdentity,$LocalContentPath,$ManagedIdentityResourceId)
         Assert (-not $IncludeVMSS) 'VMSS must remain excluded'
         Assert (-not $PSBoundParameters.ContainsKey('LocalContentPath')) 'SAS mode must not pass LocalContentPath'
+        if ($ManagedIdentityResourceId) { Assert ($ManagedIdentityResourceId -match 'userAssignedIdentities') 'Managed identity must reach the official policy cmdlet' }
         Assert ($Mode -eq 'Audit') 'Mode mapping'
         $null = New-Item -ItemType Directory -Path $Path -Force
         $file = Join-Path $Path 'official-generated.json'
@@ -181,6 +186,7 @@ $module = Import-Module (Join-Path $ProjectPath 'McBuilder.psm1') -PassThru -For
     function script:Disable-AzContextAutosave { param($Scope) }
     function script:Get-AzContext { @{ Tenant = @{ Id = 'wrong' }; Subscription = @{ Id = 'wrong' } } }
     Throws { Publish-McPackage -ProjectPath $root -TenantId '00000000-0000-0000-0000-000000000001' -SubscriptionId '00000000-0000-0000-0000-000000000002' -StorageAccountName 'test' -SkipLogin } 'context does not match'
+    $script:tamperUpload = $false
     $script:cliCalls = @()
     function script:Invoke-McAzureCli {
         param([string[]]$Arguments)
@@ -193,6 +199,12 @@ $module = Import-Module (Join-Path $ProjectPath 'McBuilder.psm1') -PassThru -For
             return @{ tenant = '00000000-0000-0000-0000-000000000001'; subscription = '00000000-0000-0000-0000-000000000002'; accessToken = 'unit-token' }
         }
         Assert ($Arguments -contains 'login') 'Storage must use Entra login, not keys'
+        if ($Arguments[2] -eq 'download') {
+            $destinationIndex = [array]::IndexOf($Arguments, '--file') + 1
+            Copy-Item -LiteralPath $build.Path -Destination $Arguments[$destinationIndex] -Force
+            if ($script:tamperUpload) { Add-Content -LiteralPath $Arguments[$destinationIndex] 'tampered' }
+            return @{ downloaded = $true }
+        }
         if ($Arguments[2] -eq 'generate-sas') {
             Assert ($Arguments -contains '--as-user' -and $Arguments -contains '--https-only') 'User delegation HTTPS SAS required'
             return 'https://example.invalid/package.zip?sig=unit'
@@ -203,17 +215,69 @@ $module = Import-Module (Join-Path $ProjectPath 'McBuilder.psm1') -PassThru -For
         Assert ($AccessToken -eq 'unit-token' -and $Scope -eq 'Process') 'Token context must be process-scoped'
     }
     function script:Get-AzContext {
-        @{ Tenant = @{ Id = '00000000-0000-0000-0000-000000000001' }; Subscription = @{ Id = '00000000-0000-0000-0000-000000000002' } }
+        @{ Tenant = @{ Id = '00000000-0000-0000-0000-000000000001' }; Subscription = @{ Id = '00000000-0000-0000-0000-000000000002' }; Environment = @{ Name = 'AzureCloud'; StorageEndpointSuffix = 'core.windows.net' } }
     }
-    function script:Get-AzPolicyDefinition { param($SubscriptionId,[switch]$Custom) }
+    $script:existingDefinitions = @()
+    function script:Get-AzPolicyDefinition { param($SubscriptionId,$ManagementGroupName,[switch]$Custom) $script:existingDefinitions }
+    $script:policyWrites = 0
     function script:New-AzPolicyDefinition {
-        param($Name,$SubscriptionId,$Policy)
+        param($Name,$SubscriptionId,$ManagementGroupName,$Policy)
+        $script:policyWrites++
         Assert ($Name -eq $project.Config.project.definitionName) 'Keep explicit stable ARM policy name'
         Assert (($Policy | ConvertFrom-Json).properties.metadata.guestConfiguration.contentHash -eq $hash) 'Publish exact validated hash'
-        @{ Id = "/subscriptions/$SubscriptionId/providers/Microsoft.Authorization/policyDefinitions/$Name" }
+        if ($ManagementGroupName) {
+            Assert ($ManagementGroupName -eq 'platform') 'Policy must publish at the requested management group'
+            @{ Id = "/providers/Microsoft.Management/managementGroups/$ManagementGroupName/providers/Microsoft.Authorization/policyDefinitions/$Name" }
+        } else {
+            @{ Id = "/subscriptions/$SubscriptionId/providers/Microsoft.Authorization/policyDefinitions/$Name" }
+        }
     }
-    $deployment = Publish-McPackage -ProjectPath $root -TenantId '00000000-0000-0000-0000-000000000001' -SubscriptionId '00000000-0000-0000-0000-000000000002' -StorageAccountName 'test' -UseAzureCli
-    Assert ($script:cliCalls.Count -eq 5) 'CLI bridge must validate account/token, create private container, upload and generate SAS'
+    $deployment = Publish-McPackage -ProjectPath $root -TenantId '00000000-0000-0000-0000-000000000001' -SubscriptionId '00000000-0000-0000-0000-000000000002' -StorageAccountName 'test' -UseAzureCli -Confirm:$false
+    Assert ($script:cliCalls.Count -eq 6) 'CLI bridge must validate account/token, create private container, upload, download to verify, and generate SAS'
     Assert ($deployment.packageHash -eq $hash) 'Deployment result must preserve the validated package hash'
+    Assert ($deployment.definitionScope -eq '/subscriptions/00000000-0000-0000-0000-000000000002') 'Subscription scope must be recorded'
+    $publishLog = Get-Content -LiteralPath (Join-Path $project.Output 'deployment.log') -Raw
+    Assert ($publishLog -match 'SHA256 matches the validated build' -and $publishLog -notmatch 'unit-token|sig=unit') 'Publishing logs must show verification without credentials'
+    $script:cliCalls = @()
+    $managedIdentity = '/subscriptions/00000000-0000-0000-0000-000000000001/resourceGroups/mc/providers/Microsoft.ManagedIdentity/userAssignedIdentities/reader'
+    $managedDeployment = Publish-McPackage -ProjectPath $root -TenantId '00000000-0000-0000-0000-000000000001' `
+        -SubscriptionId '00000000-0000-0000-0000-000000000002' -StorageAccountName 'test' -UseAzureCli -WarningVariable managedWarnings `
+        -ManagedIdentityResourceId $managedIdentity -ManagementGroupId platform -Confirm:$false
+    Assert ($script:cliCalls.Count -eq 5 -and -not ($script:cliCalls -match 'generate-sas')) 'Managed identity mode must not create a SAS'
+    Assert ($managedDeployment.packageAccess -eq 'user-assigned managed identity' -and -not $managedDeployment.sasExpiresAt) 'Managed identity deployment must not record a SAS expiry'
+    Assert (-not ($managedWarnings -match 'SAS expires')) 'Managed identity deployments must not warn about a nonexistent SAS expiry'
+    Assert ($managedDeployment.definitionScope -eq '/providers/Microsoft.Management/managementGroups/platform') 'Management group scope must be recorded'
+    $script:cliCalls = @()
+    $preview = Publish-McPackage -ProjectPath $root -TenantId '00000000-0000-0000-0000-000000000001' `
+        -SubscriptionId '00000000-0000-0000-0000-000000000002' -StorageAccountName 'test' -UseAzureCli -WhatIf
+    Assert ($preview.status -eq 'WhatIf' -and -not ($script:cliCalls -match '^storage ')) 'WhatIf must skip Azure writes'
+    $writesBeforeTamperedUpload = $script:policyWrites
+    $script:tamperUpload = $true
+    Throws {
+        Publish-McPackage -ProjectPath $root -TenantId '00000000-0000-0000-0000-000000000001' `
+            -SubscriptionId '00000000-0000-0000-0000-000000000002' -StorageAccountName 'test' -UseAzureCli -Confirm:$false
+    } 'Uploaded package bytes do not match'
+    Assert ($script:policyWrites -eq $writesBeforeTamperedUpload) 'A failed upload verification must not publish the policy'
+    $script:tamperUpload = $false
+    $script:existingDefinitions = @(@{
+        Name = $project.Config.project.definitionName
+        Metadata = @{ guestConfiguration = @{ name = $project.Release } }
+    })
+    $existingPlan = Publish-McPackage -ProjectPath $root -TenantId '00000000-0000-0000-0000-000000000001' `
+        -SubscriptionId '00000000-0000-0000-0000-000000000002' -StorageAccountName 'test' -UseAzureCli -WhatIf
+    Assert ($existingPlan.status -eq 'WhatIf') 'The release guard must read hash-table metadata safely for an existing managed definition'
+    $script:existingDefinitions[0].Metadata.guestConfiguration.name = 'DifferentRelease'
+    Throws {
+        Publish-McPackage -ProjectPath $root -TenantId '00000000-0000-0000-0000-000000000001' `
+            -SubscriptionId '00000000-0000-0000-0000-000000000002' -StorageAccountName 'test' -UseAzureCli -WhatIf
+    } 'Review and retire old corrective assignments'
+    $upgradePlan = Publish-McPackage -ProjectPath $root -TenantId '00000000-0000-0000-0000-000000000001' `
+        -SubscriptionId '00000000-0000-0000-0000-000000000002' -StorageAccountName 'test' -UseAzureCli -WhatIf -AllowReleaseUpgrade
+    Assert ($upgradePlan.status -eq 'WhatIf') 'Release upgrade must require explicit opt-in and then permit preview'
+    $script:existingDefinitions = @(@{ Name = $project.Config.project.definitionName; Metadata = @{} })
+    Throws {
+        Publish-McPackage -ProjectPath $root -TenantId '00000000-0000-0000-0000-000000000001' `
+            -SubscriptionId '00000000-0000-0000-0000-000000000002' -StorageAccountName 'test' -UseAzureCli -Confirm:$false
+    } 'not managed by this builder'
     Write-Output 'Official runtime contract checks passed'
 } $ProjectPath

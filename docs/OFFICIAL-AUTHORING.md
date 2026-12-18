@@ -55,8 +55,9 @@ Use a trusted matching-OS test host. Test results distinguish expected noncompli
 resource evaluation, and require a result for every expected resource.
 Evaluation requires an elevated shell and the runtime does not silently elevate: Administrator on Windows (the guest agent writes to
 `C:\ProgramData\GuestConfig`) and root on Linux. A non-elevated run fails before evaluation with an explicit message and does not write a
-validation receipt. The disposable Linux CI job explicitly uses sudo. Windows resource localization can fail on some non-en-US authoring hosts; treat this as an
-evaluation failure and use a qualified disposable host rather than accepting a noncompliant-shaped error.
+validation receipt. The disposable Linux CI job explicitly uses sudo. Windows `AuditPolicySubcategory` uses
+localized `auditpol` names and is refused when the Windows system locale is not en-US; use an en-US Windows test
+host or omit those resources.
 
 AuditAndSet publication additionally requires `test.ps1 -AcknowledgeExecution -Remediate -DisposableEnvironment`.
 That operation changes the current host and must only run in a disposable lab. It performs two remediation
@@ -84,15 +85,22 @@ runtime contracts; the **Official Authoring** CI jobs separately enable real com
 
 Official `deploy.ps1` requires TenantId, SubscriptionId and StorageAccountName. It refuses a mismatching Azure
 context. The caller must provision storage and roles; the runtime never silently creates an account or grants roles.
-It uses Entra ID storage access, an HTTPS-only read SAS valid at most six days, and no Shared Key fallback.
+It uses Entra ID storage access and no Shared Key fallback. By default, it creates an HTTPS-only read SAS valid
+at most six days. For identity-based retrieval, pass `-ManagedIdentityResourceId` (or use
+`-UseSystemAssignedIdentity` where applicable); target machines must have that identity attached and authorized
+for `Storage Blob Data Reader` on the container. `-ManagementGroupId` publishes the policy definition at a
+management group; the explicitly selected subscription is still used for storage operations.
+`-WhatIf` previews the validated package, target scope and access mode without making Azure writes.
 The optional `-UseAzureCli` reuses an existing CLI login without changing the default subscription. It checks
 the account and token tenant/subscription, uses CLI data-plane operations in user-delegation mode, and passes
 a short-lived ARM token to the same Az policy-upsert path. Tokens are held in process memory, not printed or persisted.
 
 The policy generator receives a persistent GUID, platform, mode, release version and `IncludeVMSS = $false`.
 It uses the cmdlet's returned file path and verifies its content hash against the validated package before upsert.
-SAS mode does not pass LocalContentPath; a separate programmatic `New-McPolicy -UseSystemAssignedIdentity`
-option is available for policy-generation tests/advanced use, but target identity permissions are not provisioned.
+The runtime downloads the uploaded blob to a temporary file and compares its SHA256 with the validated package
+before publishing a definition. Temporary verification files are removed whether verification succeeds or fails.
+The user-assigned identity mode writes a plain HTTPS blob URI into the policy; no SAS is generated or stored.
+Target identity permissions are never provisioned automatically.
 
 An assignment for Arc targets must explicitly include `IncludeArcMachines = 'true'` (and accept applicable charges).
 The generated instructions set `EnableAutoRemediation = 'false'` for AuditAndSet: service-side auto-remediation is
@@ -105,6 +113,11 @@ Project schema version 2 keeps a policy GUID and ARM definition name separately.
 once and retain `MC-<ConfigName>` as the definition name when valid. Existing projects retain identity across
 refresh, edits and exports. New configurations and templates create a fresh identity. Saved `workflow` fields
 from earlier versions are accepted and discarded; all exports use the shared authoring runtime.
+
+`PSDscResources` 2.12.0.0 is archived and unsupported by its maintainer. The project keeps this exact version
+pinned for reproducible builds while no qualified successor has been selected. Its code executes on target
+machines; assess the support and security trade-off before using these resources. The editor does not currently
+show module support status.
 
 The native compiler exposed invalid properties in the legacy catalog:
 `DisallowStartIfOnBatteries` migrates to the inverse `AllowStartIfOnBatteries`, preserving intent.
