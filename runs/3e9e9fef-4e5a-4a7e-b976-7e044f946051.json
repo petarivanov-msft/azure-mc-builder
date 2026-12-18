@@ -14,9 +14,9 @@
     "deviceName": "18e27b63c72d",
     "epoch": 1,
     "claimedAt": "2026-12-18T13:54:18.719Z",
-    "lastHeartbeatAt": "2026-12-18T17:53:56.801Z"
+    "lastHeartbeatAt": "2026-12-18T17:54:20.807Z"
   },
-  "snapshotVersion": 517,
+  "snapshotVersion": 521,
   "updatedAt": "2026-12-18T17:53:54.936Z",
   "createdAt": "2026-12-18T13:54:18.719Z",
   "requester": {
@@ -1163,15 +1163,15 @@
       },
       "commentId": null,
       "followUpRef": null,
-      "apiReviewStatus": null,
-      "apiReviewHeadSha": null,
-      "apiReviewProviderRef": null,
-      "apiReviewRequestedAt": null,
+      "apiReviewStatus": "pending",
+      "apiReviewHeadSha": "11b1f99ce052bf186a0fb654e5cb13fb42efa43d",
+      "apiReviewProviderRef": "RR_kwDORuqUA87_I7Gc",
+      "apiReviewRequestedAt": "2026-12-18T17:54:18.544Z",
       "apiReviewCompletedAt": null,
       "apiReviewReason": null,
       "apiReviewFindingCount": null,
       "createdAt": "2026-12-18T17:51:17.332Z",
-      "updatedAt": "2026-12-18T17:53:54.937Z"
+      "updatedAt": "2026-12-18T17:54:19.373Z"
     }
   ],
   "costCheckpoints": [
@@ -1733,6 +1733,18 @@
       "attempts": 1,
       "reservedAt": "2026-12-18T17:51:16.519Z",
       "updatedAt": "2026-12-18T17:51:17.330Z"
+    },
+    {
+      "id": "3750caee-2984-4899-adf4-617c11112948",
+      "pieceId": "policy-integration",
+      "kind": "request_copilot_review",
+      "subject": "copilot-review:80:11b1f99ce052bf186a0fb654e5cb13fb42efa43d",
+      "state": "confirmed",
+      "providerRef": "RR_kwDORuqUA87_I7Gc",
+      "problemCode": null,
+      "attempts": 1,
+      "reservedAt": "2026-12-18T17:54:18.545Z",
+      "updatedAt": "2026-12-18T17:54:19.372Z"
     }
   ],
   "activity": [
@@ -1951,6 +1963,18 @@
       "kind": "effect",
       "label": "Posted a comment",
       "occurredAt": "2026-12-18T17:51:17.331Z"
+    },
+    {
+      "pieceId": "policy-integration",
+      "kind": "effect",
+      "label": "Scheduled a Copilot code review",
+      "occurredAt": "2026-12-18T17:54:19.372Z"
+    },
+    {
+      "pieceId": "policy-integration",
+      "kind": "note",
+      "label": "Copilot API review: scheduled",
+      "occurredAt": "2026-12-18T17:54:19.374Z"
     }
   ]
 }
