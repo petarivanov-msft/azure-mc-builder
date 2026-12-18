@@ -14,9 +14,9 @@
     "deviceName": "18e27b63c72d",
     "epoch": 1,
     "claimedAt": "2026-12-18T14:37:43.596Z",
-    "lastHeartbeatAt": "2026-12-18T16:47:00.899Z"
+    "lastHeartbeatAt": "2026-12-18T16:47:36.905Z"
   },
-  "snapshotVersion": 189,
+  "snapshotVersion": 192,
   "updatedAt": "2026-12-18T16:33:43.153Z",
   "createdAt": "2026-12-18T14:37:43.596Z",
   "requester": {
@@ -307,7 +307,7 @@
         "Failures identify the template or schema, resource, and property, and the test fails if no scripts are discovered."
       ],
       "dependsOn": [],
-      "state": "pending",
+      "state": "implementing",
       "blocker": null,
       "issueNumber": null,
       "issueId": null,
@@ -322,11 +322,11 @@
       "checksPassed": null,
       "checksTotal": null,
       "checksWaitStartedAt": null,
-      "assignedAt": null,
-      "attempts": 0,
+      "assignedAt": "2026-12-18T16:47:35.185Z",
+      "attempts": 1,
       "retryGuidance": null,
       "closedPrs": [],
-      "updatedAt": "2026-12-18T14:44:12.474Z"
+      "updatedAt": "2026-12-18T16:47:35.185Z"
     },
     {
       "pieceId": "runtime-contracts",
@@ -523,6 +523,27 @@
       },
       "createdAt": "2026-12-18T15:54:20.835Z",
       "updatedAt": "2026-12-18T15:59:34.091Z"
+    },
+    {
+      "id": "caf770e5-cb64-40b2-b093-25dc019dacc7",
+      "pieceId": "embedded-parser",
+      "role": "implementer",
+      "workMode": "github_managed",
+      "model": "auto",
+      "reasoningEffort": null,
+      "sessionId": null,
+      "sessionUrl": null,
+      "headSha": "9c11f461130747493e164b3bb13e7531053c0ae1",
+      "pendingTurnId": "mention:implement:embedded-parser:1",
+      "providerState": null,
+      "observedAt": null,
+      "readMarker": null,
+      "turnEndedAt": null,
+      "active": true,
+      "usageSource": null,
+      "usage": null,
+      "createdAt": "2026-12-18T16:47:34.381Z",
+      "updatedAt": "2026-12-18T16:47:34.381Z"
     }
   ],
   "reviewRounds": [
@@ -812,6 +833,18 @@
       "attempts": 1,
       "reservedAt": "2026-12-18T16:00:01.754Z",
       "updatedAt": "2026-12-18T16:00:02.719Z"
+    },
+    {
+      "id": "04134a4b-dadd-4f41-80ab-10dd825b7c87",
+      "pieceId": "embedded-parser",
+      "kind": "post_comment",
+      "subject": "mention:implement:embedded-parser:1",
+      "state": "confirmed",
+      "providerRef": "7847099749",
+      "problemCode": null,
+      "attempts": 1,
+      "reservedAt": "2026-12-18T16:47:34.385Z",
+      "updatedAt": "2026-12-18T16:47:35.179Z"
     }
   ],
   "activity": [
@@ -940,6 +973,12 @@
       "kind": "state",
       "label": "Working",
       "occurredAt": "2026-12-18T16:33:43.154Z"
+    },
+    {
+      "pieceId": "embedded-parser",
+      "kind": "effect",
+      "label": "Posted a comment",
+      "occurredAt": "2026-12-18T16:47:35.181Z"
     }
   ]
 }
