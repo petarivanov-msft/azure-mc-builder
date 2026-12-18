@@ -14,10 +14,10 @@
     "deviceName": "18e27b63c72d",
     "epoch": 1,
     "claimedAt": "2026-12-18T13:54:06.970Z",
-    "lastHeartbeatAt": "2026-12-18T18:23:17.041Z"
+    "lastHeartbeatAt": "2026-12-18T18:23:21.041Z"
   },
-  "snapshotVersion": 823,
-  "updatedAt": "2026-12-18T18:19:45.770Z",
+  "snapshotVersion": 828,
+  "updatedAt": "2026-12-18T18:23:17.908Z",
   "createdAt": "2026-12-18T13:54:06.970Z",
   "requester": {
     "login": "petarivanov-msft",
@@ -64,7 +64,7 @@
     "pull": {
       "number": 79,
       "url": "https://github.com/petarivanov-msft/azure-mc-builder/pull/79",
-      "headSha": "182b4e90bc1a1abf1788875e5e5ad96a28c3ae66",
+      "headSha": "d1127066331f0c7dced4aafa6da4d8d97fda8d40",
       "draft": true
     }
   },
@@ -1112,19 +1112,19 @@
       "sessionId": "d3d52318-3732-46be-ae9c-9a8208103c2e",
       "sessionUrl": null,
       "headSha": "182b4e90bc1a1abf1788875e5e5ad96a28c3ae66",
-      "pendingTurnId": "mention:review:repo-ci-foundations:1",
-      "providerState": "in_progress",
-      "observedAt": "2026-12-18T18:22:46.160Z",
+      "pendingTurnId": null,
+      "providerState": "completed",
+      "observedAt": "2026-12-18T18:23:17.266Z",
       "readMarker": 1797618072898,
-      "turnEndedAt": null,
-      "active": true,
+      "turnEndedAt": "2026-12-18T18:23:17.265Z",
+      "active": false,
       "usageSource": "tasks_api",
       "usage": {
         "aiCredits": 328.3873723,
         "premiumRequests": null
       },
       "createdAt": "2026-12-18T18:20:13.785Z",
-      "updatedAt": "2026-12-18T18:22:46.160Z"
+      "updatedAt": "2026-12-18T18:23:17.908Z"
     }
   ],
   "reviewRounds": [
@@ -1314,9 +1314,87 @@
       "attempt": 1,
       "headSha": "182b4e90bc1a1abf1788875e5e5ad96a28c3ae66",
       "reviewerSession": "25e21cae-f794-4a3a-9353-44145a99958c",
-      "state": "reviewing",
+      "state": "posted",
       "counted": false,
-      "verdict": null,
+      "verdict": {
+        "schemaVersion": 2,
+        "pieceId": "repo-ci-foundations",
+        "round": 1,
+        "headSha": "182b4e90bc1a1abf1788875e5e5ad96a28c3ae66",
+        "verdict": "changes_requested",
+        "criteriaChecks": [
+          {
+            "index": 1,
+            "status": "fail",
+            "evidence": "src/generators/__tests__/documentation.test.ts checks catalog counts and template tables, but not toolchain documentation drift. The full npm audit is non-blocking in .github/workflows/ci.yml, no PowerShell analyzer or embedded-script parsing gate exists, and mutable supply-chain references are not checked."
+          },
+          {
+            "index": 2,
+            "status": "fail",
+            "evidence": "No owner evidence confirms main protection, required CI, secret scanning, or push protection. The Actions run 50358827307 is action_required with zero jobs. Repository settings could not be verified through the available read-only integration."
+          },
+          {
+            "index": 3,
+            "status": "fail",
+            "evidence": "Only the uuid runtime dependency was updated and Dependabot groups were added. Development advisories remain; workflow actions use tags, Playwright is installed ad hoc, container images are mutable, PowerShell analysis and embedded parsing are absent, community templates/settings verification are missing, and tracked scaffold assets remain."
+          },
+          {
+            "index": 4,
+            "status": "fail",
+            "evidence": "src/generators/officialProjectGenerator.ts exports config.json without generator metadata. scripts/McBuilder.psm1 build.json records package and toolchain details but no generator name, version, or commit. The ignore cleanup does not remove unused tracked scaffold files."
+          }
+        ],
+        "findings": [
+          {
+            "severity": "high",
+            "criterionIndex": 1,
+            "path": ".github/workflows/ci.yml",
+            "line": 35,
+            "summary": "The CI dependency audit does not meet the planned advisory gate: the full audit is explicitly allowed to fail, while only production high-severity issues block. There are still high and critical development dependency advisories.",
+            "suggestion": "Remediate the outstanding high/critical advisories or document approved exceptions and make the required audit result enforceable in CI."
+          },
+          {
+            "severity": "high",
+            "criterionIndex": 1,
+            "path": ".github/workflows/ci.yml",
+            "line": 27,
+            "summary": "The workflow still references actions by mutable release tags, installs Playwright outside package-lock.json, and does not check for unapproved mutable supply-chain references. No PowerShell analysis or generic embedded-script parse job is present.",
+            "suggestion": "Pin action references to full commit SHAs, lock and install browser tooling through npm ci, pin or explicitly justify test images/runners, and add CI gates for PowerShell analysis, embedded-script parsing, and mutable references."
+          },
+          {
+            "severity": "high",
+            "criterionIndex": 4,
+            "path": "src/generators/officialProjectGenerator.ts",
+            "line": 35,
+            "summary": "Generated projects have no builder provenance. config.json is serialized from configuration and dependencies only; build.json likewise lacks generator name, version, and commit.",
+            "suggestion": "Inject the current generator name/version/commit into exported config.json, generated README, and build.json, and test that each export contains the metadata."
+          },
+          {
+            "severity": "high",
+            "criterionIndex": 2,
+            "path": ".github/workflows/ci.yml",
+            "line": 1,
+            "summary": "The required owner-controlled protection and secret-scanning evidence is absent. The current CI run requires approval and has zero jobs, so required status and matrix evidence are also unavailable.",
+            "suggestion": "Capture read-only evidence that main protection requires CI Result and that secret scanning and push protection are enabled; approve the workflow and retain its resulting Windows/Linux matrix evidence."
+          },
+          {
+            "severity": "medium",
+            "criterionIndex": 1,
+            "path": "src/generators/__tests__/documentation.test.ts",
+            "line": 8,
+            "summary": "The new documentation checks cover catalog counts and template rows, but do not validate toolchain references in the user-facing docs. README.md and other docs still contain hard-coded toolchain versions.",
+            "suggestion": "Extend the consistency check to derive or validate documented toolchain versions against scripts/toolchain.lock.json."
+          },
+          {
+            "severity": "medium",
+            "criterionIndex": 3,
+            "path": "src/App.css",
+            "line": 1,
+            "summary": "The ignore rules were simplified, but unused scaffold assets such as src/App.css, src/assets/hero.png, src/assets/react.svg, src/assets/vite.svg, and public/icons.svg remain tracked. Community issue/PR templates and verified repository settings are also not present.",
+            "suggestion": "Remove only confirmed-unused scaffold files, complete the project-specific repository hygiene work, and add community templates as appropriate."
+          }
+        ]
+      },
       "commentId": null,
       "followUpRef": null,
       "apiReviewStatus": null,
@@ -1327,7 +1405,7 @@
       "apiReviewReason": null,
       "apiReviewFindingCount": null,
       "createdAt": "2026-12-18T18:20:14.776Z",
-      "updatedAt": "2026-12-18T18:20:14.776Z"
+      "updatedAt": "2026-12-18T18:23:17.909Z"
     },
     {
       "pieceId": "runtime-publishing",
@@ -2177,9 +2255,9 @@
         "aiCredits": 328.3873723,
         "premiumRequests": null
       },
-      "observationMarker": 1797618162728,
+      "observationMarker": 1797618193201,
       "createdAt": "2026-12-18T18:20:44.351Z",
-      "updatedAt": "2026-12-18T18:22:46.161Z"
+      "updatedAt": "2026-12-18T18:23:17.266Z"
     }
   ],
   "conflictStage": null,
