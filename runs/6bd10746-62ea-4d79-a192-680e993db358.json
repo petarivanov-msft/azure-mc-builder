@@ -1,0 +1,75 @@
+{
+  "schemaVersion": 1,
+  "kind": "software-factory-run",
+  "runId": "6bd10746-62ea-4d79-a192-680e993db358",
+  "provider": "github",
+  "repository": {
+    "repositoryId": "1189778435",
+    "owner": "petarivanov-msft",
+    "name": "azure-mc-builder",
+    "defaultBranch": "main"
+  },
+  "ownership": {
+    "deviceId": "1c555d24-7d97-45de-8e07-384608bed970",
+    "deviceName": "18e27b63c72d",
+    "epoch": 1,
+    "claimedAt": "2026-12-18T13:55:22.360Z",
+    "lastHeartbeatAt": "2026-12-18T13:55:24.212Z"
+  },
+  "snapshotVersion": 1,
+  "updatedAt": "2026-12-18T13:55:22.360Z",
+  "createdAt": "2026-12-18T13:55:22.360Z",
+  "requester": {
+    "login": "petarivanov-msft",
+    "githubId": "35989401"
+  },
+  "workItem": {
+    "key": "76",
+    "parentIssueNumber": 76,
+    "title": "[Architecture] Generators are coupled to Vite raw imports, blocking CLI/headless use",
+    "issueUrl": "https://github.com/petarivanov-msft/azure-mc-builder/issues/76"
+  },
+  "config": {
+    "workMode": "github_managed",
+    "customInstructions": null,
+    "planner": {
+      "model": "mai-code-2",
+      "reasoningEffort": null
+    },
+    "implementer": {
+      "model": "auto",
+      "reasoningEffort": null
+    },
+    "reviewer": {
+      "model": "auto",
+      "reasoningEffort": null,
+      "sameFamily": false
+    },
+    "merger": {
+      "model": "mai-code-2",
+      "reasoningEffort": null
+    },
+    "conflictLimits": {
+      "maxAttempts": 3,
+      "timeoutMs": 1800000
+    }
+  },
+  "status": {
+    "state": "planning",
+    "resumeState": null,
+    "attentionCode": null,
+    "attentionNote": null,
+    "pendingFeedback": null,
+    "planCorrectionUsed": false,
+    "pull": null
+  },
+  "revisions": [],
+  "pieces": [],
+  "sessions": [],
+  "reviewRounds": [],
+  "costCheckpoints": [],
+  "conflictStage": null,
+  "conflictAttempts": [],
+  "effects": [],
+  "activity": []
+}
