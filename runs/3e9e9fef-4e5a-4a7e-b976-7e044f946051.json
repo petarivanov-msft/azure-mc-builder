@@ -14,9 +14,9 @@
     "deviceName": "18e27b63c72d",
     "epoch": 1,
     "claimedAt": "2026-12-18T13:54:18.719Z",
-    "lastHeartbeatAt": "2026-12-18T15:42:25.838Z"
+    "lastHeartbeatAt": "2026-12-18T15:42:57.842Z"
   },
-  "snapshotVersion": 248,
+  "snapshotVersion": 251,
   "updatedAt": "2026-12-18T15:42:25.484Z",
   "createdAt": "2026-12-18T13:54:18.719Z",
   "requester": {
@@ -526,9 +526,50 @@
       },
       "createdAt": "2026-12-18T15:35:16.820Z",
       "updatedAt": "2026-12-18T15:42:25.484Z"
+    },
+    {
+      "id": "eb794985-daf9-4b20-9734-fc66a061edfc",
+      "pieceId": "parameter-editor",
+      "role": "reviewer",
+      "workMode": "github_managed",
+      "model": "auto",
+      "reasoningEffort": null,
+      "sessionId": null,
+      "sessionUrl": null,
+      "headSha": "1f4ad40ce64c6f39dcacf60829c71ad9f7a527f3",
+      "pendingTurnId": "mention:review:parameter-editor:1",
+      "providerState": null,
+      "observedAt": null,
+      "readMarker": null,
+      "turnEndedAt": null,
+      "active": true,
+      "usageSource": null,
+      "usage": null,
+      "createdAt": "2026-12-18T15:42:55.613Z",
+      "updatedAt": "2026-12-18T15:42:55.613Z"
     }
   ],
   "reviewRounds": [
+    {
+      "pieceId": "parameter-editor",
+      "attempt": 1,
+      "headSha": "1f4ad40ce64c6f39dcacf60829c71ad9f7a527f3",
+      "reviewerSession": "eb794985-daf9-4b20-9734-fc66a061edfc",
+      "state": "reviewing",
+      "counted": false,
+      "verdict": null,
+      "commentId": null,
+      "followUpRef": null,
+      "apiReviewStatus": null,
+      "apiReviewHeadSha": null,
+      "apiReviewProviderRef": null,
+      "apiReviewRequestedAt": null,
+      "apiReviewCompletedAt": null,
+      "apiReviewReason": null,
+      "apiReviewFindingCount": null,
+      "createdAt": "2026-12-18T15:42:56.434Z",
+      "updatedAt": "2026-12-18T15:42:56.434Z"
+    },
     {
       "pieceId": "parameter-model",
       "attempt": 1,
@@ -863,6 +904,18 @@
       "attempts": 1,
       "reservedAt": "2026-12-18T15:35:16.824Z",
       "updatedAt": "2026-12-18T15:35:17.524Z"
+    },
+    {
+      "id": "f97106f5-b908-4f66-9381-44b5b7b28876",
+      "pieceId": "parameter-editor",
+      "kind": "post_comment",
+      "subject": "mention:review:parameter-editor:1",
+      "state": "confirmed",
+      "providerRef": "7845357562",
+      "problemCode": null,
+      "attempts": 1,
+      "reservedAt": "2026-12-18T15:42:55.614Z",
+      "updatedAt": "2026-12-18T15:42:56.433Z"
     }
   ],
   "activity": [
@@ -955,6 +1008,12 @@
       "kind": "effect",
       "label": "Posted a comment",
       "occurredAt": "2026-12-18T15:35:17.525Z"
+    },
+    {
+      "pieceId": "parameter-editor",
+      "kind": "effect",
+      "label": "Posted a comment",
+      "occurredAt": "2026-12-18T15:42:56.433Z"
     }
   ]
 }
