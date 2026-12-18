@@ -339,13 +339,15 @@ function Assert-McEvaluation {
                 $detail = Get-McReasonText @($resource)
                 throw "Resource evaluation failed: $($reason['code'])$(if ($detail) { " - $detail" })"
             }
-            $returnedIds = @($resources | ForEach-Object {
-                if ($_['properties']) { $_['properties']['ResourceId'] } else { $_['ResourceId'] }
-            })
-            foreach ($id in $ExpectedIds) {
-                if ($id -notin $returnedIds) { throw "Expected resource '$id' is absent from the evaluation result." }
-            }
         }
+    }
+    $returnedIds = @($resources | ForEach-Object {
+        $resourceId = if ($_['properties']) { $_['properties']['ResourceId'] } else { $null }
+        if (-not $resourceId) { $resourceId = $_['ResourceId'] }
+        $resourceId
+    } | Where-Object { $null -ne $_ -and $_ -ne '' })
+    foreach ($id in $ExpectedIds) {
+        if ($id -notin $returnedIds) { throw "Expected resource '$id' is absent from the evaluation result." }
     }
     $data
 }

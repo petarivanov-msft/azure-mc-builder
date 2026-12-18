@@ -57,6 +57,20 @@ $module = Import-Module (Join-Path $ProjectPath 'McBuilder.psm1') -PassThru -For
     Throws { Assert-McEvaluation $null 1 } 'no result'
     Throws { Assert-McEvaluation @{ complianceStatus = 'Unknown'; resources = @() } 1 } 'invalid'
     Throws { Assert-McEvaluation @{ complianceStatus = $false; resources = @() } 1 } 'resources'
+    $missingExpectedIdShapes = @(
+        @{ complianceStatus = $true },
+        @{ complianceStatus = $true; reasons = @() },
+        @{ complianceStatus = $true; reasons = @(); properties = @{ ResourceId = '[Registry]Other'; Reasons = @() } },
+        @{ complianceStatus = $true; ResourceId = '[Registry]Other'; reasons = @(); properties = @{ Reasons = @() } }
+    )
+    foreach ($resourceShape in $missingExpectedIdShapes) {
+        Throws {
+            Assert-McEvaluation @{ complianceStatus = $true; resources = @($resourceShape) } 1 @('[Registry]Expected')
+        } "Expected resource '.+' is absent"
+    }
+    $expectedResource = @{ complianceStatus = $true; ResourceId = '[Registry]Expected'; reasons = @(); properties = @{ Reasons = @() } }
+    $unexpectedResource = @{ complianceStatus = $true; ResourceId = '[Registry]Unexpected'; reasons = @(); properties = @{ Reasons = @() } }
+    $null = Assert-McEvaluation @{ complianceStatus = $true; resources = @($expectedResource, $unexpectedResource) } 2 @('[Registry]Expected')
     $agentPhrase = "sysctl: setting key `"fs.suid_dumpable`", ignoring: Read-only file system`r`nThe SendConfigurationApply function did not succeed."
     $agentFailure = @{ complianceStatus = $false; resources = @(@{ complianceStatus = $false
         properties = @{ ResourceId = 'GuestConfig agent failed to compute compliance status.'; Reasons = @(@{ Code = 'DscConfigurationExecutionFailed'; Phrase = $agentPhrase }) }
