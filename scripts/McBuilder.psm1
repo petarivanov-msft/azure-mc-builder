@@ -260,6 +260,7 @@ function Build-McPackage {
                 fingerprints = Get-McFingerprints $project; releaseName = $project.Release; platform = $project.Config.platform
                 mode = $project.Config.mode; version = $project.Config.version; builtAt = [datetime]::UtcNow.ToString('o')
                 powershell = $PSVersionTable.PSVersion.ToString(); guestConfiguration = $project.Lock.guestConfiguration
+                generator = $project.Config.generator
             }
             Write-McJson (Join-Path $project.Output 'build.json') $build
             Write-Host 'Official package built. Next: explicitly test it on a trusted, matching-OS test machine before deployment.'

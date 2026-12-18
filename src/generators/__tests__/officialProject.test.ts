@@ -9,6 +9,7 @@ import { tmpdir } from 'node:os';
 import { join, resolve } from 'node:path';
 import { spawnSync } from 'node:child_process';
 import { generatePs1 } from '../ps1Generator';
+import { generator } from '../officialProjectGenerator';
 
 function fixture(): ConfigurationState {
   return { configName: 'OfficialTest', platform: 'Windows', mode: 'Audit', version: '1.2.3',
@@ -47,6 +48,27 @@ describe('official authoring project', () => {
     expect(block('test.ps1')).toContain("-Repository '<registered-repository-name>'");
     expect(block('test.ps1')).toMatch(/elevated shell/i);
     expect(block('deploy.ps1')).toContain("-Repository '<registered-repository-name>'");
+  });
+
+  it('records immutable generator provenance in config and README', () => {
+    const files = getOfficialProjectFiles(fixture());
+    const saved = JSON.parse(files['config.json']);
+    expect(Object.keys(generator)).toEqual(['name', 'version', 'commit']);
+    for (const value of Object.values(generator)) expect(value).toEqual(expect.any(String));
+    expect(saved.generator).toEqual(generator);
+    expect(files['README.md']).toContain(`${generator.name} ${generator.version} (commit ${generator.commit})`);
+  });
+
+  it('ignores imported generator provenance and stamps the current builder on re-export', () => {
+    const config = fixture();
+    const imported = parseConfiguration(JSON.stringify({
+      ...config,
+      generator: { name: 'old-builder', version: '0.0.1', commit: 'old-commit' },
+    }));
+    expect(imported).toEqual({ ...config, resources: imported.resources });
+    expect(imported).not.toHaveProperty('generator');
+    expect(imported.project).toEqual(config.project);
+    expect(JSON.parse(getOfficialProjectFiles(imported)['config.json']).generator).toEqual(generator);
   });
 
   it('does not replace empty ownership with a silent root default', () => {

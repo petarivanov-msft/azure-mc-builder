@@ -11,11 +11,15 @@ $module = Import-Module (Join-Path $ProjectPath 'McBuilder.psm1') -PassThru -For
         Assert ($null -ne $caught -and $caught.Exception.Message -match $pattern) "Expected '$pattern'; received '$caught'"
     }
     $project = Read-McProject $root
+    Assert ($null -ne $project.Config.generator) 'Exported generator provenance must be readable by the runtime'
+    Assert ($project.Config.generator.name -is [string] -and $project.Config.generator.version -is [string] -and
+        $project.Config.generator.commit -is [string]) 'Generator provenance fields must be strings'
     $null = New-Item -ItemType Directory -Path $project.Output -Force
     $package = Join-Path $project.Output "$($project.Release).zip"
     Set-Content -LiteralPath $package 'unit test bytes'
     $hash = (Get-FileHash -LiteralPath $package -Algorithm SHA256).Hash
-    $build = @{ schemaVersion = 1; packageFile = "$($project.Release).zip"; packageHash = $hash; fingerprints = Get-McFingerprints $project }
+    $build = @{ schemaVersion = 1; packageFile = "$($project.Release).zip"; packageHash = $hash; fingerprints = Get-McFingerprints $project
+        generator = $project.Config.generator }
     Write-McJson (Join-Path $project.Output 'build.json') $build
     $receipt = @{ schemaVersion = 1; status = 'Validated'; packageHash = $hash; platform = $project.Config.platform;
         guestConfiguration = $project.Lock.guestConfiguration; remediationVerified = $false }
