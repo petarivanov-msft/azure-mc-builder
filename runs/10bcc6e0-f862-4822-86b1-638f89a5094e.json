@@ -14,10 +14,10 @@
     "deviceName": "18e27b63c72d",
     "epoch": 1,
     "claimedAt": "2026-12-18T13:54:06.970Z",
-    "lastHeartbeatAt": "2026-12-18T15:02:57.335Z"
+    "lastHeartbeatAt": "2026-12-18T15:11:37.529Z"
   },
-  "snapshotVersion": 286,
-  "updatedAt": "2026-12-18T14:54:18.184Z",
+  "snapshotVersion": 307,
+  "updatedAt": "2026-12-18T15:11:37.297Z",
   "createdAt": "2026-12-18T13:54:06.970Z",
   "requester": {
     "login": "petarivanov-msft",
@@ -64,7 +64,7 @@
     "pull": {
       "number": 79,
       "url": "https://github.com/petarivanov-msft/azure-mc-builder/pull/79",
-      "headSha": "1920ba9a643715e7df74e14762974bd91a7e71db",
+      "headSha": "f13a892dc7c1b62a9dba83d0f0cc03f25f39c710",
       "draft": true
     }
   },
@@ -712,19 +712,19 @@
       "sessionId": "f9400fac-6e29-43ca-af4d-e081dcd110fb",
       "sessionUrl": null,
       "headSha": "1920ba9a643715e7df74e14762974bd91a7e71db",
-      "pendingTurnId": "mention:review:catalog-validation:3",
-      "providerState": "in_progress",
-      "observedAt": "2026-12-18T15:02:56.253Z",
+      "pendingTurnId": null,
+      "providerState": "completed",
+      "observedAt": "2026-12-18T15:11:36.649Z",
       "readMarker": 1797605734990,
-      "turnEndedAt": null,
-      "active": true,
+      "turnEndedAt": "2026-12-18T15:11:36.649Z",
+      "active": false,
       "usageSource": "tasks_api",
       "usage": {
-        "aiCredits": 250.062536,
+        "aiCredits": 251.202156,
         "premiumRequests": null
       },
       "createdAt": "2026-12-18T14:54:47.340Z",
-      "updatedAt": "2026-12-18T15:02:56.253Z"
+      "updatedAt": "2026-12-18T15:11:37.296Z"
     }
   ],
   "reviewRounds": [
@@ -865,9 +865,38 @@
       "attempt": 3,
       "headSha": "1920ba9a643715e7df74e14762974bd91a7e71db",
       "reviewerSession": "41c638cd-6322-42fc-88c5-e3be6151d473",
-      "state": "reviewing",
+      "state": "posted",
       "counted": false,
-      "verdict": null,
+      "verdict": {
+        "schemaVersion": 2,
+        "pieceId": "catalog-validation",
+        "round": 3,
+        "headSha": "1920ba9a643715e7df74e14762974bd91a7e71db",
+        "verdict": "approve",
+        "criteriaChecks": [
+          {
+            "index": 1,
+            "status": "pass",
+            "evidence": "All 24 schemas produce all-properties fixtures; native compiler tests and Windows/Linux CI wiring compile each matching-OS catalog property set after unsupported credential values are removed or migrated."
+          },
+          {
+            "index": 2,
+            "status": "pass",
+            "evidence": "Registry validation accepts documented short and long hives, rejects invalid separators through the shared validator, and exposes the SYSTEM-profile HKCU warning."
+          },
+          {
+            "index": 3,
+            "status": "pass",
+            "evidence": "The store and both generators consume the shared issue validator; import migration warnings and all returned errors/warnings are rendered, with multi-message UI coverage."
+          },
+          {
+            "index": 4,
+            "status": "pass",
+            "evidence": "Intentional differences have reasons and pinned-module conformance fails on drift; key-only native metadata is treated as mandatory while Key remains compared independently."
+          }
+        ],
+        "findings": []
+      },
       "commentId": null,
       "followUpRef": null,
       "apiReviewStatus": null,
@@ -878,7 +907,7 @@
       "apiReviewReason": null,
       "apiReviewFindingCount": null,
       "createdAt": "2026-12-18T14:54:48.209Z",
-      "updatedAt": "2026-12-18T14:54:48.209Z"
+      "updatedAt": "2026-12-18T15:11:37.297Z"
     }
   ],
   "costCheckpoints": [
@@ -990,16 +1019,16 @@
       "source": "tasks_api",
       "sourceId": "f9400fac-6e29-43ca-af4d-e081dcd110fb",
       "usage": {
-        "aiCredits": 21.872379999999993,
+        "aiCredits": 23.012,
         "premiumRequests": null
       },
       "sourceCoverage": {
-        "aiCredits": 250.062536,
+        "aiCredits": 251.202156,
         "premiumRequests": null
       },
-      "observationMarker": 1797606173990,
+      "observationMarker": 1797606694390,
       "createdAt": "2026-12-18T14:55:18.028Z",
-      "updatedAt": "2026-12-18T15:02:56.254Z"
+      "updatedAt": "2026-12-18T15:11:36.650Z"
     }
   ],
   "conflictStage": null,
