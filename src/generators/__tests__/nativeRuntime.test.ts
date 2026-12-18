@@ -42,6 +42,7 @@ it.skipIf(process.env.MC_NATIVE_RUNTIME !== '1')('builds real official packages 
       run('package.ps1', ['-RestoreTools']);
       const build = JSON.parse(readFileSync(join(dir, 'output', 'build.json'), 'utf8').replace(/^\uFEFF/, ''));
       expect(build.guestConfiguration).toBe('4.12.0');
+      expect(build.generator).toEqual(JSON.parse(getOfficialProjectFiles(config)['config.json']).generator);
       expect(build.releaseName).toBe(`${config.configName}_v1_0_0`);
       if (mode === 'Audit' || process.env.MC_NATIVE_REMEDIATE === '1') {
         const args = ['-AcknowledgeExecution', ...(mode === 'AuditAndSet' ? ['-Remediate', '-DisposableEnvironment'] : [])];

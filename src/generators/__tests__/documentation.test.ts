@@ -2,6 +2,7 @@ import { readFileSync } from 'node:fs';
 import { describe, expect, it } from 'vitest';
 import { schemasByName } from '../../schemas';
 import { templates } from '../../templates';
+import lock from '../../../scripts/toolchain.lock.json';
 
 const read = (path: string) => readFileSync(path, 'utf8');
 
@@ -17,6 +18,13 @@ describe('documentation consistency', () => {
     const audit = schemasByName.AuditPolicySubcategory.properties.find(p => p.name === 'Name')!.enumValues!.length;
     expect(readme).toContain(`User rights (${rights} policy types)`);
     expect(readme).toContain(`Windows audit policy subcategories (${audit} types)`);
+  });
+
+  it('keeps documented toolchain versions aligned with the lock', () => {
+    for (const path of ['README.md', 'docs/ARCHITECTURE.md', 'docs/OFFICIAL-AUTHORING.md']) {
+      expect(read(path), path).toContain(lock.guestConfiguration);
+    }
+    expect(read('README.md')).toContain(lock.compiler.Linux);
   });
 
   it('keeps template instance tables aligned with the actual resources', () => {

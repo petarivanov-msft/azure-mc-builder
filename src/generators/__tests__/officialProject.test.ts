@@ -112,6 +112,12 @@ describe('official authoring project', () => {
     const archive = await JSZip.loadAsync(await (await generateOfficialProject(config)).arrayBuffer());
     expect(await archive.file('McBuilder.psm1')!.async('string')).toBe(files['McBuilder.psm1']);
     expect(JSON.parse(await archive.file('config.json')!.async('string')).project.policyId).toBe(config.project!.policyId);
+    expect(JSON.parse(await archive.file('config.json')!.async('string')).generator).toMatchObject({
+      name: 'Azure Machine Configuration Builder',
+      version: expect.any(String),
+      commit: expect.stringMatching(/^[0-9a-f]{40}$/),
+    });
+    expect(files['README.md']).toContain(JSON.parse(files['config.json']).generator.commit);
     expect(JSON.parse(getOfficialProjectFiles(config)['config.json']).project.policyId).toBe(config.project!.policyId);
   });
 

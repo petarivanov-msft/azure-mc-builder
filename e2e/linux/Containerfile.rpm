@@ -2,7 +2,7 @@
 # sshd.service instead of ssh.service, root:root 0000 for /etc/shadow, tdnf instead of apt.
 # Build:  podman build -t mc-linux-azurelinux -f e2e/linux/Containerfile.rpm e2e/linux
 # Run:    see e2e/linux/run.ps1 (picks this file automatically for azurelinux, mariner, centos and fedora bases).
-ARG BASE=mcr.microsoft.com/powershell:azurelinux-3.0
+ARG BASE=mcr.microsoft.com/powershell:azurelinux-3.0@sha256:74b9b9d43da4d04c349bd358dd2db14ee01f0ab17769e402cf0ae4bd9fdd2f2b
 FROM ${BASE}
 
 RUN tdnf install -y --refresh \

@@ -1,7 +1,7 @@
 # Disposable Ubuntu host with systemd for exercising the Linux templates the way a real VM runs them.
 # Build:  podman build -t mc-linux-test -f e2e/linux/Containerfile e2e/linux
 # Run:    see e2e/linux/run.ps1 (starts it privileged with systemd and executes the matrix inside).
-ARG BASE=mcr.microsoft.com/powershell:ubuntu-22.04
+ARG BASE=mcr.microsoft.com/powershell:ubuntu-22.04@sha256:a3affe99603400235501b8da8be5f9e40152d4db6557f698a91da0280f9e1469
 FROM ${BASE}
 
 ENV DEBIAN_FRONTEND=noninteractive

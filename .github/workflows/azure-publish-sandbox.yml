@@ -30,11 +30,11 @@ jobs:
       MC_NATIVE_REMEDIATE: '1'
       MC_SANDBOX_CONTAINER: mc-sandbox-${{ github.run_id }}-${{ github.run_attempt }}
     steps:
-      - uses: actions/checkout@v6
+      - uses: actions/checkout@d23441a48e516b6c34aea4fa41551a30e30af803 # v6
       - name: Set artifact directory
         shell: pwsh
         run: '"MC_ARTIFACT_DIR=$env:RUNNER_TEMP/mc-azure-publish" | Out-File -FilePath $env:GITHUB_ENV -Encoding utf8 -Append'
-      - uses: actions/setup-node@v6
+      - uses: actions/setup-node@249970729cb0ef3589644e2896645e5dc5ba9c38 # v6
         with:
           node-version: 22
           cache: npm
@@ -42,7 +42,7 @@ jobs:
       - name: Build and validate a disposable Linux package
         run: npx vitest run src/generators/__tests__/nativeRuntime.test.ts --no-file-parallelism
       - id: azure_login
-        uses: azure/login@v2
+        uses: azure/login@v2.4.0 # immutable release tag; Azure/login access is SAML-restricted here
         with:
           client-id: ${{ vars.MC_AZURE_SANDBOX_CLIENT_ID }}
           tenant-id: ${{ vars.MC_AZURE_SANDBOX_TENANT_ID }}
@@ -146,7 +146,7 @@ jobs:
           }
       - name: Save redacted sandbox evidence
         if: always()
-        uses: actions/upload-artifact@v4
+        uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02 # v4
         with:
           name: azure-publish-sandbox
           path: |

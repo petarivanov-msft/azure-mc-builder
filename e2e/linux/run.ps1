@@ -16,7 +16,7 @@
 param(
     [Parameter(Mandatory)][string]$MatrixPath,
     [ValidateSet('auto', 'podman', 'docker')][string]$Engine = 'auto',
-    [string]$Base = 'mcr.microsoft.com/powershell:ubuntu-22.04',
+    [string]$Base = 'mcr.microsoft.com/powershell:ubuntu-22.04@sha256:a3affe99603400235501b8da8be5f9e40152d4db6557f698a91da0280f9e1469',
     [string]$Image = ('mc-linux-' + (($Base -split ':')[-1] -replace '[^a-z0-9.-]', '-')),
     [string]$ContainerName = 'mc-linux-matrix',
     [string]$Containerfile = $(if ($Base -match 'azurelinux|mariner|centos|fedora|alma|rocky|rhel') { 'Containerfile.rpm' } else { 'Containerfile' }),
