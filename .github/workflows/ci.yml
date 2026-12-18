@@ -20,6 +20,64 @@ env:
 
 jobs:
   # Stage 1: fast checks. Everything below waits for these.
+  powershell-analysis:
+    name: PSScriptAnalyzer
+    runs-on: ubuntu-latest
+    permissions:
+      contents: read
+      security-events: write
+    steps:
+      - uses: actions/checkout@v6
+      - name: Install PSScriptAnalyzer
+        shell: pwsh
+        run: Install-Module PSScriptAnalyzer -RequiredVersion 1.25.0 -Scope CurrentUser -Force
+      - name: Analyze PowerShell and produce SARIF
+        id: analysis
+        shell: pwsh
+        run: |
+          $ErrorActionPreference = 'Stop'
+          Import-Module PSScriptAnalyzer -RequiredVersion 1.25.0
+          $settings = './PSScriptAnalyzerSettings.psd1'
+          $findings = @(foreach ($path in @('./scripts', './e2e', './deploy.ps1')) {
+            Invoke-ScriptAnalyzer -Path $path -Recurse -Settings $settings -ErrorAction Stop
+            # IncludeRules in the settings otherwise filters out parser errors.
+            Invoke-ScriptAnalyzer -Path $path -Recurse -IncludeRule PSAvoidUsingInvokeExpression -Severity ParseError -ErrorAction Stop
+          })
+          $findings | Format-Table -AutoSize | Out-String | Write-Host
+          $root = [Uri]::new("$env:GITHUB_WORKSPACE/")
+          $results = @(foreach ($finding in $findings) {
+            @{
+              ruleId = if ($finding.Severity -eq 'ParseError') { 'PowerShellParseError' } else { $finding.RuleName }
+              level = if ($finding.Severity -in @('Error', 'ParseError')) { 'error' } else { 'warning' }
+              message = @{ text = $finding.Message }
+              locations = @(@{ physicalLocation = @{
+                artifactLocation = @{ uri = $root.MakeRelativeUri([Uri]::new($finding.ScriptPath)).ToString() }
+                region = @{ startLine = $finding.Line; startColumn = $finding.Column }
+              } })
+            }
+          })
+          $rules = @(foreach ($rule in Get-ScriptAnalyzerRule -Name (Import-PowerShellDataFile $settings).IncludeRules) {
+            @{ id = $rule.RuleName; shortDescription = @{ text = $rule.CommonName } }
+          })
+          $rules += @{ id = 'PowerShellParseError'; shortDescription = @{ text = 'PowerShell parse error' } }
+          $sarif = @{
+            '$schema' = 'https://json.schemastore.org/sarif-2.1.0.json'
+            version = '2.1.0'
+            runs = @(@{
+              tool = @{ driver = @{ name = 'PSScriptAnalyzer'; version = '1.25.0'; rules = $rules } }
+              results = $results
+            })
+          }
+          $sarif | ConvertTo-Json -Depth 20 | Set-Content -Path "$env:RUNNER_TEMP/psscriptanalyzer.sarif" -Encoding utf8
+          'sarif=true' >> $env:GITHUB_OUTPUT
+          if ($findings.Count -gt 0) { throw "PSScriptAnalyzer found $($findings.Count) issue(s)." }
+      - name: Upload PSScriptAnalyzer SARIF
+        if: ${{ always() && steps.analysis.outputs.sarif == 'true' }}
+        uses: github/codeql-action/upload-sarif@v4
+        with:
+          sarif_file: ${{ runner.temp }}/psscriptanalyzer.sarif
+          category: psscriptanalyzer
+
   build-and-test:
     name: Build and Unit Tests
     runs-on: ubuntu-latest
@@ -251,7 +309,7 @@ jobs:
   summary:
     name: CI Result
     runs-on: ubuntu-latest
-    needs: [build-and-test, export-matrix, official-authoring, matrix-windows, behavior-windows, matrix-linux, site-download]
+    needs: [powershell-analysis, build-and-test, export-matrix, official-authoring, matrix-windows, behavior-windows, matrix-linux, site-download]
     if: always()
     permissions:
       pull-requests: write
@@ -263,6 +321,7 @@ jobs:
         with:
           script: |
             const labels = {
+              'powershell-analysis': 'PSScriptAnalyzer',
               'build-and-test': 'Lint, unit tests and build',
               'export-matrix': 'Export every template, resource and variant',
               'official-authoring': 'Native compile, package, remediation (Windows, Ubuntu)',
