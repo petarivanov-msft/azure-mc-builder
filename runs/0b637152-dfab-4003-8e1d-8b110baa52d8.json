@@ -14,10 +14,10 @@
     "deviceName": "18e27b63c72d",
     "epoch": 1,
     "claimedAt": "2026-12-18T14:37:43.596Z",
-    "lastHeartbeatAt": "2026-12-18T14:37:44.953Z"
+    "lastHeartbeatAt": "2026-12-18T14:38:50.962Z"
   },
-  "snapshotVersion": 1,
-  "updatedAt": "2026-12-18T14:37:43.596Z",
+  "snapshotVersion": 5,
+  "updatedAt": "2026-12-18T14:38:50.950Z",
   "createdAt": "2026-12-18T14:37:43.596Z",
   "requester": {
     "login": "petarivanov-msft",
@@ -61,15 +61,62 @@
     "attentionNote": null,
     "pendingFeedback": null,
     "planCorrectionUsed": false,
-    "pull": null
+    "pull": {
+      "number": 83,
+      "url": "https://github.com/petarivanov-msft/azure-mc-builder/pull/83",
+      "headSha": "bf2cab5263ab803da6b3f929e9000b0c71407c19",
+      "draft": true
+    }
   },
   "revisions": [],
   "pieces": [],
-  "sessions": [],
+  "sessions": [
+    {
+      "id": "96192125-a3a5-4006-be4d-a88166f2a86a",
+      "pieceId": null,
+      "role": "planner",
+      "workMode": "github_managed",
+      "model": "mai-code-2",
+      "reasoningEffort": null,
+      "sessionId": "e7ce2335-08ef-498e-a0c5-c0ba66094560",
+      "sessionUrl": null,
+      "headSha": null,
+      "pendingTurnId": "assign:plan:1",
+      "providerState": null,
+      "observedAt": null,
+      "readMarker": null,
+      "turnEndedAt": null,
+      "active": true,
+      "usageSource": null,
+      "usage": null,
+      "createdAt": "2026-12-18T14:37:48.091Z",
+      "updatedAt": "2026-12-18T14:38:50.950Z"
+    }
+  ],
   "reviewRounds": [],
   "costCheckpoints": [],
   "conflictStage": null,
   "conflictAttempts": [],
-  "effects": [],
-  "activity": []
+  "effects": [
+    {
+      "id": "191c44d3-6b67-4b2c-ae31-9a1d0fe976a3",
+      "pieceId": null,
+      "kind": "assign_copilot",
+      "subject": "assign:plan:1",
+      "state": "confirmed",
+      "providerRef": "copilot",
+      "problemCode": null,
+      "attempts": 1,
+      "reservedAt": "2026-12-18T14:37:48.386Z",
+      "updatedAt": "2026-12-18T14:37:49.557Z"
+    }
+  ],
+  "activity": [
+    {
+      "pieceId": null,
+      "kind": "effect",
+      "label": "Assigned Copilot",
+      "occurredAt": "2026-12-18T14:37:49.557Z"
+    }
+  ]
 }
