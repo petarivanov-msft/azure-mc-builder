@@ -41,6 +41,9 @@ jobs:
       - name: Test toolchain drift reporting
         shell: pwsh
         run: ./e2e/test-toolchain-drift.ps1
+      - name: Test sandbox cleanup
+        shell: pwsh
+        run: ./e2e/test-sandbox-cleanup.ps1
       - run: npm run lint
       - name: Run unit tests
         shell: bash
