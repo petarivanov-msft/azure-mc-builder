@@ -14,9 +14,9 @@
     "deviceName": "18e27b63c72d",
     "epoch": 1,
     "claimedAt": "2026-12-18T13:54:18.719Z",
-    "lastHeartbeatAt": "2026-12-18T15:22:03.670Z"
+    "lastHeartbeatAt": "2026-12-18T15:24:03.688Z"
   },
-  "snapshotVersion": 204,
+  "snapshotVersion": 205,
   "updatedAt": "2026-12-18T15:22:02.049Z",
   "createdAt": "2026-12-18T13:54:18.719Z",
   "requester": {
@@ -258,14 +258,14 @@
       "roundsUsed": 1,
       "openFindings": null,
       "checks": "pending",
-      "checksPassed": 4,
-      "checksTotal": 5,
+      "checksPassed": 5,
+      "checksTotal": 10,
       "checksWaitStartedAt": "2026-12-18T15:22:02.047Z",
       "assignedAt": "2026-12-18T14:00:20.361Z",
       "attempts": 1,
       "retryGuidance": null,
       "closedPrs": [],
-      "updatedAt": "2026-12-18T15:22:02.048Z"
+      "updatedAt": "2026-12-18T15:23:32.965Z"
     },
     {
       "pieceId": "parameter-editor",
