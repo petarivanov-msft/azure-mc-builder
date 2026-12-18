@@ -264,7 +264,7 @@ export const useConfigStore = create<AppState>((set, get) => {
     saveToStorage(extractConfig(get()));
   },
 
-  upsertParameter: (parameter: PolicyParameter) => {
+  upsertParameter: (parameter: PolicyParameter, options?: { updateResource: boolean }) => {
     pushHistory(`parameter:${parameter.resourceType}:${parameter.resourceId}:${parameter.resourcePropertyName}`);
     set(s => {
       const resource = parameter.targetResourceId !== undefined
@@ -283,7 +283,7 @@ export const useConfigStore = create<AppState>((set, get) => {
           candidate.resourcePropertyName === normalized.resourcePropertyName));
       return {
         parameters: [...parameters, structuredClone(normalized)],
-        resources: resource ? s.resources.map(candidate =>
+        resources: resource && options?.updateResource !== false ? s.resources.map(candidate =>
           candidate === resource
             ? { ...candidate, properties: {
               ...candidate.properties, [parameter.resourcePropertyName]: structuredClone(parameter.defaultValue),

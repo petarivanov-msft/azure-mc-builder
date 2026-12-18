@@ -167,7 +167,7 @@ export const PropertyPanel: React.FC = () => {
       p.resourcePropertyName === prop.name);
     const errors = parameterErrors.filter(e => e.resourceId === resource.id && e.field === prop.name);
     const update = (changes: Partial<typeof parameter>) => {
-      if (parameter) upsertParameter({ ...parameter, ...changes });
+      if (parameter) upsertParameter({ ...parameter, ...changes }, { updateResource: false });
     };
 
     return (

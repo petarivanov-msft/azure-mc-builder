@@ -96,7 +96,7 @@ export interface AppState extends ConfigurationState {
   updateResourceProperty: (id: string, property: string, value: unknown) => void;
   updateResourceInstanceName: (id: string, name: string) => void;
   updateResourceDependsOn: (id: string, deps: string[]) => void;
-  upsertParameter: (parameter: PolicyParameter) => void;
+  upsertParameter: (parameter: PolicyParameter, options?: { updateResource: boolean }) => void;
   removeParameter: (targetResourceId: string, resourcePropertyName: string) => void;
   reorderResource: (fromIndex: number, toIndex: number) => void;
   selectResource: (id: string | null) => void;

@@ -20,15 +20,15 @@ export const OutputPreview: React.FC = () => {
   const [copyError, setCopyError] = useState('');
   const timer = useRef<ReturnType<typeof setTimeout> | undefined>(undefined);
   useEffect(() => () => clearTimeout(timer.current), []);
-  const { configName, platform, mode, version, description, resources, project } = useConfigStore();
+  const { configName, platform, mode, version, description, resources, parameters, project } = useConfigStore();
   const output = useMemo(() => {
     if (resources.length === 0) return { files: null, error: '' };
     try {
-      return { files: getOfficialProjectFiles({ configName, platform, mode, version, description, resources, project }), error: '' };
+      return { files: getOfficialProjectFiles({ configName, platform, mode, version, description, resources, parameters, project }), error: '' };
     } catch (error) {
       return { files: null, error: error instanceof Error ? error.message : String(error) };
     }
-  }, [configName, platform, mode, version, description, resources, project]);
+  }, [configName, platform, mode, version, description, resources, parameters, project]);
   const content = output.files?.[activeTab] ?? '';
 
   const copy = async () => {

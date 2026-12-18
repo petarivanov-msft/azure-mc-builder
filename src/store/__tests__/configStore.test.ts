@@ -254,6 +254,24 @@ describe('import, defaults and validation', () => {
       error.message.includes('default does not match the compiled'))).toBe(true);
   });
 
+  it('preserves imported mismatches when editing metadata until the property is changed', () => {
+    const store = useConfigStore.getState();
+    store.importJSON(JSON.stringify({
+      ...serviceConfig(), parameters: [{ ...serviceParameter(), defaultValue: 'Stopped' }],
+    }));
+    store.upsertParameter({ ...useConfigStore.getState().parameters[0], displayName: 'Edited' },
+      { updateResource: false });
+    expect(useConfigStore.getState().resources[0].properties.State).toBe('Running');
+    expect(useConfigStore.getState().parameters[0].defaultValue).toBe('Stopped');
+    expect(store.validate().some(error => error.message.includes('default does not match the compiled'))).toBe(true);
+    expect(parseConfiguration(localStorage.getItem(storageKey)!).parameters![0].displayName).toBe('Edited');
+    store.undo();
+    expect(useConfigStore.getState().parameters[0].displayName).toBe(serviceParameter().displayName);
+    store.redo();
+    store.updateResourceProperty('1', 'State', 'Stopped');
+    expect(store.validate().some(error => error.message.includes('default does not match the compiled'))).toBe(false);
+  });
+
   it('allows explicitly empty Registry default-value names but not missing names', () => {
     const state = useConfigStore.getState();
     state.addResource('Registry', 'DefaultValue');
