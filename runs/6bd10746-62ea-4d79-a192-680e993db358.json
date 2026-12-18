@@ -14,9 +14,9 @@
     "deviceName": "18e27b63c72d",
     "epoch": 1,
     "claimedAt": "2026-12-18T13:55:22.360Z",
-    "lastHeartbeatAt": "2026-12-18T17:20:02.243Z"
+    "lastHeartbeatAt": "2026-12-18T17:20:32.247Z"
   },
-  "snapshotVersion": 349,
+  "snapshotVersion": 353,
   "updatedAt": "2026-12-18T17:20:02.146Z",
   "createdAt": "2026-12-18T13:55:22.360Z",
   "requester": {
@@ -693,15 +693,15 @@
       },
       "commentId": null,
       "followUpRef": null,
-      "apiReviewStatus": null,
-      "apiReviewHeadSha": null,
-      "apiReviewProviderRef": null,
-      "apiReviewRequestedAt": null,
+      "apiReviewStatus": "pending",
+      "apiReviewHeadSha": "ca98baf3fe4c8ac440345fc90a1ffe7320b5f3e9",
+      "apiReviewProviderRef": "RR_kwDORuqUA87_Hu8V",
+      "apiReviewRequestedAt": "2026-12-18T17:20:29.395Z",
       "apiReviewCompletedAt": null,
       "apiReviewReason": null,
       "apiReviewFindingCount": null,
       "createdAt": "2026-12-18T17:15:53.851Z",
-      "updatedAt": "2026-12-18T17:20:02.147Z"
+      "updatedAt": "2026-12-18T17:20:30.357Z"
     },
     {
       "pieceId": "core-vite-adapter",
@@ -1332,6 +1332,18 @@
       "attempts": 1,
       "reservedAt": "2026-12-18T17:15:52.350Z",
       "updatedAt": "2026-12-18T17:15:53.849Z"
+    },
+    {
+      "id": "06daeefc-8e53-4ec4-92db-aaa0e386b06b",
+      "pieceId": "cli-matrix-ci",
+      "kind": "request_copilot_review",
+      "subject": "copilot-review:81:ca98baf3fe4c8ac440345fc90a1ffe7320b5f3e9",
+      "state": "confirmed",
+      "providerRef": "RR_kwDORuqUA87_Hu8V",
+      "problemCode": null,
+      "attempts": 1,
+      "reservedAt": "2026-12-18T17:20:29.396Z",
+      "updatedAt": "2026-12-18T17:20:30.355Z"
     }
   ],
   "activity": [
@@ -1526,6 +1538,18 @@
       "kind": "effect",
       "label": "Posted a comment",
       "occurredAt": "2026-12-18T17:15:53.850Z"
+    },
+    {
+      "pieceId": "cli-matrix-ci",
+      "kind": "effect",
+      "label": "Scheduled a Copilot code review",
+      "occurredAt": "2026-12-18T17:20:30.356Z"
+    },
+    {
+      "pieceId": "cli-matrix-ci",
+      "kind": "note",
+      "label": "Copilot API review: scheduled",
+      "occurredAt": "2026-12-18T17:20:30.358Z"
     }
   ]
 }
