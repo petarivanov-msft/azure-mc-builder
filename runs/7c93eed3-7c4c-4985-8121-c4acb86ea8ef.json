@@ -14,9 +14,9 @@
     "deviceName": "18e27b63c72d",
     "epoch": 1,
     "claimedAt": "2026-12-18T13:55:28.480Z",
-    "lastHeartbeatAt": "2026-12-18T14:06:02.577Z"
+    "lastHeartbeatAt": "2026-12-18T14:06:34.577Z"
   },
-  "snapshotVersion": 52,
+  "snapshotVersion": 55,
   "updatedAt": "2026-12-18T14:06:01.935Z",
   "createdAt": "2026-12-18T13:55:28.480Z",
   "requester": {
@@ -478,9 +478,51 @@
       },
       "createdAt": "2026-12-18T14:01:24.831Z",
       "updatedAt": "2026-12-18T14:06:01.934Z"
+    },
+    {
+      "id": "16d4b9d7-5830-45f0-baae-232207b82ca4",
+      "pieceId": "repository-cleanup",
+      "role": "reviewer",
+      "workMode": "github_managed",
+      "model": "auto",
+      "reasoningEffort": null,
+      "sessionId": null,
+      "sessionUrl": null,
+      "headSha": "d649d63eefeba755db63a74bc314c383830663f0",
+      "pendingTurnId": "mention:review:repository-cleanup:1",
+      "providerState": null,
+      "observedAt": null,
+      "readMarker": null,
+      "turnEndedAt": null,
+      "active": true,
+      "usageSource": null,
+      "usage": null,
+      "createdAt": "2026-12-18T14:06:32.674Z",
+      "updatedAt": "2026-12-18T14:06:32.674Z"
     }
   ],
-  "reviewRounds": [],
+  "reviewRounds": [
+    {
+      "pieceId": "repository-cleanup",
+      "attempt": 1,
+      "headSha": "d649d63eefeba755db63a74bc314c383830663f0",
+      "reviewerSession": "16d4b9d7-5830-45f0-baae-232207b82ca4",
+      "state": "reviewing",
+      "counted": false,
+      "verdict": null,
+      "commentId": null,
+      "followUpRef": null,
+      "apiReviewStatus": null,
+      "apiReviewHeadSha": null,
+      "apiReviewProviderRef": null,
+      "apiReviewRequestedAt": null,
+      "apiReviewCompletedAt": null,
+      "apiReviewReason": null,
+      "apiReviewFindingCount": null,
+      "createdAt": "2026-12-18T14:06:33.494Z",
+      "updatedAt": "2026-12-18T14:06:33.494Z"
+    }
+  ],
   "costCheckpoints": [
     {
       "stage": "planning",
@@ -555,6 +597,18 @@
       "attempts": 1,
       "reservedAt": "2026-12-18T14:01:24.832Z",
       "updatedAt": "2026-12-18T14:01:25.558Z"
+    },
+    {
+      "id": "20feafad-793c-45b6-b67d-2fb97322eac4",
+      "pieceId": "repository-cleanup",
+      "kind": "post_comment",
+      "subject": "mention:review:repository-cleanup:1",
+      "state": "confirmed",
+      "providerRef": "7842729963",
+      "problemCode": null,
+      "attempts": 1,
+      "reservedAt": "2026-12-18T14:06:32.674Z",
+      "updatedAt": "2026-12-18T14:06:33.492Z"
     }
   ],
   "activity": [
@@ -587,6 +641,12 @@
       "kind": "effect",
       "label": "Posted a comment",
       "occurredAt": "2026-12-18T14:01:25.558Z"
+    },
+    {
+      "pieceId": "repository-cleanup",
+      "kind": "effect",
+      "label": "Posted a comment",
+      "occurredAt": "2026-12-18T14:06:33.493Z"
     }
   ]
 }
