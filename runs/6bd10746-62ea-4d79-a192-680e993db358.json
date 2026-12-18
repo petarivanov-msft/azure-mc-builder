@@ -14,9 +14,9 @@
     "deviceName": "18e27b63c72d",
     "epoch": 1,
     "claimedAt": "2026-12-18T13:55:22.360Z",
-    "lastHeartbeatAt": "2026-12-18T14:58:01.250Z"
+    "lastHeartbeatAt": "2026-12-18T14:58:43.260Z"
   },
-  "snapshotVersion": 110,
+  "snapshotVersion": 113,
   "updatedAt": "2026-12-18T14:45:12.047Z",
   "createdAt": "2026-12-18T13:55:22.360Z",
   "requester": {
@@ -283,7 +283,7 @@
       "dependsOn": [
         "core-vite-adapter"
       ],
-      "state": "pending",
+      "state": "implementing",
       "blocker": null,
       "issueNumber": null,
       "issueId": null,
@@ -298,11 +298,11 @@
       "checksPassed": null,
       "checksTotal": null,
       "checksWaitStartedAt": null,
-      "assignedAt": null,
-      "attempts": 0,
+      "assignedAt": "2026-12-18T14:58:32.779Z",
+      "attempts": 1,
       "retryGuidance": null,
       "closedPrs": [],
-      "updatedAt": "2026-12-18T14:01:41.903Z"
+      "updatedAt": "2026-12-18T14:58:32.779Z"
     },
     {
       "pieceId": "node-cli",
@@ -451,6 +451,27 @@
       },
       "createdAt": "2026-12-18T14:08:22.079Z",
       "updatedAt": "2026-12-18T14:12:59.115Z"
+    },
+    {
+      "id": "100d5625-6160-4dc4-9bed-fd5183142567",
+      "pieceId": "schema-version",
+      "role": "implementer",
+      "workMode": "github_managed",
+      "model": "auto",
+      "reasoningEffort": null,
+      "sessionId": null,
+      "sessionUrl": null,
+      "headSha": "99e192550c18a1d8b341a183ca1d8544381b3b68",
+      "pendingTurnId": "mention:implement:schema-version:1",
+      "providerState": null,
+      "observedAt": null,
+      "readMarker": null,
+      "turnEndedAt": null,
+      "active": true,
+      "usageSource": null,
+      "usage": null,
+      "createdAt": "2026-12-18T14:58:32.037Z",
+      "updatedAt": "2026-12-18T14:58:32.037Z"
     }
   ],
   "reviewRounds": [
@@ -631,6 +652,18 @@
       "attempts": 1,
       "reservedAt": "2026-12-18T14:43:40.998Z",
       "updatedAt": "2026-12-18T14:43:41.234Z"
+    },
+    {
+      "id": "1c53fee0-366f-44cb-83ca-30f781c67636",
+      "pieceId": "schema-version",
+      "kind": "post_comment",
+      "subject": "mention:implement:schema-version:1",
+      "state": "confirmed",
+      "providerRef": "7844154180",
+      "problemCode": null,
+      "attempts": 1,
+      "reservedAt": "2026-12-18T14:58:32.041Z",
+      "updatedAt": "2026-12-18T14:58:32.774Z"
     }
   ],
   "activity": [
@@ -705,6 +738,12 @@
       "kind": "state",
       "label": "Working",
       "occurredAt": "2026-12-18T14:45:12.047Z"
+    },
+    {
+      "pieceId": "schema-version",
+      "kind": "effect",
+      "label": "Posted a comment",
+      "occurredAt": "2026-12-18T14:58:32.775Z"
     }
   ]
 }
