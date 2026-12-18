@@ -32,6 +32,10 @@ not a newer transitive copy. An incompatible already-loaded Accounts module is r
 Run `package.ps1 -RestoreTools` to explicitly restore from PSGallery into `.modules`. `MC_MODULE_CACHE` can
 select a reusable cache. Module installations outside that cache are not upgraded.
 
+The weekly/manual `Toolchain Drift` workflow reports newer published versions and compares pinned and latest
+GuestConfiguration source against the compatibility-guard digests and target line. Its summary and artifact are
+signals for review only: the workflow never changes the lock or treats a changed upstream source as qualified.
+
 The restore source is selectable: `-Repository <name>` (or `MC_REPOSITORY`) on `package.ps1`, `test.ps1`, `deploy.ps1` and `restore.ps1` names a
 registered PowerShell repository, for example an internal feed or mirror. An unregistered repository fails before any download with the list of
 registered ones. Module folders are matched by parsed version, so a feed that normalizes `2.12.0.0` to `2.12.0` still satisfies the lock.

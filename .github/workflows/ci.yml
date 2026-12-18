@@ -38,6 +38,9 @@ jobs:
             throw "PowerShell $minimum or newer is required; runner has $($PSVersionTable.PSVersion)."
           }
           Write-Host "Testing supported PowerShell $($PSVersionTable.PSVersion)."
+      - name: Test toolchain drift reporting
+        shell: pwsh
+        run: ./e2e/test-toolchain-drift.ps1
       - run: npm run lint
       - name: Run unit tests
         shell: bash
