@@ -14,9 +14,9 @@
     "deviceName": "18e27b63c72d",
     "epoch": 1,
     "claimedAt": "2026-12-18T13:55:28.480Z",
-    "lastHeartbeatAt": "2026-12-18T14:34:42.923Z"
+    "lastHeartbeatAt": "2026-12-18T14:35:12.928Z"
   },
-  "snapshotVersion": 141,
+  "snapshotVersion": 144,
   "updatedAt": "2026-12-18T14:34:41.962Z",
   "createdAt": "2026-12-18T13:55:28.480Z",
   "requester": {
@@ -578,9 +578,50 @@
       },
       "createdAt": "2026-12-18T14:28:04.757Z",
       "updatedAt": "2026-12-18T14:34:41.962Z"
+    },
+    {
+      "id": "73295d3a-67ff-40ef-a025-70cc8c5cace5",
+      "pieceId": "generator-provenance",
+      "role": "reviewer",
+      "workMode": "github_managed",
+      "model": "auto",
+      "reasoningEffort": null,
+      "sessionId": null,
+      "sessionUrl": null,
+      "headSha": "b1145fb070c6829f7b4a772b46a0749c49bcafef",
+      "pendingTurnId": "mention:review:generator-provenance:1",
+      "providerState": null,
+      "observedAt": null,
+      "readMarker": null,
+      "turnEndedAt": null,
+      "active": true,
+      "usageSource": null,
+      "usage": null,
+      "createdAt": "2026-12-18T14:35:11.933Z",
+      "updatedAt": "2026-12-18T14:35:11.933Z"
     }
   ],
   "reviewRounds": [
+    {
+      "pieceId": "generator-provenance",
+      "attempt": 1,
+      "headSha": "b1145fb070c6829f7b4a772b46a0749c49bcafef",
+      "reviewerSession": "73295d3a-67ff-40ef-a025-70cc8c5cace5",
+      "state": "reviewing",
+      "counted": false,
+      "verdict": null,
+      "commentId": null,
+      "followUpRef": null,
+      "apiReviewStatus": null,
+      "apiReviewHeadSha": null,
+      "apiReviewProviderRef": null,
+      "apiReviewRequestedAt": null,
+      "apiReviewCompletedAt": null,
+      "apiReviewReason": null,
+      "apiReviewFindingCount": null,
+      "createdAt": "2026-12-18T14:35:12.663Z",
+      "updatedAt": "2026-12-18T14:35:12.663Z"
+    },
     {
       "pieceId": "repository-cleanup",
       "attempt": 1,
@@ -837,6 +878,18 @@
       "attempts": 1,
       "reservedAt": "2026-12-18T14:28:04.761Z",
       "updatedAt": "2026-12-18T14:28:05.594Z"
+    },
+    {
+      "id": "253a78f4-d203-4273-af5a-39b0ba774a94",
+      "pieceId": "generator-provenance",
+      "kind": "post_comment",
+      "subject": "mention:review:generator-provenance:1",
+      "state": "confirmed",
+      "providerRef": "7843554311",
+      "problemCode": null,
+      "attempts": 1,
+      "reservedAt": "2026-12-18T14:35:11.938Z",
+      "updatedAt": "2026-12-18T14:35:12.657Z"
     }
   ],
   "activity": [
@@ -935,6 +988,12 @@
       "kind": "effect",
       "label": "Posted a comment",
       "occurredAt": "2026-12-18T14:28:05.594Z"
+    },
+    {
+      "pieceId": "generator-provenance",
+      "kind": "effect",
+      "label": "Posted a comment",
+      "occurredAt": "2026-12-18T14:35:12.658Z"
     }
   ]
 }
