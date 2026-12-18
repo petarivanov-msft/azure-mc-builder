@@ -14,10 +14,10 @@
     "deviceName": "18e27b63c72d",
     "epoch": 1,
     "claimedAt": "2026-12-18T13:54:06.970Z",
-    "lastHeartbeatAt": "2026-12-18T14:46:43.162Z"
+    "lastHeartbeatAt": "2026-12-18T14:47:41.169Z"
   },
-  "snapshotVersion": 217,
-  "updatedAt": "2026-12-18T14:39:30.464Z",
+  "snapshotVersion": 224,
+  "updatedAt": "2026-12-18T14:47:40.970Z",
   "createdAt": "2026-12-18T13:54:06.970Z",
   "requester": {
     "login": "petarivanov-msft",
@@ -64,7 +64,7 @@
     "pull": {
       "number": 79,
       "url": "https://github.com/petarivanov-msft/azure-mc-builder/pull/79",
-      "headSha": "5e8f615b07731da8cd25537059af27cb1406faab",
+      "headSha": "c81d967a234d165a5f08b57c03a1daf93e9be955",
       "draft": true
     }
   },
@@ -662,19 +662,19 @@
       "sessionId": "f9400fac-6e29-43ca-af4d-e081dcd110fb",
       "sessionUrl": null,
       "headSha": "5e8f615b07731da8cd25537059af27cb1406faab",
-      "pendingTurnId": "mention:review:catalog-validation:2",
-      "providerState": "in_progress",
-      "observedAt": "2026-12-18T14:46:39.624Z",
+      "pendingTurnId": null,
+      "providerState": "completed",
+      "observedAt": "2026-12-18T14:47:40.243Z",
       "readMarker": 1797604853336,
-      "turnEndedAt": null,
-      "active": true,
+      "turnEndedAt": "2026-12-18T14:47:40.243Z",
+      "active": false,
       "usageSource": "tasks_api",
       "usage": {
-        "aiCredits": 184.801666,
+        "aiCredits": 186.427436,
         "premiumRequests": null
       },
       "createdAt": "2026-12-18T14:39:59.765Z",
-      "updatedAt": "2026-12-18T14:46:39.624Z"
+      "updatedAt": "2026-12-18T14:47:40.969Z"
     }
   ],
   "reviewRounds": [
@@ -757,9 +757,47 @@
       "attempt": 2,
       "headSha": "5e8f615b07731da8cd25537059af27cb1406faab",
       "reviewerSession": "ece069a2-6bf2-4f51-8f3f-253a4d177a25",
-      "state": "reviewing",
+      "state": "posted",
       "counted": false,
-      "verdict": null,
+      "verdict": {
+        "schemaVersion": 2,
+        "pieceId": "catalog-validation",
+        "round": 2,
+        "headSha": "5e8f615b07731da8cd25537059af27cb1406faab",
+        "verdict": "changes_requested",
+        "criteriaChecks": [
+          {
+            "index": 1,
+            "status": "pass",
+            "evidence": "All 24 schemas produce valid all-properties projects; matching-OS nativeCompiler fixtures and Windows/Ubuntu CI wiring cover real compile checks, and credential-typed catalog values remain removed."
+          },
+          {
+            "index": 2,
+            "status": "pass",
+            "evidence": "Registry validation accepts documented short/long hive forms, rejects colon after long hives, exposes HKCU warnings, and generator validation shares the same pattern rule."
+          },
+          {
+            "index": 3,
+            "status": "pass",
+            "evidence": "The shared validator is used by the store and generators, and AppLayout now renders every warning and error; the component test verifies all six supplied issues."
+          },
+          {
+            "index": 4,
+            "status": "fail",
+            "evidence": "Key and mandatory flags are compared separately, but native key-only properties are supplied with Mandatory=false while catalog keys are required=true, causing false drift on valid DSC schemas."
+          }
+        ],
+        "findings": [
+          {
+            "severity": "medium",
+            "criterionIndex": 4,
+            "path": "scripts/restore.ps1",
+            "line": 60,
+            "summary": "Conformance treats a Key qualifier as not mandatory, so ordinary key-only DSC properties report mandatory mismatches despite matching the module.",
+            "suggestion": "Preserve the separate key comparison, but compare catalog required semantics with native Key OR explicit Required/Mandatory. Add positive Windows and Linux-style metadata tests showing a key-only property passes alongside the swapped-flag regression."
+          }
+        ]
+      },
       "commentId": null,
       "followUpRef": null,
       "apiReviewStatus": null,
@@ -770,7 +808,7 @@
       "apiReviewReason": null,
       "apiReviewFindingCount": null,
       "createdAt": "2026-12-18T14:40:00.544Z",
-      "updatedAt": "2026-12-18T14:40:00.544Z"
+      "updatedAt": "2026-12-18T14:47:40.971Z"
     }
   ],
   "costCheckpoints": [
@@ -848,16 +886,16 @@
       "source": "tasks_api",
       "sourceId": "f9400fac-6e29-43ca-af4d-e081dcd110fb",
       "usage": {
-        "aiCredits": 26.826670000000007,
+        "aiCredits": 28.452439999999996,
         "premiumRequests": null
       },
       "sourceCoverage": {
-        "aiCredits": 184.801666,
+        "aiCredits": 186.427436,
         "premiumRequests": null
       },
-      "observationMarker": 1797605197199,
+      "observationMarker": 1797605258149,
       "createdAt": "2026-12-18T14:41:03.324Z",
-      "updatedAt": "2026-12-18T14:46:39.625Z"
+      "updatedAt": "2026-12-18T14:47:40.244Z"
     }
   ],
   "conflictStage": null,
