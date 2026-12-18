@@ -14,9 +14,9 @@
     "deviceName": "18e27b63c72d",
     "epoch": 1,
     "claimedAt": "2026-12-18T17:19:06.570Z",
-    "lastHeartbeatAt": "2026-12-18T17:19:08.229Z"
+    "lastHeartbeatAt": "2026-12-18T17:19:12.229Z"
   },
-  "snapshotVersion": 1,
+  "snapshotVersion": 6,
   "updatedAt": "2026-12-18T17:19:06.570Z",
   "createdAt": "2026-12-18T17:19:06.570Z",
   "requester": {
@@ -65,11 +65,41 @@
   },
   "revisions": [],
   "pieces": [],
-  "sessions": [],
+  "sessions": [
+    {
+      "id": "c4e255f3-a67d-49af-ad4f-126b2e8b46de",
+      "pieceId": null,
+      "role": "planner",
+      "workMode": "factory_managed",
+      "model": "mai-code-2",
+      "modelSource": "configured",
+      "reasoningEffort": null,
+      "sessionId": "4ee17bd1-f454-4903-a1f6-5d9dde2a4ea5",
+      "sessionUrl": null,
+      "headSha": "7f5311f7b45388d53c23c0c1b73dd837c1f9a273",
+      "pendingTurnId": "planner_initial",
+      "providerState": "in_progress",
+      "observedAt": "2026-12-18T17:19:11.665Z",
+      "readMarker": null,
+      "turnEndedAt": null,
+      "active": true,
+      "usageSource": null,
+      "usage": null,
+      "createdAt": "2026-12-18T17:19:08.949Z",
+      "updatedAt": "2026-12-18T17:19:11.666Z"
+    }
+  ],
   "reviewRounds": [],
   "costCheckpoints": [],
   "conflictStage": null,
   "conflictAttempts": [],
   "effects": [],
-  "activity": []
+  "activity": [
+    {
+      "pieceId": null,
+      "kind": "turn_started",
+      "label": "Turn started",
+      "occurredAt": "2026-12-18T17:19:11.666Z"
+    }
+  ]
 }
