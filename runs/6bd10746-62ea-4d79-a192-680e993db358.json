@@ -14,9 +14,9 @@
     "deviceName": "18e27b63c72d",
     "epoch": 1,
     "claimedAt": "2026-12-18T13:55:22.360Z",
-    "lastHeartbeatAt": "2026-12-18T17:15:23.130Z"
+    "lastHeartbeatAt": "2026-12-18T17:15:55.132Z"
   },
-  "snapshotVersion": 328,
+  "snapshotVersion": 331,
   "updatedAt": "2026-12-18T17:15:22.610Z",
   "createdAt": "2026-12-18T13:55:22.360Z",
   "requester": {
@@ -626,9 +626,50 @@
       },
       "createdAt": "2026-12-18T17:06:58.828Z",
       "updatedAt": "2026-12-18T17:15:22.610Z"
+    },
+    {
+      "id": "616b8a57-06a6-4676-81fd-b025e0f3fc74",
+      "pieceId": "cli-matrix-ci",
+      "role": "reviewer",
+      "workMode": "github_managed",
+      "model": "auto",
+      "reasoningEffort": null,
+      "sessionId": null,
+      "sessionUrl": null,
+      "headSha": "f27c5eab7c3f734cf9feb7e48987fa849f3c58a6",
+      "pendingTurnId": "mention:review:cli-matrix-ci:1",
+      "providerState": null,
+      "observedAt": null,
+      "readMarker": null,
+      "turnEndedAt": null,
+      "active": true,
+      "usageSource": null,
+      "usage": null,
+      "createdAt": "2026-12-18T17:15:52.349Z",
+      "updatedAt": "2026-12-18T17:15:52.349Z"
     }
   ],
   "reviewRounds": [
+    {
+      "pieceId": "cli-matrix-ci",
+      "attempt": 1,
+      "headSha": "f27c5eab7c3f734cf9feb7e48987fa849f3c58a6",
+      "reviewerSession": "616b8a57-06a6-4676-81fd-b025e0f3fc74",
+      "state": "reviewing",
+      "counted": false,
+      "verdict": null,
+      "commentId": null,
+      "followUpRef": null,
+      "apiReviewStatus": null,
+      "apiReviewHeadSha": null,
+      "apiReviewProviderRef": null,
+      "apiReviewRequestedAt": null,
+      "apiReviewCompletedAt": null,
+      "apiReviewReason": null,
+      "apiReviewFindingCount": null,
+      "createdAt": "2026-12-18T17:15:53.851Z",
+      "updatedAt": "2026-12-18T17:15:53.851Z"
+    },
     {
       "pieceId": "core-vite-adapter",
       "attempt": 1,
@@ -1229,6 +1270,18 @@
       "attempts": 1,
       "reservedAt": "2026-12-18T17:06:58.829Z",
       "updatedAt": "2026-12-18T17:06:59.593Z"
+    },
+    {
+      "id": "338eb88e-538d-4cde-a974-b1ef48597f9b",
+      "pieceId": "cli-matrix-ci",
+      "kind": "post_comment",
+      "subject": "mention:review:cli-matrix-ci:1",
+      "state": "confirmed",
+      "providerRef": "7847846755",
+      "problemCode": null,
+      "attempts": 1,
+      "reservedAt": "2026-12-18T17:15:52.350Z",
+      "updatedAt": "2026-12-18T17:15:53.849Z"
     }
   ],
   "activity": [
@@ -1417,6 +1470,12 @@
       "kind": "effect",
       "label": "Posted a comment",
       "occurredAt": "2026-12-18T17:06:59.593Z"
+    },
+    {
+      "pieceId": "cli-matrix-ci",
+      "kind": "effect",
+      "label": "Posted a comment",
+      "occurredAt": "2026-12-18T17:15:53.850Z"
     }
   ]
 }
