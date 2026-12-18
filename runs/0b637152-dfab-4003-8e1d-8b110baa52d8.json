@@ -14,9 +14,9 @@
     "deviceName": "18e27b63c72d",
     "epoch": 1,
     "claimedAt": "2026-12-18T14:37:43.596Z",
-    "lastHeartbeatAt": "2026-12-18T15:53:52.219Z"
+    "lastHeartbeatAt": "2026-12-18T15:54:22.222Z"
   },
-  "snapshotVersion": 135,
+  "snapshotVersion": 138,
   "updatedAt": "2026-12-18T15:53:50.904Z",
   "createdAt": "2026-12-18T14:37:43.596Z",
   "requester": {
@@ -498,6 +498,27 @@
       },
       "createdAt": "2026-12-18T15:49:11.960Z",
       "updatedAt": "2026-12-18T15:53:50.904Z"
+    },
+    {
+      "id": "c3480f72-9bb1-4c7b-9cb5-5ec7cf26f550",
+      "pieceId": "analyzer-ci",
+      "role": "reviewer",
+      "workMode": "github_managed",
+      "model": "auto",
+      "reasoningEffort": null,
+      "sessionId": null,
+      "sessionUrl": null,
+      "headSha": "01952ede41c260f1a65519ecfb141790e6d3c2ff",
+      "pendingTurnId": "mention:review:analyzer-ci:1",
+      "providerState": null,
+      "observedAt": null,
+      "readMarker": null,
+      "turnEndedAt": null,
+      "active": true,
+      "usageSource": null,
+      "usage": null,
+      "createdAt": "2026-12-18T15:54:20.835Z",
+      "updatedAt": "2026-12-18T15:54:20.835Z"
     }
   ],
   "reviewRounds": [
@@ -544,6 +565,26 @@
       "apiReviewFindingCount": null,
       "createdAt": "2026-12-18T14:52:04.731Z",
       "updatedAt": "2026-12-18T15:48:39.710Z"
+    },
+    {
+      "pieceId": "analyzer-ci",
+      "attempt": 1,
+      "headSha": "01952ede41c260f1a65519ecfb141790e6d3c2ff",
+      "reviewerSession": "c3480f72-9bb1-4c7b-9cb5-5ec7cf26f550",
+      "state": "reviewing",
+      "counted": false,
+      "verdict": null,
+      "commentId": null,
+      "followUpRef": null,
+      "apiReviewStatus": null,
+      "apiReviewHeadSha": null,
+      "apiReviewProviderRef": null,
+      "apiReviewRequestedAt": null,
+      "apiReviewCompletedAt": null,
+      "apiReviewReason": null,
+      "apiReviewFindingCount": null,
+      "createdAt": "2026-12-18T15:54:21.978Z",
+      "updatedAt": "2026-12-18T15:54:21.978Z"
     }
   ],
   "costCheckpoints": [
@@ -702,6 +743,18 @@
       "attempts": 1,
       "reservedAt": "2026-12-18T15:49:11.960Z",
       "updatedAt": "2026-12-18T15:49:12.721Z"
+    },
+    {
+      "id": "ea05b3b7-bae2-4e2c-a4c1-ab27a56a6356",
+      "pieceId": "analyzer-ci",
+      "kind": "post_comment",
+      "subject": "mention:review:analyzer-ci:1",
+      "state": "confirmed",
+      "providerRef": "7845649918",
+      "problemCode": null,
+      "attempts": 1,
+      "reservedAt": "2026-12-18T15:54:20.836Z",
+      "updatedAt": "2026-12-18T15:54:21.976Z"
     }
   ],
   "activity": [
@@ -782,6 +835,12 @@
       "kind": "effect",
       "label": "Posted a comment",
       "occurredAt": "2026-12-18T15:49:12.721Z"
+    },
+    {
+      "pieceId": "analyzer-ci",
+      "kind": "effect",
+      "label": "Posted a comment",
+      "occurredAt": "2026-12-18T15:54:21.976Z"
     }
   ]
 }
