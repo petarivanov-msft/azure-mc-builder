@@ -148,6 +148,64 @@ describe('import, defaults and validation', () => {
     expect(useConfigStore.getState().parameters[0].defaultValue).toBe('Running');
   });
 
+  it('coalesces metadata edits and round-trips all edited parameter fields', () => {
+    const store = useConfigStore.getState();
+    store.importJSON(JSON.stringify(serviceConfig()));
+    store.upsertParameter(serviceParameter());
+    store.finishEditing();
+    store.upsertParameter({ ...useConfigStore.getState().parameters[0], name: 'S' });
+    store.upsertParameter({ ...useConfigStore.getState().parameters[0], name: 'ServiceState' });
+    store.undo();
+    expect(useConfigStore.getState().parameters[0].name).toBe('DesiredState');
+    store.redo();
+    store.finishEditing();
+    store.upsertParameter({ ...useConfigStore.getState().parameters[0],
+      displayName: 'Service state', description: 'Override the service state', defaultValue: 'Stopped' });
+    const edited = useConfigStore.getState().parameters;
+    expect(parseConfiguration(store.exportJSON()).parameters).toEqual(edited);
+    expect(parseConfiguration(localStorage.getItem(storageKey)!).parameters).toEqual(edited);
+    store.removeParameter('1', 'State');
+    expect(parseConfiguration(localStorage.getItem(storageKey)!).parameters).toEqual([]);
+    store.undo();
+    expect(parseConfiguration(localStorage.getItem(storageKey)!).parameters).toEqual(edited);
+    store.removeResource('1');
+    expect(parseConfiguration(localStorage.getItem(storageKey)!).parameters).toEqual([]);
+    store.undo();
+    expect(parseConfiguration(localStorage.getItem(storageKey)!).parameters).toEqual(edited);
+  });
+
+  it('keeps cleared parameter defaults serializable and reports invalid selections', () => {
+    const store = useConfigStore.getState();
+    store.importJSON(JSON.stringify({ ...serviceConfig(), parameters: [serviceParameter()] }));
+    store.updateResourceProperty('1', 'State', undefined);
+    const restored = parseConfiguration(localStorage.getItem(storageKey)!);
+    expect(restored.parameters![0].defaultValue).toBe(
+      useConfigStore.getState().parameters[0].defaultValue);
+    expect(restored.parameters![0].defaultValue).toBe('Running');
+    store.upsertParameter({ ...serviceParameter(), name: 'Startup', resourcePropertyName: 'StartupType',
+      defaultValue: 'Manual', allowedValues: ['Automatic', 'Manual', 'Disabled'] });
+    store.updateResourceProperty('1', 'StartupType', undefined);
+    expect(parseConfiguration(localStorage.getItem(storageKey)!).parameters![1].defaultValue).toBeNull();
+    expect(store.validate().some(error => error.field === 'StartupType' && error.message.includes('default'))).toBe(true);
+    store.updateResourceProperty('1', 'State', 'NotAState');
+    expect(store.validate().some(error => error.message.includes('not an allowed value'))).toBe(true);
+  });
+
+  it('edits and removes legacy template parameters without duplicating them', () => {
+    const store = useConfigStore.getState();
+    const legacy = serviceParameter();
+    delete legacy.targetResourceId;
+    store.loadTemplate({ ...serviceConfig(), parameters: [legacy] });
+    store.upsertParameter({ ...legacy, targetResourceId: '1', displayName: 'Edited' });
+    expect(useConfigStore.getState().parameters).toHaveLength(1);
+    expect(useConfigStore.getState().parameters[0].displayName).toBe('Edited');
+    store.undo();
+    store.removeParameter('1', 'State');
+    expect(useConfigStore.getState().parameters).toEqual([]);
+    store.undo();
+    expect(useConfigStore.getState().parameters).toEqual([legacy]);
+  });
+
   it('updates parameter targets on rename and cleans them up with resource removal', () => {
     useConfigStore.getState().importJSON(JSON.stringify({
       ...serviceConfig(), parameters: [serviceParameter()],

@@ -223,7 +223,12 @@ export const useConfigStore = create<AppState>((set, get) => {
             (parameter.targetResourceId === undefined && parameter.resourceType === resource.schemaName &&
               parameter.resourceId === resource.instanceName)) &&
           parameter.resourcePropertyName === property
-            ? { ...parameter, defaultValue: value }
+            ? { ...parameter, defaultValue: value === undefined
+              ? (() => {
+                const prop = schemasByName[resource.schemaName]?.properties.find(candidate => candidate.name === property);
+                return prop ? getPropertyValue({ ...resource, properties: { ...resource.properties, [property]: value } }, prop) ?? null : null;
+              })()
+              : value }
             : parameter),
       };
     });
@@ -272,7 +277,8 @@ export const useConfigStore = create<AppState>((set, get) => {
       } : parameter;
       const parameters = (s.parameters ?? []).filter(candidate =>
         !((targetResourceId !== undefined
-          ? candidate.targetResourceId === targetResourceId
+          ? candidate.targetResourceId === targetResourceId || (candidate.targetResourceId === undefined &&
+            resource !== undefined && candidate.resourceType === resource.schemaName && candidate.resourceId === resource.instanceName)
           : candidate.resourceType === normalized.resourceType && candidate.resourceId === normalized.resourceId) &&
           candidate.resourcePropertyName === normalized.resourcePropertyName));
       return {
@@ -290,11 +296,16 @@ export const useConfigStore = create<AppState>((set, get) => {
 
   removeParameter: (targetResourceId: string, resourcePropertyName: string) => {
     pushHistory();
-    set(s => ({
-      parameters: (s.parameters ?? []).filter(parameter =>
-        parameter.targetResourceId !== targetResourceId ||
-        parameter.resourcePropertyName !== resourcePropertyName),
-    }));
+    set(s => {
+      const resource = s.resources.find(candidate => candidate.id === targetResourceId);
+      return {
+        parameters: (s.parameters ?? []).filter(parameter =>
+          !((parameter.targetResourceId === targetResourceId ||
+            (parameter.targetResourceId === undefined && resource &&
+              parameter.resourceType === resource.schemaName && parameter.resourceId === resource.instanceName)) &&
+            parameter.resourcePropertyName === resourcePropertyName)),
+      };
+    });
     saveToStorage(extractConfig(get()));
   },
 
