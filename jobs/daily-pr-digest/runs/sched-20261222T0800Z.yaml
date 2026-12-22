@@ -9,16 +9,17 @@ version: 1
 claimedByInstanceId: inst-36845d18
 leaseExpiresAt: 2026-12-22T08:45:00.385Z
 startedAt: 2026-12-22T08:00:00.385Z
-finishedAt: null
-durationSec: 0
+finishedAt: 2026-12-22T08:00:09.663Z
+durationSec: 9
 runtime: factory_managed
 model: auto
 reasoningEffort: low
 outputPolicy: report_only
 credits: null
-outcome: running
-summary: Run started.
-errorDetail: null
+outcome: failed
+summary: Job execution failed.
+errorDetail: 'Request session.create failed with message: session construction failed: Reasoning effort is not supported
+  when using the "auto" model.'
 externalRef: null
 inputSnapshot: null
 output: null
