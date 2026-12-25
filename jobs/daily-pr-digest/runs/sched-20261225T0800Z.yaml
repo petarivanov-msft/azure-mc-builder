@@ -1,0 +1,25 @@
+schemaVersion: 1
+kind: software-factory-job-run
+jobId: daily-pr-digest
+runKey: sched-20261225T0800Z
+runNumber: 7
+trigger: schedule
+scheduledSlot: 2026-12-25T08:00:00.000Z
+version: 1
+claimedByInstanceId: inst-36845d18
+leaseExpiresAt: 2026-12-25T08:45:19.993Z
+startedAt: 2026-12-25T08:00:19.993Z
+finishedAt: null
+durationSec: 0
+runtime: factory_managed
+model: auto
+reasoningEffort: low
+outputPolicy: report_only
+credits: null
+outcome: running
+summary: Run started.
+errorDetail: null
+externalRef: null
+inputSnapshot: null
+output: null
+drafts: []
